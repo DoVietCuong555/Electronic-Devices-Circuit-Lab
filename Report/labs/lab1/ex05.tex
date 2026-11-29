@@ -6,29 +6,33 @@
 
 \subsubsection*{Circuit}
 \circuitfig{ex05}{Circuit of Exercise 1.5}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_S = 24\text{ V}$, $R = 15\text{ k}\Omega$ (selected E12 standard value), $R_1 = 3.9\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+\begin{itemize}
+    \item[(a)] $V_1 = 24 \times \frac{3.9\text{ k}\Omega}{R + 3.9\text{ k}\Omega} = 5\text{ V} \implies R = 14.82\text{ k}\Omega$.
+    \item[(b)] Selected standard 10\% tolerance resistor (E12 series): $R = 15\text{ k}\Omega$.
+    \item[(c)] $V_1 = 24 \times \frac{3.9\text{ k}\Omega}{15\text{ k}\Omega + 3.9\text{ k}\Omega} \approx 4.952\text{ V}$.
+    \item[(d)] $\varepsilon = \frac{|4.952 - 5|}{5} \times 100\% \approx 0.95\%$.
+    \item[(e)] $P_R = \frac{(24 - 4.952)^2}{15\text{ k}\Omega} \approx 24.19\text{ mW} \implies$ select $P_{R(\mathrm{rated})} = 0.25\text{ W}$.
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the voltage divider in LTspice using the selected standard value $R = \texttt{15k}$ and $R_1 = \texttt{3.9k}$. Label the node between $R$ and $R_1$ as \texttt{out}. Run \texttt{.op} to measure $V(\text{out})$ and the power dissipated in $R$ (via \texttt{Alt+click} or $V \cdot I$).
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex05_sim}{Simulation result of Exercise 1.5}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.5}
-\cmprow{$R$}{k$\Omega$}{}{}{}
-\cmprow{$V_1$}{V}{}{}{}
-\cmprow{$P_R$}{mW}{}{}{}
+\cmprow{$V_1$}{V}{4.952}{4.952}{0}
+\cmprow{$P_R$}{mW}{24.19}{24.19}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The simulation agrees with the recalculated theoretical values for $R = 15\text{ k}\Omega$. The $0.95\%$ deviation from the $5\text{ V}$ target is caused solely by rounding the ideal resistance ($14.82\text{ k}\Omega$) to the nearest E12 standard value ($15\text{ k}\Omega$).
 \end{solution}

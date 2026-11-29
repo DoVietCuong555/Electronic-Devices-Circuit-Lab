@@ -6,28 +6,33 @@
 
 \subsubsection*{Circuit}
 \circuitfig{ex06}{Circuit of Exercise 1.6}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 100\text{ V}$, $R_1 = 13\ \Omega$, $R_2 = 4.444\ \Omega$ ($40/9\ \Omega$), $R_3 = 8.889\ \Omega$ ($80/9\ \Omega$), $R_4 = 3.704\ \Omega$ ($100/27\ \Omega$), $R_5 = 30\ \Omega$, $R_6 = 50\ \Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Converting the upper $\Delta$ network ($24\ \Omega, 10\ \Omega, 20\ \Omega$) to a Y network:
+\[
+    R_2 = \frac{24 \times 10}{54} = \frac{40}{9}\ \Omega, \quad R_3 = \frac{24 \times 20}{54} = \frac{80}{9}\ \Omega, \quad R_4 = \frac{10 \times 20}{54} = \frac{100}{27}\ \Omega.
+\]
+\[
+    R_{ab} = 13 + R_2 + \left[(R_3 + 30) \parallel (R_4 + 50)\right] = 13 + \frac{40}{9} + \frac{203}{9} = 40\ \Omega, \quad i = \frac{100\text{ V}}{40\ \Omega} = 2.5\text{ A}.
+\]
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the $\Delta$--Y transformed circuit in LTspice using the calculated Y-branch resistances ($R_2$, $R_3$, $R_4$) and connect the bottom node $b$ to ground (\texttt{0}). Run an operating point analysis (\texttt{.op}) and measure the source current $i = -I(V_1)$ to verify $R_{ab} = V_1 / i$.
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex06_sim}{Simulation result of Exercise 1.6}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.6}
-\cmprow{$R_{ab}$}{$\Omega$}{}{}{}
-\cmprow{$i$}{A}{}{}{}
+\cmprow{$R_{ab}$}{$\Omega$}{40.0}{39.9997}{0.0008}
+\cmprow{$i$}{A}{2.5}{2.50002}{0.0008}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The simulated current $i$ and derived equivalent resistance $R_{ab} = V_1 / i$ closely match the theoretical values. The negligible $0.0008\%$ deviation is solely due to rounding the $\Delta$--Y transformed resistances ($40/9 \approx 4.444\ \Omega$, $80/9 \approx 8.889\ \Omega$, and $100/27 \approx 3.704\ \Omega$) to three decimal places in LTspice.
 \end{solution}
