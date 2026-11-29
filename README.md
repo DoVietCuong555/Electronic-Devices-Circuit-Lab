@@ -16,8 +16,8 @@ Migration of the six simulation labs of the *Electronic Device Component* lab ma
 | Member | Student ID | Responsibility |
 |---|---|---|
 | Đỗ Việt Cường | 2510280 | Lab 1, Lab 2, PSpice → LTspice mapping table |
-| Nguyễn Quốc Đạt | 2510287 | Lab 3, Lab 4, editing and packaging |
-| Nguyễn Huỳnh Hữu Đức | 2510290 | Lab 5, Lab 6, offline installation guide |
+| Nguyễn Quốc Đạt | 2510287 | Lab 3, Lab 4 |
+| Nguyễn Huỳnh Hữu Đức | 2510290 | Lab 5, Lab 6, offline installation guide, editing, packaging |
 
 ## Repository layout
 
