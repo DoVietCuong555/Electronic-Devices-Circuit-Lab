@@ -2,25 +2,34 @@
 \advexercise{Temperature Dependence of the Forward Voltage}{\texttt{.step temp}}
 
 \subsubsection*{Objective}
-\todo{State the objective and why it is more challenging than the main exercises.}
+Investigate how ambient temperature shifts the forward $I_D$--$V_D$ characteristic and forward voltage drop $V_F$ of a silicon diode (\texttt{1N4148}) from $-25\,^\circ\text{C}$ to $125\,^\circ\text{C}$. Unlike the fixed-temperature ($27\,^\circ\text{C}$) operating-point analyses in the main exercises, this task combines a nested DC sweep with a multi-temperature parameter sweep (\texttt{.step temp}) and automated threshold extraction (\texttt{.meas}) to quantify semiconductor thermal drift.
 
 \subsubsection*{Task}
-\task{\todo{Problem statement.}}
+\task{Construct a series circuit consisting of a DC sweep source $V_1$, a $100\,\Omega$ current-limiting resistor $R_1$, and a \texttt{1N4148} diode $D_1$ connected from node \texttt{d} to ground. Sweep $V_1$ from $0\text{ V}$ to $1\text{ V}$ in $1\text{ mV}$ steps across temperatures $T \in \{-25,\ 0,\ 25,\ 50,\ 75,\ 100,\ 125\}\,^\circ\text{C}$. Plot the family of $I_D$ versus $V_D = V(\texttt{d})$ curves and measure $V_F$ at a constant forward current of $I_D = 1\text{ mA}$ for each temperature.}
 \circuitfig{adv01}{Circuit of Advanced Exercise 2.A1}
 
 \subsubsection*{Simulation}
 \begin{spice}
 .dc V1 0 1 1m
 .step temp -25 125 25
+.meas DC Vf FIND V(d) WHEN I(D1)=1m
 \end{spice}
-\simfig{adv01_sim}{Simulation result of Advanced Exercise 2.A1}
+\simfig{adv01_sim_1}{Simulation result of Advanced Exercise 2.A1}
+\simfig{adv01_sim_2}{Simulation result of Advanced Exercise 2.A1}
 
 \subsubsection*{Questions}
 \begin{enumerate}[itemsep=2pt]
-  \item \todo{Question 1}
-  \item \todo{Question 2}
+  \item From the SPICE output log at $I_D = 1\text{ mA}$, extract $V_F$ at $T = -25\,^\circ\text{C}$, $25\,^\circ\text{C}$, and $125\,^\circ\text{C}$, then compute the average temperature coefficient $\Delta V_F / \Delta T$ (in $\text{mV}/^\circ\text{C}$). How closely does it match the standard silicon diode rule of thumb ($\approx -2\text{ mV}/^\circ\text{C}$)?
+  \item Explain physically why $V_F$ decreases with increasing temperature even though the thermal voltage $V_T = kT/q$ increases linearly with $T$, and give one practical circuit application that exploits or compensates for this behavior.
 \end{enumerate}
 \answerspace{6}
 \begin{solution}
-\todo{Expected results and discussion.}
+\begin{enumerate}[itemsep=2pt]
+  \item As temperature rises from $-25\,^\circ\text{C}$ to $125\,^\circ\text{C}$, the entire $I_D$--$V_D$ curve shifts steadily to the left. At $I_D = 1\text{ mA}$, the \texttt{1N4148} forward voltage drops from $V_F(-25\,^\circ\text{C}) = 0.688\text{ V}$ through $V_F(25\,^\circ\text{C}) = 0.589\text{ V}$ down to $V_F(125\,^\circ\text{C}) = 0.384\text{ V}$. The average temperature coefficient across the $150\,^\circ\text{C}$ span is
+  \[
+    \frac{\Delta V_F}{\Delta T} = \frac{0.384 - 0.688}{125 - (-25)} = -2.03\text{ mV}/^\circ\text{C},
+  \]
+  which agrees closely with the textbook $-2\text{ mV}/^\circ\text{C}$ rule of thumb for silicon PN junctions.
+  \item Although $V_T = kT/q$ rises linearly with $T$, the reverse saturation current $I_S(T)$ grows exponentially with temperature (roughly doubling every $10\,^\circ\text{C}$) due to the rapid increase in thermally generated minority carriers ($n_i^2 \propto T^3 e^{-E_g/kT}$). In $V_D = n V_T \ln(I_D / I_S)$, the exponential growth of $I_S(T)$ dominates over the linear rise of $V_T$, producing a negative temperature coefficient. Practically, this predictable linear drift is exploited in diode temperature sensors and must be cancelled in bandgap voltage references (by summing a PTAT voltage with $V_{BE}$).
+\end{enumerate}
 \end{solution}
