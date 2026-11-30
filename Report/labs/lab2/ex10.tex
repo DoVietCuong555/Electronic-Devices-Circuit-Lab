@@ -1,6 +1,6 @@
 % Lab 2 -- Exercise 10  |  Đỗ Việt Cường – 2510280  |  Original: Ch.2 Ex.10 (LM2596)  |  Status: Replace
 \exercise{Switching Power Supply with an ADI Buck Regulator}{Replace}{Ch.2 Ex.10 (LM2596)}
-\statusreason{\todo{Explain why the original exercise cannot be reproduced in LTspice (or why it was added) and how the new exercise keeps an equivalent learning objective.}}
+\statusreason{Migrated the switching regulator stage to LTspice's native \texttt{LT1076-5} buck IC (with $R_c = 1\text{ k}\Omega$, $C_c = 100\text{ nF}$ compensation on \texttt{Vc}), paired with a \texttt{1N5819} Schottky catch diode and a custom \texttt{DZ5V1} ($BV = 5.1\text{ V}$) overvoltage protection Zener.}
 
 \task{Extend the rectified AC/DC stage from Exercise~2.9 ($V_{in} \approx 20.5\text{ V}$ across $C_1 = 680\ \mu\text{F}$) with a $5\text{ V}$ fixed-output buck switching regulator (\texttt{LT1076-5}) driving a $1\text{ k}\Omega$ load. Simulate three progressive builds: (1) without the output inductor ($C_2 = 10\ \mu\text{F}$), (2) adding a $33\ \mu\text{H}$ inductor and catch diode, and (3) increasing $C_2$ to $220\ \mu\text{F}$ with a $5.1\text{ V}$ Zener protection diode across the load. Explain the role of each added component.}
 

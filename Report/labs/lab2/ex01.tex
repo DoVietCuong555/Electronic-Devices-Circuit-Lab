@@ -1,12 +1,12 @@
 % Lab 2 -- Exercise 1  |  Đỗ Việt Cường – 2510280  |  Original: Ch.2 Ex.1  |  Status: Adjust
 \exercise{Complete Diode Model (V--I Characteristic)}{Adjust}{Ch.2 Ex.1}
-\statusreason{\todo{Explain what was changed (component, model, value or merging) and why the learning objective is preserved.}}
+\statusreason{Replaced PSpice's \texttt{Dbreak} with LTspice's \texttt{1N4148} and added an external $50\,\Omega$ series resistor ($R_d$) after the diode to explicitly represent the complete diode model ($V_F = 0.7\text{ V}$, $r'_d = 50\,\Omega$) specified in the exercise.}
 
 \task{For the series diode circuit with $V_1 = 5\text{ V}$, calculate the resistor voltage $V_R$, diode voltage $V_D$, and diode current $I_D$ for $R_1 = 220\ \Omega$ and $R_1 = 1.5\text{ k}\Omega$ using the complete diode model ($V_F = 0.7\text{ V}$, $r_d = 50\ \Omega$). Simulate the circuit in LTspice and compare the results.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex01}{Circuit of Exercise 2.1}
-\components{$V_1 = 5\text{ V}$, $R_1 = \{220\ \Omega,\ 1.5\text{ k}\Omega\}$ (\texttt{\{R1\}}), $D_1$: \texttt{1N4148}.}
+\components{$V_1 = 5\text{ V}$, $R_1 \in \{220\ \Omega,\ 1.5\text{ k}\Omega\}$, $D_1$: \texttt{1N4148}, $R_d = 50\ \Omega$ (explicit internal diode resistance).}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
@@ -32,25 +32,25 @@ Build the series circuit with $R_1$ set to \texttt{\{R1\}}, $D_1$ set to \texttt
 \begin{spice}
 .op
 .step param R1 list 220 1.5k
-.meas OP VD_220 FIND V(a) AT=220
-.meas OP VR_220 FIND V(vcc,a) AT=220
+.meas OP VD_220 FIND V(vd) AT=220
+.meas OP VR_220 FIND V(vcc,vd) AT=220
 .meas OP ID_220 FIND I(D1) AT=220
-.meas OP VD_1k5 FIND V(a) AT=1.5k
-.meas OP VR_1k5 FIND V(vcc,a) AT=1.5k
+.meas OP VD_1k5 FIND V(vd) AT=1.5k
+.meas OP VR_1k5 FIND V(vcc,vd) AT=1.5k
 .meas OP ID_1k5 FIND I(D1) AT=1.5k
 \end{spice}
 \simfig{ex01_sim}{Simulation result of Exercise 2.1}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.1}
-\cmprow{$V_R$ ($R_1 = 220\ \Omega$)}{V}{3.504}{4.270}{21.88}
-\cmprow{$V_D$ ($R_1 = 220\ \Omega$)}{V}{1.496}{0.730}{51.24}
-\cmprow{$I_D$ ($R_1 = 220\ \Omega$)}{mA}{15.93}{19.41}{21.88}
-\cmprow{$V_R$ ($R_1 = 1.5\text{ k}\Omega$)}{V}{4.161}{4.366}{4.91}
-\cmprow{$V_D$ ($R_1 = 1.5\text{ k}\Omega$)}{V}{0.839}{0.634}{24.38}
-\cmprow{$I_D$ ($R_1 = 1.5\text{ k}\Omega$)}{mA}{2.774}{2.911}{4.91}
+\cmprow{$V_R$ ($R_1 = 220\ \Omega$)}{V}{3.5037}{3.4887}{0.43}
+\cmprow{$V_D$ ($R_1 = 220\ \Omega$)}{V}{1.4963}{1.5113}{1.00}
+\cmprow{$I$ ($R_1 = 220\ \Omega$)}{mA}{15.926}{15.858}{0.43}
+\cmprow{$V_R$ ($R_1 = 1.5\text{ k}\Omega$)}{V}{4.1613}{4.2264}{1.56}
+\cmprow{$V_D$ ($R_1 = 1.5\text{ k}\Omega$)}{V}{0.8387}{0.7736}{7.76}
+\cmprow{$I$ ($R_1 = 1.5\text{ k}\Omega$)}{mA}{2.7742}{2.8176}{1.56}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-The noticeable deviation in $V_D$ (especially at $R_1 = 220\ \Omega$) arises because the theoretical exercise assumes a large constant bulk resistance $r_d = 50\ \Omega$, whereas the SPICE \texttt{1N4148} model obeys the exponential Shockley diode equation with a much smaller series ohmic resistance ($R_s \approx 0.57\ \Omega$), keeping $V_D$ near $0.7\text{--}0.8\text{ V}$ even at $15\text{--}20\text{ mA}$.
+Adding the external $R_d = 50\ \Omega$ resistor after \texttt{1N4148} closely reproduces the complete diode model. The remaining small discrepancies occur because LTspice evaluates the exponential Shockley diode equation rather than a constant $0.7\text{ V}$ barrier potential: at $R_1 = 220\ \Omega$ ($I \approx 15.86\text{ mA}$), the junction drop across \texttt{1N4148} alone is $\approx 0.718\text{ V}$ (slightly above $0.7\text{ V}$), raising $V_D$ by $1.00\%$; at $R_1 = 1.5\text{ k}\Omega$ ($I \approx 2.82\text{ mA}$), the junction drop falls to $\approx 0.633\text{ V}$ (below $0.7\text{ V}$), reducing total $V_D$ by $7.76\%$ and slightly increasing $I$ and $V_R$ by $1.56\%$.
 \end{solution}

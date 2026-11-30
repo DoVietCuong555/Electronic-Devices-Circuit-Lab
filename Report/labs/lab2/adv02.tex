@@ -35,11 +35,11 @@ K1 L1 L2 1
     100  & 2.060 & 1.622 & 21.3 \\
     220  & 0.936 & 0.768 & 17.9 \\
     470  & 0.438 & 0.364 & 16.9 \\
-    1000 & 0.206 & 0.185 & 10.0 \\
+    1000 & 0.206 & 0.185 & 10.2 \\
     \bottomrule
   \end{tabular}
   \end{center}
-  The simulation confirms the expected $V_r \propto 1/C$ decay. The analytical formula systematically overestimates $V_r$ because it assumes instantaneous recharging (discharging over the full half-period $T/2 = 10\text{ ms}$) and constant load current, whereas in practice the diodes conduct over a finite interval (shortening the actual discharge time) and large charging current spikes increase the forward voltage drop across the two series \texttt{1N4148} diodes. As $C$ increases to $1000\ \mu\text{F}$, the conduction angle narrows, bringing the simulated ripple closer to the analytical estimate ($10.0\%$ difference).
+  The simulation confirms the expected $V_r \propto 1/C$ decay. The analytical formula systematically overestimates $V_r$ because it assumes instantaneous recharging (discharging over the full half-period $T/2 = 10\text{ ms}$) and constant load current, whereas in practice the diodes conduct over a finite interval (shortening the actual discharge time) and large charging current spikes increase the forward voltage drop across the two series \texttt{1N4148} diodes. As $C$ increases to $1000\ \mu\text{F}$, the conduction angle narrows, bringing the simulated ripple closer to the analytical estimate ($10.2\%$ difference).
   \item Making $C$ arbitrarily large yields rapidly diminishing returns because $V_r \propto 1/C$ (jumping from $470\ \mu\text{F}$ to $1000\ \mu\text{F}$ more than doubles the capacitance for only $\sim 0.2\text{ V}$ of ripple reduction). Worse, a larger capacitor narrows the diode conduction angle, driving much higher repetitive peak charging currents and initial turn-on inrush surges that can exceed the rectifier diode current rating, degrade transformer efficiency and power factor, and add unnecessary board footprint and cost. For tight voltage stability, a moderate filter capacitor followed by an active regulator (as in Exercise~2.10) is far more effective.
 \end{enumerate}
 \end{solution}

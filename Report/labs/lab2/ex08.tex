@@ -1,6 +1,6 @@
 % Lab 2 -- Exercise 8  |  Đỗ Việt Cường – 2510280  |  Original: Ch.2 Ex.8  |  Status: Adjust
 \exercise{Zener Diode as a Regulator}{Adjust}{Ch.2 Ex.8}
-\statusreason{\todo{Explain what was changed (component, model, value or merging) and why the learning objective is preserved.}}
+\statusreason{Replaced the PSpice \texttt{Zener\_P} component with a custom LTspice model \texttt{DZ5} (\texttt{.model DZ5 D(BV=5 IBV=5m)}) because LTspice's built-in library lacks an exact $5.0\text{ V}$ Zener diode.}
 
 \task{For the Zener voltage regulator ($R_S = 200\ \Omega$, $R_L = 1.5\text{ k}\Omega$, $V_Z = 5\text{ V}$), derive the equations and calculate $I_{R_S}$, $I_L$, $I_Z$, $V_L$, $P_{R_S}$, and $P_Z$ at $V_{CC} = 8\text{ V}$ and $V_{CC} = 12\text{ V}$. Verify all values using LTspice.}
 

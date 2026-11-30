@@ -2,7 +2,7 @@
 \exercise{Equivalent Resistance between Terminals A and F}{Keep}{Ch.1 Ex.2}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.1 Ex.2).}}
+\task{Consider the DC resistive network between terminals $A$ and $F$ supplied by $V_1 = 12\text{ V}$, with $R_1 = 2\ \Omega$, $R_2 = 3\ \Omega$, $R_3 = 4\ \Omega$, $R_4 = 5\ \Omega$, $R_5 = 3\ \Omega$, $R_6 = 4\ \Omega$, $R_7 = 6\ \Omega$, and $R_8 = 1\ \Omega$ (where nodes $D$ and $E$ are shorted). Determine the equivalent resistance $R_{AF}$ and the source current $I_{AB}$ by series--parallel reduction, then verify the results in LTspice using an \texttt{.op} analysis.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex02}{Circuit of Exercise 1.2}
@@ -29,7 +29,7 @@ Draw the circuit in LTspice, connect node $F$ to ground (\texttt{0}), and assign
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.2}
-\cmprow{$R_{AF}$}{$\Omega$}{6}{}{}
+\cmprow{$R_{AF}$}{$\Omega$}{6}{6}{0}
 \cmprow{$I_{AB}$}{A}{2}{2}{0}
 \end{comparison}
 \answerspace{3}
