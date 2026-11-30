@@ -1,27 +1,111 @@
 % Lab 4 -- Advanced Exercise 2  |  Nguyễn Quốc Đạt – 2510287
-\advexercise{Second-order Sallen--Key Filter and THD}{\texttt{.ac}, \texttt{.four}}
+\advexercise{Square/Triangle Relaxation Oscillator}{\texttt{.tran}, \texttt{.ic}, \texttt{.meas}}
 
-\subsubsection*{Objective}
-\todo{State the objective and why it is more challenging than the main exercises.}
+\task{Construct the two-op-amp square/triangle relaxation oscillator shown in
+\texttt{Lab4/Adv02.asc} using an inverting Miller integrator ($R_{\text{INT}} = 10\,\mathrm{k}\Omega$,
+$C_{\text{INT}} = 10\,\mathrm{nF}$, $R_{\text{BLEED}} = 1\,\mathrm{M}\Omega$)
+and a non-inverting Schmitt trigger ($R_1 = 10\,\mathrm{k}\Omega$,
+$R_2 = 20\,\mathrm{k}\Omega$) with saturating op-amp output rails $\pm V_{\text{sat}} = \pm 5\,\mathrm{V}$:
+\begin{enumerate}[itemsep=2pt]
+  \item Derive the upper and lower switching thresholds ($V_{\text{UTP}}$ and $V_{\text{LTP}}$)
+        of the non-inverting Schmitt trigger, the peak-to-peak amplitude of the
+        triangle waveform $V_{\text{tri,pp}}$, and the oscillation period $T_{\text{osc}}$
+        and frequency $f_{\text{osc}}$.
+  \item Run the transient simulation with the start-up initial conditions given
+        in the SPICE block of the Simulation section, and measure
+        $V_{\text{tri,pp}}$, $T_{\text{osc}}$, and $f_{\text{osc}}$ using \texttt{.meas TRAN}.
+  \item Compare the simulated oscillation frequency and waveform amplitudes
+        against analytical derivations and explain the role of $R_{\text{BLEED}}$
+        and initial startup conditions.
+\end{enumerate}}
 
-\subsubsection*{Task}
-\task{\todo{Problem statement.}}
-\circuitfig{adv02}{Circuit of Advanced Exercise 4.A2}
+\subsubsection*{Circuit}
+\circuitfig{adv02}{Schematic of Lab~4 Advanced Exercise~02: Closed-loop
+square/triangle relaxation oscillator combining an inverting Miller integrator
+($U_1$) and a non-inverting Schmitt trigger ($U_2$).}
+\components{Operational Amplifiers: Inverting integrator $U_1$ and non-inverting Schmitt trigger $U_2$ modeled via \texttt{.subckt opamp 1 2 3} with smooth hyperbolic-tangent saturation at $\pm V_{\text{sat}} = \pm 5\,\mathrm{V}$; Miller Integrator Network: Input resistor $R_{\text{INT}} = 10\,\mathrm{k}\Omega$, integrating capacitor $C_{\text{INT}} = 10\,\mathrm{nF}$, and DC stabilization bleed resistor $R_{\text{BLEED}} = 1\,\mathrm{M}\Omega$; Schmitt Trigger Network: Input resistor $R_1 = 10\,\mathrm{k}\Omega$ and positive-feedback resistor $R_2 = 20\,\mathrm{k}\Omega$.}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{8}
+\begin{solution}
+\textbf{Schmitt Trigger Switching Thresholds ($U_2$):}
+By superposition at the non-inverting input node $v_{p2}$ of $U_2$ (with $v_{n2} = 0\,\mathrm{V}$):
+\begin{align}
+  v_{p2} &= \frac{R_2}{R_1 + R_2} v_{\text{tri}} + \frac{R_1}{R_1 + R_2} v_{\text{sq}}.
+\end{align}
+$U_2$ switches state when $v_{p2} = 0\,\mathrm{V}$. With saturation levels
+$v_{\text{sq}} = \pm V_{\text{sat}} = \pm 5\,\mathrm{V}$, $R_1 = 10\,\mathrm{k}\Omega$,
+and $R_2 = 20\,\mathrm{k}\Omega$, the upper and lower threshold points are:
+\begin{align}
+  V_{\text{UTP}} &= +\frac{R_1}{R_2} V_{\text{sat}} = \frac{10\,\mathrm{k}\Omega}{20\,\mathrm{k}\Omega}(5\,\mathrm{V}) = +2.50\,\mathrm{V}, \\
+  V_{\text{LTP}} &= -\frac{R_1}{R_2} V_{\text{sat}} = -\frac{10\,\mathrm{k}\Omega}{20\,\mathrm{k}\Omega}(5\,\mathrm{V}) = -2.50\,\mathrm{V}.
+\end{align}
+Consequently, the triangle wave at $v_{\text{tri}}$ oscillates linearly between
+$-2.50\,\mathrm{V}$ and $+2.50\,\mathrm{V}$, giving a peak-to-peak amplitude:
+\begin{align}
+  V_{\text{tri,pp}} &= V_{\text{UTP}} - V_{\text{LTP}} = 2 \frac{R_1}{R_2} V_{\text{sat}} = 5.00\,\mathrm{V}.
+\end{align}
+
+\textbf{Oscillation Period and Frequency:}
+Neglecting the small bleed current through $R_{\text{BLEED}} = 1\,\mathrm{M}\Omega \gg R_{\text{INT}}$,
+during each half-cycle when $v_{\text{sq}} = \mp V_{\text{sat}}$, the integrator
+ramps $v_{\text{tri}}$ at a constant slew rate $|\mathrm{d}v_{\text{tri}}/\mathrm{d}t|
+= V_{\text{sat}}/(R_{\text{INT}} C_{\text{INT}})$ across $\Delta V = V_{\text{tri,pp}}$:
+\begin{align}
+  \frac{T_{\text{osc}}}{2} &= \frac{V_{\text{tri,pp}}}{V_{\text{sat}} / (R_{\text{INT}} C_{\text{INT}})}
+                              = 2 \frac{R_1}{R_2} R_{\text{INT}} C_{\text{INT}}, \\
+  T_{\text{osc}} &= 4 \frac{R_1}{R_2} R_{\text{INT}} C_{\text{INT}}
+                  = 4 \left(\frac{10\,\mathrm{k}\Omega}{20\,\mathrm{k}\Omega}\right) (10\,\mathrm{k}\Omega)(10\,\mathrm{nF})
+                  = 200.0\,\mu\mathrm{s}, \\
+  f_{\text{osc}} &= \frac{1}{T_{\text{osc}}}
+                  = \frac{R_2}{4 R_1 R_{\text{INT}} C_{\text{INT}}}
+                  = \frac{1}{200.0\,\mu\mathrm{s}}
+                  = 5000\,\mathrm{Hz} \quad (5.00\,\mathrm{kHz}).
+\end{align}
+\end{solution}
 
 \subsubsection*{Simulation}
 \begin{spice}
-.ac dec 100 10 100k
-.tran 0 10m
-.four 1k V(out)
+.subckt opamp 1 2 3
+B1 3 0 V=5*tanh(1e5*(V(2)-V(1)))
+.ends opamp
+.tran 0 2m 0 1u uic
+.ic V(v_tri)=0.1 V(v_sq)=5
+.meas TRAN Vtri_pp PP V(v_tri) FROM=0.5m TO=1.5m
+.meas TRAN T_osc TRIG V(v_sq)=0 RISE=2 TARG V(v_sq)=0 RISE=3
+.meas TRAN f_osc PARAM 1/T_osc
+;Op-amp model: behavioural +/-5 V comparator/integrator (defined by the .subckt above, no .lib needed).
 \end{spice}
-\simfig{adv02_sim}{Simulation result of Advanced Exercise 4.A2}
 
-\subsubsection*{Questions}
-\begin{enumerate}[itemsep=2pt]
-  \item \todo{Question 1}
-  \item \todo{Question 2}
-\end{enumerate}
-\answerspace{6}
+\simfig{adv02_sim}{LTspice transient waveforms ($v_{\text{sq}}$ and $v_{\text{tri}}$)
+and \texttt{.meas} output log for Lab~4 Advanced Exercise~02.}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}{Theory vs.\ simulation, Advanced Exercise 4.A2}
+\cmprow{Square-Wave Amplitude $V_{\text{sq,pp}}$}{V}{10.00}{10.00}{0.00}
+\cmprow{Triangle-Wave Amplitude $V_{\text{tri,pp}}$}{V}{5.00}{4.95}{-0.99}
+\cmprow{Oscillation Period $T_{\text{osc}}$}{$\mu$s}{200.0}{200.0}{0.00}
+\cmprow{Oscillation Frequency $f_{\text{osc}}$}{Hz}{5000}{5000}{0.00}
+\end{comparison}
+\answerspace{3}
 \begin{solution}
-\todo{Expected results and discussion.}
+\begin{itemize}
+  \item \textbf{Closed-loop regenerative oscillation mechanism:} When $v_{\text{sq}} = +5\,\mathrm{V}$,
+        the inverting integrator $U_1$ ramps $v_{\text{tri}}$ linearly downward toward
+        $V_{\text{LTP}} = -2.50\,\mathrm{V}$. The instant $v_{\text{tri}}$ crosses
+        $-2.50\,\mathrm{V}$, $v_{p2}$ drops below $0\,\mathrm{V}$ and regenerative
+        positive feedback snaps $U_2$ to $v_{\text{sq}} = -5\,\mathrm{V}$, reversing
+        the integration slope so $v_{\text{tri}}$ ramps upward toward $V_{\text{UTP}} = +2.50\,\mathrm{V}$.
+  \item \textbf{Startup perturbation (\texttt{uic} and \texttt{.ic}):} Because an
+        ideal noiseless circuit possesses an unstable DC equilibrium at
+        $v_{\text{tri}} = v_{\text{sq}} = 0\,\mathrm{V}$, specifying \texttt{uic}
+        together with \texttt{.ic V(v\_tri)=0.1 V(v\_sq)=5} breaks symmetry at
+        $t = 0$ and initiates steady-state oscillation within the first quarter-cycle.
+  \item \textbf{Role of $R_{\text{BLEED}}$ and sampling step:} Resistor
+        $R_{\text{BLEED}} = 1\,\mathrm{M}\Omega$ provides a DC feedback path around
+        $U_1$ to prevent op-amp input offset currents from saturating the integrator,
+        introducing a negligible pole at $f_p = 1/(2\pi R_{\text{BLEED}} C_{\text{INT}}) = 15.9\,\mathrm{Hz} \ll f_{\text{osc}}$.
+        The minor $-0.99\%$ difference in measured $V_{\text{tri,pp}}$ ($4.95\,\mathrm{V}$ vs.\ $5.00\,\mathrm{V}$)
+        is solely due to discrete $1\,\mu\mathrm{s}$ transient time-step sampling near the sharp triangle peaks.
+\end{itemize}
 \end{solution}

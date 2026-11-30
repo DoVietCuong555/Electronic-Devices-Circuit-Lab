@@ -1,33 +1,113 @@
 % Lab 3 -- Exercise 6  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.9  |  Status: Keep
-\exercise{Darlington Pair}{Keep}{Ch.3 Ex.3.9}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+\exercise{Darlington Circuit}{Keep}{Ch.3 Ex.3.9}
+\statusreason{Kept from original Exercise~3.9 (Figure~3.11) using a Darlington
+pair with separate collector resistors ($R_{AC} = 4.7\text{ k}\Omega$ and
+$R_{AL} = 470\,\Omega$) simulated via DC operating-point (\texttt{.op})
+analysis in \texttt{Lab3/Ex06.asc} with \texttt{QLAB} (\texttt{BF=100}).}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.9).}}
+\task{Consider the Darlington circuit with separate collector resistors
+($V_1 = 3\text{ V}$, $V_2 = 10\text{ V}$, $R_B = 470\text{ k}\Omega$,
+$R_{AC} = 4.7\text{ k}\Omega$, $R_{AL} = 470\,\Omega$, $\beta_1 = \beta_2 = 100$,
+$V_{BE1} = V_{BE2} = 0.7\text{ V}$):
+\begin{enumerate}
+  \item Calculate the theoretical DC currents ($I_{B1}$, $I_{C1}$, $I_{E1} = I_{B2}$,
+        $I_{C2}$, $I_{E2}$) and node voltages ($V_B$, $V_E$, $V_C$, $V_L$).
+  \item Verify the operating region of both $Q_1$ and $Q_2$ (forward-active vs.\
+        saturation) and compute the effective current gain $I_{C2}/I_{B1}$.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice and
+        compare the simulated results against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex06}{Circuit of Exercise 3.6}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex06}{Schematic of Exercise~06: Darlington pair with separate
+collector resistors $R_{AC} = 4.7\text{ k}\Omega$ and $R_{AL} = 470\,\Omega$.}
+\components{NPN BJTs: $Q_1, Q_2$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}); Voltage sources: $V_1 = 3\text{ V}$ (base input), $V_2 = 10\text{ V}$ (collector supply); Resistors: $R_B = 470\text{ k}\Omega$, $R_{AC} = 4.7\text{ k}\Omega$, $R_{AL} = 470\,\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Assuming initially that both $Q_1$ and $Q_2$ operate in the forward-active
+region with $V_{BE1} = V_{BE2} = 0.7\text{ V}$, KVL from $V_1$ through $R_B$
+and the two base--emitter junctions to ground gives:
+\begin{align}
+  I_{B1} &= \frac{V_1 - V_{BE1} - V_{BE2}}{R_B}
+          = \frac{3.0 - 0.7 - 0.7}{470\text{ k}\Omega}
+          = \frac{1.60\text{ V}}{470\text{ k}\Omega}
+          = 3.404\,\mu\text{A}.
+\end{align}
+The currents of $Q_1$ and the base current of $Q_2$ are:
+\begin{align}
+  I_{C1} &= \beta_1 I_{B1} = 100 \times 3.404\,\mu\text{A} = 0.3404\text{ mA}, \\
+  I_{B2} &= I_{E1} = (\beta_1 + 1)I_{B1} = 101 \times 3.404\,\mu\text{A} = 0.3438\text{ mA}.
+\end{align}
+If $Q_2$ remained in the forward-active region, its collector current would be
+$\beta_2 I_{B2} = 100 \times 0.3438\text{ mA} = 34.38\text{ mA}$, which would
+require a drop across $R_{AL} = 470\,\Omega$ of
+$(34.38\text{ mA})(470\,\Omega) = 16.16\text{ V} > V_2 = 10\text{ V}$.
+Therefore, $Q_2$ is driven into **saturation** while $Q_1$ remains in the
+**forward-active** region.
+
+Recalculating the collector currents with $Q_1$ active and $Q_2$ saturated
+($V_{CE2(\text{sat})} \approx 0.14\text{ V}$):
+\begin{align}
+  I_{C2(\text{sat})} &= \frac{V_2 - V_{CE2(\text{sat})}}{R_{AL}}
+                      = \frac{10 - 0.14}{470\,\Omega}
+                      = 20.98\text{ mA}.
+\end{align}
+The node voltages in this state are:
+\begin{align}
+  V_E &= V_{BE2} = 0.70\text{ V}, \\
+  V_B &= V_E + V_{BE1} = 1.40\text{ V}, \\
+  V_C &= V_2 - I_{C1} R_{AC} = 10 - (0.3404\text{ mA})(4.7\text{ k}\Omega) = 8.400\text{ V} > V_B, \\
+  V_L &= V_{CE2(\text{sat})} \approx 0.14\text{ V} < V_{BE2}.
+\end{align}
+Thus $Q_1$ stays active ($V_{CE1} = V_C - V_E = 7.70\text{ V} > 0.7\text{ V}$)
+while $Q_2$ saturates, yielding an effective forced current gain of
+$\beta_{\text{eff}} = I_{C2}/I_{B1} \approx 20.98\text{ mA} / 3.404\,\mu\text{A} \approx 6163 < \beta_1(\beta_2+1)$.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
 .op
 \end{spice}
-\simfig{ex06_sim}{Simulation result of Exercise 3.6}
+
+\simfig{ex06_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the Darlington pair in Exercise~06.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.6}
-\cmprow{$\beta_D$}{--}{}{}{}
-\cmprow{$I_{load}$}{mA}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.6}
+\cmprow{$I_{B1}$}{$\mu$A}{3.404}{2.987}{-12.25}
+\cmprow{$I_{C1}$}{mA}{0.340}{0.299}{-12.06}
+\cmprow{$I_{B2}$}{mA}{0.344}{0.302}{-12.21}
+\cmprow{$I_{C2}$}{mA}{20.98}{20.98}{0.00}
+\cmprow{$V_B$}{V}{1.400}{1.596}{14.00}
+\cmprow{$V_E$}{V}{0.700}{0.853}{21.86}
+\cmprow{$V_C$}{V}{8.400}{8.596}{2.33}
+\cmprow{$V_L$ ($V_{CE2}$)}{V}{0.140}{0.141}{0.71}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Two stacked $V_{BE}$ drops amplify the $0.7\text{ V}$ discrepancy:}
+        Because $V_1 = 3\text{ V}$ must overcome two forward-biased junctions in
+        series ($V_B = V_{BE1} + V_{BE2}$), the net voltage across $R_B$ is
+        relatively small ($3\text{ V} - 1.4\text{ V} = 1.6\text{ V}$). In LTspice,
+        $V_{BE1} = 1.596 - 0.853 = 0.743\text{ V}$ and $V_{BE2} = 0.853\text{ V}$,
+        so $V_B = 1.596\text{ V}$ ($+14.00\%$), reducing the voltage across $R_B$
+        to $1.404\text{ V}$ and lowering $I_{B1}$, $I_{C1}$, and $I_{B2}$ by
+        $12.2\%$.
+  \item \textbf{Saturation of $Q_2$ with separate collector resistors:} Even with
+        the reduced base drive $I_{B2} = 0.302\text{ mA}$, $\beta_2 I_{B2} =
+        30.2\text{ mA}$ still exceeds the maximum collector current permitted by
+        $R_{AL} = 470\,\Omega$. Consequently, $Q_2$ clamps into saturation at
+        $V_L = V_{CE2(\text{sat})} = 141.2\text{ mV}$ and $I_{C2} = 20.98\text{ mA}$
+        ($0.00\%$ error), achieving an effective current gain of
+        $I_{C2}/I_{B1} = 20.98\text{ mA} / 2.987\,\mu\text{A} = 7024$.
+  \item \textbf{Active operation of $Q_1$:} Because $Q_1$'s collector is tied to
+        $V_2 = 10\text{ V}$ through $R_{AC} = 4.7\text{ k}\Omega$ rather than to
+        $Q_2$'s saturated collector, $V_C$ stays at $8.596\text{ V}$ ($V_{CE1} =
+        7.743\text{ V}$), keeping $Q_1$ well out of saturation.
+\end{itemize}
 \end{solution}

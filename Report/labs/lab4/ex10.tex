@@ -1,33 +1,116 @@
-% Lab 4 -- Exercise 10  |  Nguyễn Quốc Đạt – 2510287  |  Original: New (added)  |  Status: Replace
-\exercise{Integrator}{Replace}{New (added)}
-\statusreason{\todo{Explain why the original exercise cannot be reproduced in LTspice (or why it was added) and how the new exercise keeps an equivalent learning objective.}}
+% Lab 4 -- Exercise 10  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Sec. 3.7  |  Status: Adjust
+\exercise{Comparator with Hysteresis / Inverting Schmitt Trigger}{Adjust}{Ch.5 Sec. 3.7}
+\statusreason{Adapted from Section~3.7 (Figures~1.23--1.25) of Chapter~5.
+Because LTspice's default \texttt{opamp.sub} is an unsaturated linear macromodel,
+the comparator is implemented in \texttt{Lab4/Ex10.asc} using a custom saturating
+subcircuit (\texttt{.subckt opamp 1 2 3} with \texttt{B1 int 0 V=5*tanh(2e4*(V(2)-V(1)))},
+$V_{\text{sat}} = \pm 5\,\mathrm{V}$, $A_{\text{vol}} = 10^5\,\mathrm{V/V}$)
+and positive feedback divider $R_{22} = 1\,\mathrm{k}\Omega$, $R_{23} = 4\,\mathrm{k}\Omega$
+driven by a $50\,\mathrm{Hz}$, $5\,\mathrm{V}$-peak sine wave ($V_{12}$).}
 
-\task{\todo{Problem statement: what is given and what must be found (see New (added)).}}
+\task{Construct the inverting Schmitt trigger (comparator with hysteresis) shown
+in \texttt{Lab4/Ex10.asc} ($V_{\text{sat}} = \pm 5\,\mathrm{V}$, $R_{22} = 1\,\mathrm{k}\Omega$,
+$R_{23} = 4\,\mathrm{k}\Omega$, $V_{12} = 5\sin(2\pi \cdot 50\,t)\,\mathrm{V}$):
+\begin{enumerate}[itemsep=2pt]
+  \item Derive the positive feedback factor $\beta$, the upper threshold voltage
+        $V_{\text{TH}+}$ ($V_{\text{UTP}}$), the lower threshold voltage
+        $V_{\text{TH}-}$ ($V_{\text{LTP}}$), and the hysteresis width
+        $V_H = V_{\text{TH}+} - V_{\text{TH}-}$.
+  \item Calculate the theoretical switching times $t_1$ and $t_2$ within the
+        first cycle ($0 \le t \le 20\,\mathrm{ms}$) of the $50\,\mathrm{Hz}$ input
+        sine wave.
+  \item Run a transient simulation (\texttt{.tran 0 100m 0 10u}) in LTspice with
+        \texttt{.meas} directives and compare the simulated switching thresholds
+        and times against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex10}{Circuit of Exercise 4.10}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex10}{Schematic of Exercise~4.10: Inverting Schmitt trigger
+(comparator with hysteresis) using a $\pm 5\,\mathrm{V}$ saturating op-amp model.}
+\components{AC Input Source: $V_{12}$ (\texttt{SINE(0 5 50)}, amplitude $5\,\mathrm{V}$, frequency $50\,\mathrm{Hz}$, period $T = 20\,\mathrm{ms}$) applied to the inverting input ($-$) of $U_6$; Saturating Op-Amp Model: $U_6$ (\texttt{.subckt opamp 1 2 3}, output saturation $\pm V_{\text{sat}} = \pm 5\,\mathrm{V}$, differential DC gain $A_{\text{vol}} = 5 \times 2\times 10^4 = 100\,\mathrm{kV/V}$, output pole $R_1 = 100\,\Omega$, $C_1 = 10\,\mathrm{nF}$); Positive Feedback Divider: Feedback resistor $R_{22} = 1\,\mathrm{k}\Omega$ (output \texttt{out} to non-inverting input \texttt{inp}) and ground resistor $R_{23} = 4\,\mathrm{k}\Omega$ (\texttt{inp} to ground).}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+With zero current drawn by the non-inverting input ($I_+ = 0$), the voltage
+divider $(R_{22}, R_{23})$ feeds back a fraction $\beta$ of the saturated
+output voltage $V_{\text{out}} = \pm V_{\text{sat}}$ ($\pm 5.000\,\mathrm{V}$)
+to the non-inverting reference node \texttt{inp}:
+\begin{align}
+  \beta &= \frac{R_{23}}{R_{22} + R_{23}}
+         = \frac{4\,\mathrm{k}\Omega}{1\,\mathrm{k}\Omega + 4\,\mathrm{k}\Omega}
+         = 0.800.
+\end{align}
+The upper threshold voltage ($V_{\text{TH}+}$, when $V_{\text{out}} = +V_{\text{sat}}$
+and $V_{\text{in}}$ rises) and lower threshold voltage ($V_{\text{TH}-}$, when
+$V_{\text{out}} = -V_{\text{sat}}$ and $V_{\text{in}}$ falls) are:
+\begin{align}
+  V_{\text{TH}+} &= +\beta V_{\text{sat}} = +0.800 \times 5.000\,\mathrm{V} = +4.000\,\mathrm{V}, \\
+  V_{\text{TH}-} &= -\beta V_{\text{sat}} = -0.800 \times 5.000\,\mathrm{V} = -4.000\,\mathrm{V}.
+\end{align}
+The total hysteresis voltage window is:
+\begin{align}
+  V_H &= V_{\text{TH}+} - V_{\text{TH}-} = 4.000 - (-4.000) = 8.000\,\mathrm{V}.
+\end{align}
+
+\textbf{Switching Times in the First Cycle ($V_{\text{in}}(t) = 5\sin(100\pi t)\,\mathrm{V}$):}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{High-to-low transition ($V_{\text{out}}: +5\,\mathrm{V} \to -5\,\mathrm{V}$):}
+        Occurs on the rising edge when $5\sin(100\pi t_1) = +4.000\,\mathrm{V}$:
+        \begin{align}
+          t_1 &= \frac{\arcsin(0.800)}{100\pi}
+               = \frac{0.9273\,\mathrm{rad}}{314.16\,\mathrm{rad/s}}
+               = 2.952\,\mathrm{ms}.
+        \end{align}
+  \item \textbf{Low-to-high transition ($V_{\text{out}}: -5\,\mathrm{V} \to +5\,\mathrm{V}$):}
+        Occurs on the falling edge past the half-cycle ($10\,\mathrm{ms}$) when
+        $5\sin(100\pi t_2) = -4.000\,\mathrm{V}$:
+        \begin{align}
+          t_2 &= 10\,\mathrm{ms} + \frac{\arcsin(0.800)}{100\pi}
+               = 10.000 + 2.952 = 12.952\,\mathrm{ms}.
+        \end{align}
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.ac dec 100 10 1meg
+.subckt opamp 1 2 3
+B1 int 0 V=5*tanh(2e4*(V(2)-V(1)))
+R1 int 3 100
+C1 3 0 10n
+.ends opamp
+.tran 0 100m 0 10u
+.meas TRAN VTH_pos FIND V(in) WHEN V(out)=0 FALL=1 TD=1m
+.meas TRAN VTH_neg FIND V(in) WHEN V(out)=0 RISE=1 TD=1m
+;Op-amp model: behavioural comparator with +/-5 V output (defined by the .subckt above, no .lib needed).
 \end{spice}
+
 \simfig{ex10_sim}{Simulation result of Exercise 4.10}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 4.10}
-\cmprow{$V_{o,pp}$}{V}{}{}{}
-\cmprow{Slope}{V/ms}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 4.10}
+\cmprow{Upper Threshold Voltage $V_{\text{TH}+}$}{V}{+4.000}{+3.922}{-1.95}
+\cmprow{Lower Threshold Voltage $V_{\text{TH}-}$}{V}{-4.000}{-3.930}{-1.75}
+\cmprow{Hysteresis Width $V_H = V_{\text{TH}+} - V_{\text{TH}-}$}{V}{8.000}{7.852}{-1.85}
+\cmprow{First Falling-Output Crossing Time $t_1$}{ms}{2.952}{2.870}{-2.78}
+\cmprow{First Rising-Output Crossing Time $t_2$}{ms}{12.952}{12.878}{-0.57}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Noise immunity via hysteresis:} Unlike a zero-crossing comparator
+        that chatters on noisy signals near $0\,\mathrm{V}$, the positive feedback
+        network $(R_{22}, R_{23})$ creates two distinct switching thresholds
+        separated by $V_H = 7.85\,\mathrm{V}$. Once the output switches to
+        $-5\,\mathrm{V}$ at $V_{\text{in}} > +3.92\,\mathrm{V}$, noise fluctuations
+        must exceed $7.85\,\mathrm{V}_{\text{pp}}$ to trigger a false reversal.
+  \item \textbf{Soft saturation and finite slew delay:} The smooth hyperbolic
+        tangent behavioral source $V = 5\tanh(2\times 10^4 (V_+ - V_-))$ approaches
+        $\pm 5\,\mathrm{V}$ asymptotically rather than clamping abruptly, while
+        the internal output pole $\tau = R_1 C_1 = 100\,\Omega \times 10\,\mathrm{nF}
+        = 1\,\mu\mathrm{s}$ introduces a small propagation delay between the
+        initiation of regenerative switching and the $0\,\mathrm{V}$ output
+        crossing, accounting for the $\approx 1.8\%$ difference between simulated
+        and ideal step-comparator thresholds.
+\end{itemize}
 \end{solution}

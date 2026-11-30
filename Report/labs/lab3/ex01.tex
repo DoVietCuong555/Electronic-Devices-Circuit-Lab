@@ -1,34 +1,102 @@
-% Lab 3 -- Exercise 1  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.1 + Ex.3.2 (merged)  |  Status: Adjust
-\exercise{Saturation Mode and DC Sweep}{Adjust}{Ch.3 Ex.3.1 + Ex.3.2 (merged)}
-\statusreason{\todo{Explain what was changed (component, model, value or merging) and why the learning objective is preserved.}}
+% Lab 3 -- Exercise 1  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.1  |  Status: Keep
+\exercise{BJT in Saturation Mode}{Keep}{Ch.3 Ex.3.1}
+\statusreason{Kept from original Exercise~3.1 with explicit LTspice BJT model
+(\texttt{QLAB}, $\beta_F = 100$, $\beta_R = 1$, $I_S = 10^{-16}\text{ A}$)
+at $T = 27^\circ\text{C}$ and DC operating point analysis (\texttt{.op}).}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.1 + Ex.3.2 (merged)).}}
+\task{Build the common-emitter NPN BJT circuit with $V_{BB} = 5\text{ V}$,
+$V_{CC} = 10\text{ V}$, $R_1 = 1\text{ k}\Omega$, and $R_2 = 100\,\Omega$.
+Assume $\beta = 100$, $V_{BE} = 0.7\text{ V}$, and $V_{CE(\text{sat})} = 0.65\text{ V}$.
+\begin{enumerate}
+  \item Perform hand calculations to determine the operating region of $Q_1$
+        and find $I_B$, $I_C$, $I_E$, and $V_{CE}$.
+  \item Run a DC operating point (\texttt{.op}) simulation in LTspice using
+        the model \texttt{QLAB}.
+  \item Compare the hand calculations with the simulation results and explain
+        the values of $I_B$, $I_C$, and $V_{CE}$ in saturation mode.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex01}{Circuit of Exercise 3.1}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex01}{Common-emitter NPN BJT circuit in saturation mode
+($V_{BB} = 5\text{ V}$, $V_{CC} = 10\text{ V}$, $R_1 = 1\text{ k}\Omega$,
+$R_2 = 100\,\Omega$).}
+\components{Voltage sources: $V_{BB} = 5\text{ V}$, $V_{CC} = 10\text{ V}$; Resistors: $R_1 = 1\text{ k}\Omega$, $R_2 = 100\,\Omega$; NPN BJT: $Q_1$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}).}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Applying Kirchhoff's Voltage Law (KVL) to the base--emitter loop with
+$V_{BE} = 0.7\text{ V}$:
+\begin{align}
+  I_B &= \frac{V_{BB} - V_{BE}}{R_1}
+       = \frac{5 - 0.7}{1\text{ k}\Omega}
+       = 4.30\text{ mA}.
+\end{align}
+
+Assuming $Q_1$ were in the forward-active region ($\beta = 100$), the collector
+current would be:
+\begin{align}
+  I_{C,\text{active}} &= \beta I_B = 100 \times 4.30\text{ mA} = 430\text{ mA}.
+\end{align}
+
+However, the collector--emitter loop limits the maximum (saturation) collector
+current. With the given $V_{CE(\text{sat})} = 0.65\text{ V}$:
+\begin{align}
+  I_{C(\text{sat})} &= \frac{V_{CC} - V_{CE(\text{sat})}}{R_2}
+                     = \frac{10 - 0.65}{100\,\Omega}
+                     = 93.50\text{ mA}.
+\end{align}
+
+Since $I_{C,\text{active}} = 430\text{ mA} \gg I_{C(\text{sat})} = 93.50\text{ mA}$
+(equivalently, $I_B \gg I_{C(\text{sat})}/\beta = 0.935\text{ mA}$), the transistor
+$Q_1$ is \textbf{deeply in saturation}. Therefore:
+\begin{align}
+  I_B    &= 4.30\text{ mA}, \\
+  I_C    &= I_{C(\text{sat})} = 93.50\text{ mA}, \\
+  I_E    &= I_B + I_C = 4.30 + 93.50 = 97.80\text{ mA}, \\
+  V_{CE} &= V_{CE(\text{sat})} = 0.65\text{ V}.
+\end{align}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
 .op
 \end{spice}
-\simfig{ex01_sim}{Simulation result of Exercise 3.1}
+
+\simfig{ex01_sim}{LTspice DC operating point (\texttt{.op}) simulation results
+for $Q_1$ in saturation mode.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.1}
-\cmprow{$I_B$}{mA}{}{}{}
-\cmprow{$I_C$}{mA}{}{}{}
-\cmprow{$V_{CE}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.1}
+\cmprow{$I_B$}{mA}{4.30}{4.11}{-4.42}
+\cmprow{$I_C$}{mA}{93.50}{99.08}{5.97}
+\cmprow{$I_E$}{mA}{97.80}{103.19}{5.51}
+\cmprow{$V_{BE}$}{V}{0.70}{0.895}{27.86}
+\cmprow{$V_{CE}$}{V}{0.65}{0.0915}{-85.92}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item Because $R_1 = 1\text{ k}\Omega$ supplies a large base current
+        ($I_B = 4.105\text{ mA}$), the collector current cannot reach
+        $\beta I_B = 410.5\text{ mA}$ and is instead clamped by the external supply
+        $V_{CC} = 10\text{ V}$ and collector resistor $R_2 = 100\,\Omega$
+        ($I_C = 99.085\text{ mA}$, effective forced gain $\beta_{\text{forced}} = I_C / I_B \approx 24.1 \ll 100$).
+        Both the base--emitter and base--collector junctions are forward-biased
+        ($V_{BE} = 0.8947\text{ V}$, $V_{BC} = V_B - V_C = 0.8031\text{ V} > 0$),
+        placing $Q_1$ firmly in deep saturation.
+  \item In LTspice, the Ebers--Moll model (\texttt{IS=1e-16}, \texttt{BF=100},
+        \texttt{BR=1}) computes $V_{BE}$ from the exponential diode equation
+        at $I_B \approx 4.11\text{ mA}$, yielding $V_{BE} = 0.895\text{ V}$
+        ($+27.86\%$) instead of the simplified $0.7\text{ V}$ hand-calculation
+        assumption, which reduces $I_B$ by $4.42\%$ ($4.11\text{ mA}$ vs.\ $4.30\text{ mA}$).
+  \item In deep saturation, the simulated collector--emitter saturation voltage
+        drops to $V_{CE(\text{sat})} = 91.55\text{ mV}$ ($0.0915\text{ V}$),
+        substantially lower than the textbook upper-bound estimate of $0.65\text{ V}$
+        ($-85.92\%$). Consequently, almost the entire $10\text{ V}$ supply drops
+        across $R_2$, increasing $I_C$ to $99.08\text{ mA}$ ($+5.97\%$) and
+        $I_E = I_B + I_C$ to $103.19\text{ mA}$ ($+5.51\%$).
+\end{itemize}
 \end{solution}

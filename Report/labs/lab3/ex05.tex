@@ -1,34 +1,126 @@
-% Lab 3 -- Exercise 5  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.8  |  Status: Keep
-\exercise{NPN Circuit with Emitter Resistance}{Keep}{Ch.3 Ex.3.8}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 3 -- Exercise 5  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.7 + Ex.3.8 (merged)  |  Status: Adjust
+\exercise{PNP and Complementary BJT Circuits}{Adjust}{Ch.3 Ex.3.7 + Ex.3.8 (merged)}
+\statusreason{Original Exercises~3.7 and~3.8 are merged because both apply
+PNP forward-active biasing equations, with Exercise~3.8 extending the analysis
+to a complementary NPN--PNP emitter-follower stage. Both circuits are simulated
+in a single schematic (\texttt{Lab3/Ex05.asc}) using explicit models
+\texttt{QLAB} (NPN) and \texttt{QPLAB} (PNP) with \texttt{BF=100}.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.8).}}
+\task{Analyze and simulate the following PNP and complementary BJT circuits
+($\beta = 100$, $|V_{BE}| = 0.7\text{ V}$):
+\begin{enumerate}
+  \item \textbf{PNP Transistor Circuit (Part A):} Given $V_E = V_2 = 12\text{ V}$,
+        $V_{BB} = V_1 = 8\text{ V}$, $R_1 = 40\text{ k}\Omega$ (base), and
+        $R_2 = 1\text{ k}\Omega$ (collector to ground), calculate $I_B$, $I_C$,
+        $I_E$, $V_B$, $V_C$, and $V_{EC}$ for $Q_1$.
+  \item \textbf{Complementary NPN--PNP Circuit (Part B):} An NPN transistor
+        $Q_2$ and a PNP transistor $Q_3$ share a common base node driven from
+        $+5\text{ V}$ through $R_3 = 10\text{ k}\Omega$ and a common emitter
+        node connected to ground through $R_4 = 1\text{ k}\Omega$, with
+        collectors tied to $+5\text{ V}$ and $-5\text{ V}$, respectively.
+        Determine which transistor conducts, calculate $I_B$, $I_C$, $I_E$,
+        $V_B$, and $V_E$, and verify the cutoff state of the inactive device.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice, compare
+        the simulated results against theoretical values, and explain any
+        deviations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex05}{Circuit of Exercise 3.5}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex05}{Schematic of Exercise~05: (a) PNP common-emitter bias circuit,
+(b) complementary NPN--PNP emitter-follower stage.}
+\components{Transistors: $Q_1, Q_3$ (\texttt{QPLAB}: \texttt{.model QPLAB PNP(IS=1e-16 BF=100 BR=1)}), $Q_2$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}); Part~(a): $V_1 = 8\text{ V}$, $V_2 = 12\text{ V}$, $R_1 = 40\text{ k}\Omega$, $R_2 = 1\text{ k}\Omega$; Part~(b): $V_3 = +5\text{ V}$, $V_4 = -5\text{ V}$, $R_3 = 10\text{ k}\Omega$, $R_4 = 1\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+\textbf{Part (a) --- PNP Transistor Circuit ($V_E = 12\text{ V}$, $V_1 = 8\text{ V}$):}
+Assuming $Q_1$ is in the forward-active region with $V_{EB} = 0.7\text{ V}$, the
+base voltage and base current flowing out of the base terminal are:
+\begin{align}
+  V_B &= V_E - V_{EB} = 12 - 0.70 = 11.30\text{ V}, \\
+  I_B &= \frac{V_B - V_1}{R_1} = \frac{11.30 - 8.00}{40\text{ k}\Omega} = 82.50\,\mu\text{A}.
+\end{align}
+The collector and emitter currents are:
+\begin{align}
+  I_C &= \beta I_B = 100 \times 82.50\,\mu\text{A} = 8.250\text{ mA}, \\
+  I_E &= (\beta + 1)I_B = 101 \times 82.50\,\mu\text{A} = 8.333\text{ mA}.
+\end{align}
+The collector voltage and emitter--collector voltage are:
+\begin{align}
+  V_C    &= I_C R_2 = (8.250\text{ mA})(1\text{ k}\Omega) = 8.250\text{ V}, \\
+  V_{EC} &= V_E - V_C = 12 - 8.250 = 3.750\text{ V} > V_{EB}.
+\end{align}
+Since $V_{EC} = 3.750\text{ V} > 0.7\text{ V}$, $Q_1$ operates in the forward-active region.
+
+\textbf{Part (b) --- Complementary NPN--PNP Circuit ($V_3 = +5\text{ V}$, $V_4 = -5\text{ V}$):}
+Because the common base node is pulled toward $+5\text{ V}$ through $R_3 = 10\text{ k}\Omega$,
+the NPN transistor $Q_2$ has its base--emitter junction forward-biased ($V_B > V_E > 0$),
+whereas the PNP transistor $Q_3$ has $V_{EB3} = V_E - V_B = -V_{BE2} = -0.7\text{ V} < 0$
+and is strictly in cutoff ($I_{B3} \approx 0$, $I_{C3} \approx 0$).
+
+Writing KVL from $+5\text{ V}$ through $R_3$, the base--emitter junction of $Q_2$,
+and $R_4$ to ground ($5 - I_{B2} R_3 - V_{BE2} - (\beta + 1)I_{B2} R_4 = 0$):
+\begin{align}
+  I_{B2} &= \frac{5 - V_{BE2}}{R_3 + (\beta + 1)R_4}
+          = \frac{5 - 0.70}{10\text{ k}\Omega + 101 \times 1\text{ k}\Omega}
+          = \frac{4.30\text{ V}}{111\text{ k}\Omega}
+          = 38.74\,\mu\text{A}, \\
+  I_{C2} &= \beta I_{B2} = 100 \times 38.74\,\mu\text{A} = 3.874\text{ mA}, \\
+  I_{E2} &= (\beta + 1)I_{B2} = 101 \times 38.74\,\mu\text{A} = 3.913\text{ mA}.
+\end{align}
+The common emitter and base voltages are:
+\begin{align}
+  V_E &= I_{E2} R_4 = (3.913\text{ mA})(1\text{ k}\Omega) = 3.913\text{ V}, \\
+  V_B &= V_E + V_{BE2} = 3.913 + 0.70 = 4.613\text{ V}.
+\end{align}
+For $Q_2$, $V_{CE2} = 5 - 3.913 = 1.087\text{ V} > V_{BE2}$, confirming active operation.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.model QPLAB PNP(IS=1e-16 BF=100 BR=1)
+.temp 27
 .op
 \end{spice}
-\simfig{ex05_sim}{Simulation result of Exercise 3.5}
+
+\simfig{ex05_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the PNP and complementary NPN--PNP circuits in Exercise~05.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.5}
-\cmprow{$I_E$}{mA}{}{}{}
-\cmprow{$V_E$}{V}{}{}{}
-\cmprow{$V_{CE}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.5}
+\cmprow{$|I_B|$ --- Part (a), $Q_1$}{$\mu$A}{82.50}{79.31}{-3.87}
+\cmprow{$|I_C|$ --- Part (a), $Q_1$}{mA}{8.250}{7.931}{-3.87}
+\cmprow{$I_E$ --- Part (a), $Q_1$}{mA}{8.333}{8.010}{-3.88}
+\cmprow{$V_B$ --- Part (a), $Q_1$}{V}{11.30}{11.17}{-1.15}
+\cmprow{$V_C$ --- Part (a), $Q_1$}{V}{8.250}{7.931}{-3.87}
+\cmprow{$V_{EC}$ --- Part (a), $Q_1$}{V}{3.750}{4.069}{8.51}
+\cmprow{$I_B$ --- Part (b), $Q_2$}{$\mu$A}{38.74}{37.76}{-2.53}
+\cmprow{$I_C$ --- Part (b), $Q_2$}{mA}{3.874}{3.776}{-2.53}
+\cmprow{$|I_E|$ --- Part (b), $Q_2$}{mA}{3.913}{3.814}{-2.53}
+\cmprow{$V_B$ --- Part (b)}{V}{4.613}{4.622}{0.20}
+\cmprow{$V_E$ --- Part (b)}{V}{3.913}{3.814}{-2.53}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Current sign convention for PNP devices:} In LTspice, terminal
+        currents are defined as positive entering the device. Consequently,
+        for PNP transistor $Q_1$ in Part~(a), emitter current enters the device
+        ($I_E(Q_1) = +8.010\text{ mA}$) while base and collector currents exit
+        ($I_B(Q_1) = -79.31\,\mu\text{A}$, $I_C(Q_1) = -7.931\text{ mA}$),
+        satisfying $I_E + I_B + I_C = 0$.
+  \item \textbf{Effect of exponential $V_{EB}$ / $V_{BE}$:} Under \texttt{QLAB}
+        and \texttt{QPLAB} (\texttt{IS=1e-16}), the forward junction voltage is
+        $V_{EB1} = 12 - 11.172 = 0.828\text{ V}$ in Part~(a) and
+        $V_{BE2} = 4.622 - 3.814 = 0.808\text{ V}$ in Part~(b), compared to the
+        assumed $0.70\text{ V}$. This slightly reduces the net voltage across
+        $R_1$ and $R_3$, lowering the currents by $3.87\%$ in Part~(a) and
+        $2.53\%$ in Part~(b).
+  \item \textbf{Complementary push--pull behavior in Part~(b):} Because
+        $V_{EB3} = V_E - V_B = -0.808\text{ V} < 0$, the PNP transistor $Q_3$
+        carries only picoampere leakage currents ($I_C(Q_3) = -9.62\text{ pA}$),
+        confirming that only $Q_2$ conducts for a positive base drive while
+        $Q_3$ remains cleanly off without cross-conduction.
+\end{itemize}
 \end{solution}

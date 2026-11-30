@@ -1,33 +1,108 @@
-% Lab 4 -- Exercise 6  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Ex.6  |  Status: Keep
-\exercise{Active High-pass Filter}{Keep}{Ch.5 Ex.6}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 4 -- Exercise 6  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Sec. 3.4 (Part B)  |  Status: Keep
+\exercise{Inverting Summing Amplifier}{Keep}{Ch.5 Sec. 3.4 (Part B)}
+\statusreason{Kept from original Section~3.4 (Part~B, Figures~1.12--1.13) of
+Chapter~5. The two-input inverting summing amplifier is implemented in LTspice
+(\texttt{Lab4/Ex06.asc}) using \texttt{opamp.sub} ($A_{\text{vol}} = 100\,\mathrm{kV/V}$)
+with input resistors $R_1 = 1\,\mathrm{k}\Omega$, $R_2 = 2\,\mathrm{k}\Omega$,
+input voltages $V_{i1} = 1\,\mathrm{V}$, $V_{i2} = 5\,\mathrm{V}$, and feedback
+resistor $R_3 = 10\,\mathrm{k}\Omega$.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.5 Ex.6).}}
+\task{Construct the inverting summing amplifier shown in \texttt{Lab4/Ex06.asc}
+($V_{i1} = 1\,\mathrm{V}$, $V_{i2} = 5\,\mathrm{V}$, $R_1 = 1\,\mathrm{k}\Omega$,
+$R_2 = 2\,\mathrm{k}\Omega$, $R_3 = 10\,\mathrm{k}\Omega$):
+\begin{enumerate}[itemsep=2pt]
+  \item Using the virtual-ground principle ($V_{\text{inn}} \approx V_+ = 0\,\mathrm{V}$)
+        and Kirchhoff's Current Law (KCL) at the inverting summing node
+        \texttt{inn}, calculate the input branch currents $I(R_1)$ and $I(R_2)$,
+        the feedback current $I(R_3)$, and the output voltage $V_{\text{out}}$.
+  \item Explain why the input sources $V_{i1}$ and $V_{i2}$ do not load each
+        other in this configuration, and analyze the effect of finite open-loop
+        gain ($A_{OL} = 100\,\mathrm{kV/V}$) on $V_{\text{inn}}$ and $V_{\text{out}}$.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice and compare
+        the simulated values against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex06}{Circuit of Exercise 4.6}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex06}{Schematic of Exercise~4.6: Two-input inverting summing
+amplifier implemented with \texttt{opamp.sub}.}
+\components{Input Sources \& Weighting Resistors: $V_{i1} = 1\,\mathrm{V}$ in series with $R_1 = 1\,\mathrm{k}\Omega$, and $V_{i2} = 5\,\mathrm{V}$ in series with $R_2 = 2\,\mathrm{k}\Omega$ connected to the inverting summing node \texttt{inn}; Op-Amp: $U_2$ (\texttt{Opamps\textbackslash opamp}, \texttt{.lib opamp.sub}, default $A_{\text{vol}} = 100\,\mathrm{kV/V}$), with non-inverting input ($+$) tied to ground ($0\,\mathrm{V}$); Feedback Resistor: $R_3 = 10\,\mathrm{k}\Omega$ connected between inverting node \texttt{inn} and output \texttt{out}.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+With the non-inverting terminal grounded ($V_+ = 0\,\mathrm{V}$), negative
+feedback through $R_3$ establishes a virtual ground at the inverting summing
+node \texttt{inn}:
+\begin{align}
+  V_{\text{inn}} &\approx V_+ = 0.000\,\mathrm{V}.
+\end{align}
+Because $V_{\text{inn}} = 0\,\mathrm{V}$, the input currents through $R_1$ and
+$R_2$ depend solely on their respective input voltages and resistances:
+\begin{align}
+  I(R_1) &= \frac{V_{i1} - V_{\text{inn}}}{R_1}
+          = \frac{1.000 - 0}{1\,\mathrm{k}\Omega}
+          = 1.000\,\mathrm{mA}, \\
+  I(R_2) &= \frac{V_{i2} - V_{\text{inn}}}{R_2}
+          = \frac{5.000 - 0}{2\,\mathrm{k}\Omega}
+          = 2.500\,\mathrm{mA}.
+\end{align}
+Since an ideal op-amp draws zero input bias current ($I_- = 0$), applying KCL
+at node \texttt{inn} shows that the sum of the input currents flows directly
+through the feedback resistor $R_3$ toward the output:
+\begin{align}
+  I(R_3) &= I(R_1) + I(R_2) = 1.000 + 2.500 = 3.500\,\mathrm{mA}.
+\end{align}
+Therefore, the output voltage is the weighted inverted sum of $V_{i1}$ and $V_{i2}$:
+\begin{align}
+  V_{\text{out}} &= V_{\text{inn}} - I(R_3) R_3
+                  = -\left(\frac{R_3}{R_1} V_{i1} + \frac{R_3}{R_2} V_{i2}\right) \\
+                 &= -\left(\frac{10}{1}\times 1 + \frac{10}{2}\times 5\right)\,\mathrm{V}
+                  = -(10.00 + 25.00)\,\mathrm{V}
+                  = -35.00\,\mathrm{V}.
+\end{align}
+
+\textbf{Finite Open-Loop Gain Correction ($A_{OL} = 100\,\mathrm{kV/V}$):}
+With finite $A_{OL} = 10^5$, the virtual ground shifts slightly to:
+\begin{align}
+  V_{\text{inn}} &= -\frac{V_{\text{out}}}{A_{OL}}
+                  \approx -\frac{-35.00\,\mathrm{V}}{10^5}
+                  = +350.0\,\mu\mathrm{V} = 0.350\,\mathrm{mV}.
+\end{align}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.ac dec 100 10 1meg
+.lib opamp.sub
+.op
 \end{spice}
-\simfig{ex06_sim}{Simulation result of Exercise 4.6}
+
+\simfig{ex06_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the two-input inverting summing amplifier in Exercise~4.6.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 4.6}
-\cmprow{$f_c$}{Hz}{}{}{}
-\cmprow{$A_{v\infty}$}{dB}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 4.6}
+\cmprow{Inverting Summing Node $V_{\text{inn}}$}{$\mu$V}{0.00}{349.98}{---}
+\cmprow{Output Voltage $V_{\text{out}}$}{V}{-35.000}{-34.994}{-0.02}
+\cmprow{Input Current $I(R_1) = |I(V_{i1})|$}{mA}{1.000}{1.000}{0.00}
+\cmprow{Input Current $I(R_2) = |I(V_{i2})|$}{mA}{2.500}{2.500}{0.00}
+\cmprow{Feedback Current $I(R_3) = I_x(U_2:3)$}{mA}{3.500}{3.500}{0.00}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Channel isolation via virtual ground:} Because node \texttt{inn}
+        is held at virtual ground ($V_{\text{inn}} = 349.98\,\mu\mathrm{V} \approx 0\,\mathrm{V}$),
+        each input source sees a constant input resistance equal solely to its
+        own series resistor ($R_{\text{in},1} = R_1 = 1\,\mathrm{k}\Omega$,
+        $R_{\text{in},2} = R_2 = 2\,\mathrm{k}\Omega$). Unlike the non-inverting
+        summer in Exercise~4.5, no current flows between $V_{i1}$ and $V_{i2}$,
+        so each channel's weight ($-R_3/R_1 = -10$ and $-R_3/R_2 = -5$) can be
+        adjusted independently.
+  \item \textbf{Linear macromodel behavior:} LTspice's behavioral \texttt{opamp.sub}
+        model has no power-supply rail clamping and produces $V_{\text{out}} =
+        -34.9944\,\mathrm{V}$ ($-0.02\%$ error caused by $V_{\text{inn}} = 349.98\,\mu\mathrm{V}$
+        reducing the voltage drops across $R_1$ and $R_2$ by $0.35\,\mathrm{mV}$).
+        In a practical circuit powered from $\pm 15\,\mathrm{V}$ rails, the
+        output would saturate at the negative rail ($-V_{\text{sat}} \approx -13.5\,\mathrm{V}$).
+\end{itemize}
 \end{solution}

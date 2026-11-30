@@ -1,32 +1,119 @@
-% Lab 4 -- Exercise 9  |  Nguyễn Quốc Đạt – 2510287  |  Original: New (added)  |  Status: Replace
-\exercise{Difference Amplifier}{Replace}{New (added)}
-\statusreason{\todo{Explain why the original exercise cannot be reproduced in LTspice (or why it was added) and how the new exercise keeps an equivalent learning objective.}}
+% Lab 4 -- Exercise 9  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Sec. 3.6  |  Status: Keep
+\exercise{Non-Inverting High-Pass Filter}{Keep}{Ch.5 Sec. 3.6}
+\statusreason{Kept from original Section~3.6 (Figures~1.20--1.22) of Chapter~5.
+The active first-order non-inverting high-pass filter is implemented in LTspice
+(\texttt{Lab4/Ex09.asc}) using \texttt{opamp.sub} ($A_{\text{vol}} = 100\,\mathrm{kV/V}$,
+$\mathrm{GBW} = 10\,\mathrm{MHz}$) with passive input CR high-pass network
+$C_1 = 1\,\mathrm{nF}$, $R_1 = 10\,\mathrm{k}\Omega$, non-inverting gain
+resistors $R_2 = 9\,\mathrm{k}\Omega$, $R_3 = 1\,\mathrm{k}\Omega$, and AC input
+source $V_1 = 2\,\mathrm{V}$ swept linearly from $1\,\mathrm{Hz}$ to $50\,\mathrm{kHz}$.}
 
-\task{\todo{Problem statement: what is given and what must be found (see New (added)).}}
+\task{Construct the active non-inverting high-pass filter shown in
+\texttt{Lab4/Ex09.asc} ($V_1 = 2\,\mathrm{V}$ AC, $C_1 = 1\,\mathrm{nF}$,
+$R_1 = 10\,\mathrm{k}\Omega$, $R_2 = 9\,\mathrm{k}\Omega$, $R_3 = 1\,\mathrm{k}\Omega$):
+\begin{enumerate}[itemsep=2pt]
+  \item Derive the complex voltage transfer function $H(j\omega) =
+        V_{\text{out}}(j\omega)/V_{\text{in}}(j\omega)$ by combining the
+        input passive $C_1 R_1$ high-pass section with the non-inverting
+        amplifier stage, and determine the high-frequency passband gain
+        $A_{v,\text{HF}}$, asymptotic passband output magnitude
+        $|V_{\text{out},\text{HF}}|$, and lower $-3\,\mathrm{dB}$ cutoff
+        frequency $f_L$.
+  \item Calculate the output magnitude $|V_{\text{out}}(f_L)|$ and phase shift
+        $\angle H(j2\pi f_L)$ at $f = f_L$, as well as the output magnitude
+        $|V_{\text{out}}(50\,\mathrm{kHz})|$ at the upper end of the sweep.
+  \item Run a linear AC frequency sweep (\texttt{.ac lin 200 1 50k}) in LTspice
+        with \texttt{.meas} directives and compare the simulated values against
+        hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex09}{Circuit of Exercise 4.9}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex09}{Schematic of Exercise~4.9: Active first-order non-inverting
+high-pass filter implemented with \texttt{opamp.sub}.}
+\components{AC Input Source: $V_1$ (\texttt{AC 2}, swept linearly from $1\,\mathrm{Hz}$ to $50\,\mathrm{kHz}$); Input High-Pass Section: Series coupling capacitor $C_1 = 1\,\mathrm{nF}$ and shunt resistor $R_1 = 10\,\mathrm{k}\Omega$ to ground at non-inverting input \texttt{inp}; Op-Amp \& Gain Network: $U_1$ (\texttt{Opamps\textbackslash opamp}, \texttt{.lib opamp.sub}, default $A_{\text{vol}} = 100\,\mathrm{kV/V}$, $\mathrm{GBW} = 10\,\mathrm{MHz}$) with feedback resistor $R_2 = 9\,\mathrm{k}\Omega$ and ground resistor $R_3 = 1\,\mathrm{k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Because an ideal op-amp draws zero input bias current ($I_+ = 0$), the
+non-inverting amplifier stage does not load the input $C_1 R_1$ high-pass
+voltage divider. At node \texttt{inp}:
+\begin{align}
+  \frac{V_{\text{inp}}(j\omega)}{V_{\text{in}}(j\omega)}
+    &= \frac{R_1}{R_1 + 1 / (j\omega C_1)}
+     = \frac{j\omega R_1 C_1}{1 + j\omega R_1 C_1}.
+\end{align}
+Multiplying by the non-inverting closed-loop gain $A_{v,\text{HF}} = 1 + R_2/R_3$
+gives the overall transfer function:
+\begin{align}
+  H(j\omega) &= \frac{V_{\text{out}}(j\omega)}{V_{\text{in}}(j\omega)}
+              = \left(1 + \frac{R_2}{R_3}\right) \frac{j(f / f_L)}{1 + j(f / f_L)},
+\end{align}
+where the lower $-3\,\mathrm{dB}$ cutoff frequency $f_L$ is set by $R_1$ and $C_1$:
+\begin{align}
+  f_L &= \frac{1}{2\pi R_1 C_1}
+       = \frac{1}{2\pi (10\,\mathrm{k}\Omega)(1\,\mathrm{nF})}
+       = 15.915\,\mathrm{kHz}.
+\end{align}
+
+\textbf{Passband ($f \gg f_L$), Cutoff ($f = f_L$), and $50\,\mathrm{kHz}$ Values:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{High-frequency passband gain and asymptotic output ($|V_{\text{in}}| = 2\,\mathrm{V}$):}
+        \begin{align}
+          A_{v,\text{HF}} &= 1 + \frac{R_2}{R_3} = 1 + \frac{9\,\mathrm{k}\Omega}{1\,\mathrm{k}\Omega} = +10.00\,\mathrm{V/V} \quad (20.00\,\mathrm{dB}), \\
+          |V_{\text{out},\text{HF}}| &= A_{v,\text{HF}} \cdot |V_1| = 10.00 \times 2.000\,\mathrm{V} = 20.00\,\mathrm{V} \quad (26.02\,\mathrm{dB}).
+        \end{align}
+  \item \textbf{At the lower $-3\,\mathrm{dB}$ cutoff frequency ($f = f_L = 15.92\,\mathrm{kHz}$):}
+        \begin{align}
+          |V_{\text{out}}(f_L)| &= \frac{|V_{\text{out},\text{HF}}|}{\sqrt{2}}
+                                 = \frac{20.00\,\mathrm{V}}{\sqrt{2}}
+                                 = 14.142\,\mathrm{V} \quad (23.01\,\mathrm{dB}), \\
+          \angle H(j2\pi f_L)    &= 90^\circ - \arctan(1) = +45^\circ.
+        \end{align}
+  \item \textbf{At $f = 50\,\mathrm{kHz}$ ($f / f_L = 3.1416$):}
+        \begin{align}
+          |V_{\text{out}}(50\,\mathrm{kHz})|
+            &= 20.00\,\mathrm{V} \times \frac{3.1416}{\sqrt{1 + 3.1416^2}}
+             = 20.00 \times 0.9529 = 19.058\,\mathrm{V} \quad (25.60\,\mathrm{dB}).
+        \end{align}
+  \item \textbf{Stopband roll-off ($f \ll f_L$):} Magnitude increases at
+        $+20\,\mathrm{dB/decade}$ ($+6\,\mathrm{dB/octave}$) from DC, with phase
+        lead approaching $+90^\circ$.
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.ac dec 100 10 1meg
+.lib opamp.sub
+.ac lin 200 1 50k
+.meas AC Vout_50k FIND mag(V(out)) AT=50k
+.meas AC fL_3dB WHEN mag(V(out))=14.1421
 \end{spice}
+
 \simfig{ex09_sim}{Simulation result of Exercise 4.9}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 4.9}
-\cmprow{$V_o$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 4.9}
+\cmprow{Asymptotic Passband Gain $A_{v,\text{HF}}$}{V/V}{10.000}{9.999}{-0.01}
+\cmprow{Output Magnitude at $50\,\mathrm{kHz}$}{V}{19.058}{19.032}{-0.14}
+\cmprow{Output Level at $50\,\mathrm{kHz}$ (dBV)}{dB}{25.602}{25.590}{-0.05}
+\cmprow{Lower $-3\,\mathrm{dB}$ Cutoff Frequency $f_L$}{kHz}{15.915}{15.924}{0.06}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{DC blocking and high-frequency transmission:} At low frequencies
+        ($f \ll f_L$), capacitor $C_1$ blocks DC and attenuates slow signals at
+        $+20\,\mathrm{dB/decade}$ while shunt resistor $R_1$ provides a DC return
+        path to ground for the non-inverting input bias current. Above $f_L =
+        15.92\,\mathrm{kHz}$, $C_1$ acts as a near-short ($|X_{C1}| \ll R_1$) and
+        the stage amplifies signals by $1 + R_2/R_3 = 10$ ($20\,\mathrm{dB}$).
+  \item \textbf{High-frequency bandwidth bound:} Unlike the ideal transfer
+        function which stays flat up to infinite frequency, a practical active
+        high-pass filter behaves as a wide bandpass filter whose upper cutoff is
+        bounded by the op-amp's finite gain--bandwidth product ($\mathrm{GBW} / A_{v,\text{HF}}
+        = 10\,\mathrm{MHz} / 10 = 1\,\mathrm{MHz}$), which accounts for the slight
+        $-0.14\%$ roll-off observed at $50\,\mathrm{kHz}$ ($19.032\,\mathrm{V}$ vs.\
+        $19.058\,\mathrm{V}$).
+\end{itemize}
 \end{solution}

@@ -1,33 +1,111 @@
-% Lab 4 -- Exercise 7  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Ex.7  |  Status: Keep
-\exercise{Schmitt Trigger}{Keep}{Ch.5 Ex.7}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 4 -- Exercise 7  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Sec. 3.5 (Part A)  |  Status: Keep
+\exercise{Inverting Low-Pass Filter}{Keep}{Ch.5 Sec. 3.5 (Part A)}
+\statusreason{Kept from original Section~3.5 (Figures~1.14--1.16) of Chapter~5.
+The active first-order inverting low-pass filter is implemented in LTspice
+(\texttt{Lab4/Ex07.asc}) using \texttt{opamp.sub} ($A_{\text{vol}} = 100\,\mathrm{kV/V}$,
+$\mathrm{GBW} = 10\,\mathrm{MHz}$) with input resistor $R_1 = 1\,\mathrm{k}\Omega$,
+feedback resistor $R_2 = 10\,\mathrm{k}\Omega$, feedback capacitor $C = 1\,\mathrm{nF}$,
+and an AC input source $V_8 = 2\,\mathrm{V}$ swept linearly from $1\,\mathrm{Hz}$
+to $50\,\mathrm{kHz}$.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.5 Ex.7).}}
+\task{Construct the active inverting low-pass filter shown in
+\texttt{Lab4/Ex07.asc} ($V_8 = 2\,\mathrm{V}$ AC, $R_1 = 1\,\mathrm{k}\Omega$,
+$R_2 = 10\,\mathrm{k}\Omega$, $C = 1\,\mathrm{nF}$):
+\begin{enumerate}[itemsep=2pt]
+  \item Derive the complex voltage transfer function $H(j\omega) =
+        V_{\text{out}}(j\omega)/V_{\text{in}}(j\omega)$ and determine the
+        low-frequency (DC) voltage gain $|A_{v,\text{DC}}|$, the DC output
+        magnitude $|V_{\text{out},\text{DC}}|$, and the $-3\,\mathrm{dB}$ cutoff
+        frequency $f_H$.
+  \item Calculate the output magnitude $|V_{\text{out}}(f_H)|$ and phase shift
+        $\angle H(j2\pi f_H)$ at the cutoff frequency $f = f_H$, as well as
+        the roll-off slope in the stopband ($f \gg f_H$).
+  \item Run a linear AC frequency sweep (\texttt{.ac lin 200 1 50k}) in LTspice
+        with \texttt{.meas} directives and compare the simulated results against
+        hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex07}{Circuit of Exercise 4.7}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex07}{Schematic of Exercise~4.7: Active first-order inverting
+low-pass filter implemented with \texttt{opamp.sub}.}
+\components{AC Input Source: $V_8$ (\texttt{AC 2}, swept linearly from $1\,\mathrm{Hz}$ to $50\,\mathrm{kHz}$); Op-Amp: $U_4$ (\texttt{Opamps\textbackslash opamp}, \texttt{.lib opamp.sub}, default $A_{\text{vol}} = 100\,\mathrm{kV/V}$, $\mathrm{GBW} = 10\,\mathrm{MHz}$), non-inverting input ($+$) grounded; Passive Network: Input resistor $R_1 = 1\,\mathrm{k}\Omega$; parallel feedback network consisting of $R_2 = 10\,\mathrm{k}\Omega$ and $C = 1\,\mathrm{nF}$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+The parallel feedback impedance of $R_2$ and $C$ is:
+\begin{align}
+  Z_f(j\omega) &= R_2 \parallel \frac{1}{j\omega C}
+                = \frac{R_2}{1 + j\omega R_2 C}.
+\end{align}
+Using the ideal inverting amplifier relation $H(j\omega) = -Z_f(j\omega)/R_1$,
+the closed-loop frequency response is:
+\begin{align}
+  H(j\omega) &= \frac{V_{\text{out}}(j\omega)}{V_{\text{in}}(j\omega)}
+              = -\frac{R_2}{R_1} \cdot \frac{1}{1 + j(f / f_H)},
+\end{align}
+where the $-3\,\mathrm{dB}$ upper cutoff frequency $f_H$ is set solely by the
+feedback time constant $\tau_f = R_2 C$:
+\begin{align}
+  f_H &= \frac{1}{2\pi R_2 C}
+       = \frac{1}{2\pi (10\,\mathrm{k}\Omega)(1\,\mathrm{nF})}
+       = 15.915\,\mathrm{kHz}.
+\end{align}
+
+\textbf{Passband ($f \to 0$) and Cutoff ($f = f_H$) Values:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{DC / passband gain and output amplitude ($|V_{\text{in}}| = 2\,\mathrm{V}$):}
+        \begin{align}
+          A_{v,\text{DC}} &= -\frac{R_2}{R_1} = -\frac{10\,\mathrm{k}\Omega}{1\,\mathrm{k}\Omega} = -10.00\,\mathrm{V/V} \quad (20.00\,\mathrm{dB}), \\
+          |V_{\text{out},\text{DC}}| &= |A_{v,\text{DC}}| \cdot |V_8| = 10.00 \times 2.000\,\mathrm{V} = 20.00\,\mathrm{V} \quad (26.02\,\mathrm{dB}).
+        \end{align}
+  \item \textbf{At the $-3\,\mathrm{dB}$ cutoff frequency ($f = f_H = 15.92\,\mathrm{kHz}$):}
+        \begin{align}
+          |V_{\text{out}}(f_H)| &= \frac{|V_{\text{out},\text{DC}}|}{\sqrt{2}}
+                                 = \frac{20.00\,\mathrm{V}}{\sqrt{2}}
+                                 = 14.142\,\mathrm{V} \quad (23.01\,\mathrm{dB}), \\
+          \angle H(j2\pi f_H)    &= 180^\circ - \arctan(1) = +135^\circ \quad (\text{or } -225^\circ).
+        \end{align}
+  \item \textbf{Stopband roll-off ($f \gg f_H$):} Magnitude decreases at
+        $-20\,\mathrm{dB/decade}$ ($-6\,\mathrm{dB/octave}$), approaching
+        $180^\circ - 90^\circ = +90^\circ$ phase shift.
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.ac dec 100 10 1meg
+.lib opamp.sub
+.ac lin 200 1 50k
+.meas AC Vout_DC FIND mag(V(out)) AT=1
+.meas AC fH_3dB WHEN mag(V(out))=14.1421
 \end{spice}
+
 \simfig{ex07_sim}{Simulation result of Exercise 4.7}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 4.7}
-\cmprow{$V_{TH}$}{V}{}{}{}
-\cmprow{$V_{TL}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 4.7}
+\cmprow{DC Output Magnitude $|V_{\text{out},\text{DC}}|$}{V}{20.000}{19.998}{-0.01}
+\cmprow{DC Output Level (dBV)}{dB}{26.021}{26.020}{-0.004}
+\cmprow{Passband Voltage Gain $|A_{v,\text{DC}}|$}{V/V}{10.000}{9.999}{-0.01}
+\cmprow{$-3\,\mathrm{dB}$ Cutoff Frequency $f_H$}{kHz}{15.915}{15.664}{-1.58}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{High-frequency attenuation mechanism:} At low frequencies
+        ($f \ll f_H$), capacitor $C$ acts nearly as an open circuit ($|X_C| \gg R_2$),
+        so the circuit behaves as a standard inverting amplifier with gain
+        $-R_2/R_1 = -10$ ($|V_{\text{out}}| = 19.998\,\mathrm{V} = 26.02\,\mathrm{dB}$).
+        As frequency increases above $f_H$, the capacitive reactance $X_C =
+        1/(2\pi f C)$ decreases, shunting $R_2$ and reducing the closed-loop
+        gain at $-20\,\mathrm{dB/decade}$.
+  \item \textbf{Source of the $-1.58\%$ shift in $f_H$:} The ideal formula
+        $f_H = 1/(2\pi R_2 C) = 15.915\,\mathrm{kHz}$ assumes an infinite op-amp
+        gain--bandwidth product ($\mathrm{GBW} \to \infty$). In LTspice's
+        \texttt{opamp.sub} model ($\mathrm{GBW} = 10\,\mathrm{MHz}$), the closed-loop
+        noise gain $1 + R_2/R_1 = 11$ introduces a secondary op-amp pole at
+        $f_{\text{op}} \approx \mathrm{GBW}/11 \approx 909\,\mathrm{kHz}$ and
+        slight loop-gain roll-off, shifting the measured $-3\,\mathrm{dB}$
+        crossing ($14.1421\,\mathrm{V}$) down by $1.58\%$ to $15.664\,\mathrm{kHz}$.
+\end{itemize}
 \end{solution}

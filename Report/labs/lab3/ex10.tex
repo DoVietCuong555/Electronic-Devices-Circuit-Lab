@@ -1,34 +1,126 @@
 % Lab 3 -- Exercise 10  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.13  |  Status: Replace
-\exercise{Optocoupler}{Replace}{Ch.3 Ex.3.13}
-\statusreason{\todo{Explain why the original exercise cannot be reproduced in LTspice (or why it was added) and how the new exercise keeps an equivalent learning objective.}}
+\exercise{Optocoupler Circuit}{Replace}{Ch.3 Ex.3.13}
+\statusreason{Adapted from original Exercise~3.13 to model a PC817-equivalent
+galvanically isolated optocoupler in LTspice (\texttt{Lab3/Ex10.asc}) using an
+isolated $9\text{ V}$ input LED loop ($V_{F,\text{LED}} = 1.7\text{ V}$,
+$R_1 = 10\text{ k}\Omega$), a $1\text{ T}\Omega$ isolation barrier resistor
+($R_{\text{ISO}}$), a behavioral photocurrent source ($k_{\text{photo}} = 0.02$),
+and a phototransistor output stage ($Q_1$ with \texttt{BF=100}, $R_2 = 4.7\text{ k}\Omega$,
+$V_{CC} = 5\text{ V}$).}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.13).}}
+\task{Analyze and simulate the PC817-equivalent optocoupler circuit shown in
+\texttt{Lab3/Ex10.asc} ($V_{\text{BAT}} = 9\text{ V}$, $R_1 = 10\text{ k}\Omega$,
+$V_{F,\text{LED}} = 1.7\text{ V}$, $V_{CC} = 5\text{ V}$, $R_2 = 4.7\text{ k}\Omega$,
+photocurrent transfer ratio $I_{\text{photo}}/I_F = 0.02$, and phototransistor
+current gain $\beta = 100$):
+\begin{enumerate}
+  \item \textbf{Switch CLOSED ($V_{\text{CTRL}} = 1\text{ V} > V_t = 0.5\text{ V}$):}
+        Calculate the LED forward current $I_F$, induced photocurrent $I_{\text{photo}}$
+        (base drive $I_B$), effective Current Transfer Ratio ($\text{CTR} = I_C / I_F$),
+        and determine whether the phototransistor $Q_1$ operates in the forward-active
+        region or enters saturation. Compute $I_C$ and the output voltage $V_{\text{out}}$.
+  \item \textbf{Switch OPEN ($V_{\text{CTRL}} = 0\text{ V}$):} Determine $I_F$,
+        $I_{\text{photo}}$, $I_C$, and $V_{\text{out}}$, and explain the role of
+        the $1\text{ T}\Omega$ isolation resistor $R_{\text{ISO}}$ between
+        \texttt{gnd\_in} and output ground.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice with the
+        switch closed ($V_{\text{CTRL}} = 1\text{ V}$) and compare the simulated
+        values against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex10}{Circuit of Exercise 3.10}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex10}{Schematic of Exercise~10: PC817-equivalent optocoupler with
+galvanically isolated $9\text{ V}$ LED input stage and $5\text{ V}$ phototransistor
+output stage.}
+\components{Input Stage: $V_{\text{BAT}} = 9\text{ V}$, $S_1$ (\texttt{SWLAB}: \texttt{Ron=1m Roff=1G Vt=0.5 Vh=0}), $V_{\text{CTRL}} = 1\text{ V}$, $R_1 = 10\text{ k}\Omega$, $D_1$ (\texttt{LEDLAB}: \texttt{Vfwd=1.7}), $V_{\text{SENSE}} = 0\text{ V}$; Isolation Barrier: $R_{\text{ISO}} = 1\text{ T}\Omega$ (\texttt{1e12}) between \texttt{gnd\_in} and output ground \texttt{0}; Output Stage: $B_{\text{PHOTO1}}$ (\texttt{I=-0.02*max(I(VSENSE),0)}), $Q_1$ (\texttt{QPHOTO}: \texttt{.model QPHOTO NPN(IS=1e-16 BF=100 BR=1)}), $R_2 = 4.7\text{ k}\Omega$, $V_{CC} = 5\text{ V}$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+\textbf{Case 1 --- Input Switch CLOSED ($V_{\text{CTRL}} = 1\text{ V}$):}
+With $V_{\text{CTRL}} = 1\text{ V} > V_t = 0.5\text{ V}$, switch $S_1$ closes
+($R_{\text{on}} = 1\text{ m}\Omega \approx 0$). Applying KVL around the isolated
+primary loop gives the LED forward current $I_F$:
+\begin{align}
+  I_F &= \frac{V_{\text{BAT}} - V_{F,\text{LED}}}{R_1 + R_{\text{on}}}
+       \approx \frac{9.0 - 1.7}{10\text{ k}\Omega}
+       = 0.730\text{ mA}.
+\end{align}
+The optical coupling stage generates a base photocurrent $I_{\text{photo}}$
+proportional to $I_F$:
+\begin{align}
+  I_B &= I_{\text{photo}} = 0.02 \times I_F = 0.02 \times 0.730\text{ mA} = 14.60\,\mu\text{A}.
+\end{align}
+In the forward-active region, the phototransistor collector current would be:
+\begin{align}
+  I_{C(\text{active})} &= \beta I_B = 100 \times 14.60\,\mu\text{A} = 1.460\text{ mA}.
+\end{align}
+However, the maximum collector current permitted by $V_{CC} = 5\text{ V}$ and
+$R_2 = 4.7\text{ k}\Omega$ at saturation ($V_{CE(\text{sat})} \approx 0.14\text{ V}$)
+is:
+\begin{align}
+  I_{C(\text{sat})} &= \frac{V_{CC} - V_{CE(\text{sat})}}{R_2}
+                     \approx \frac{5.0 - 0.14}{4.7\text{ k}\Omega}
+                     = 1.034\text{ mA} < I_{C(\text{active})}.
+\end{align}
+Because $I_{C(\text{active})} = 1.460\text{ mA} > I_{C(\text{sat})} = 1.034\text{ mA}$
+(overdrive factor $k = 1.460 / 1.034 = 1.41 > 1$), the phototransistor $Q_1$ is
+driven into **saturation**, clamping the output voltage at $V_{\text{out}} =
+V_{CE(\text{sat})} \approx 0.14\text{ V}$ with a forced Current Transfer Ratio of
+$\text{CTR}_{\text{forced}} = I_{C(\text{sat})} / I_F = 1.034\text{ mA} / 0.730\text{ mA}
+= 141.6\%$ (below the unsaturated $\text{CTR}_{\max} = 0.02 \times \beta = 200\%$).
+
+\textbf{Case 2 --- Input Switch OPEN ($V_{\text{CTRL}} = 0\text{ V}$):}
+When $S_1$ is open ($R_{\text{off}} = 1\text{ G}\Omega$), $I_F \approx 0$,
+$I_{\text{photo}} = 0$, and $Q_1$ enters **cutoff** ($I_C = 0$), so the pull-up
+resistor $R_2$ holds $V_{\text{out}} = V_{CC} = 5.00\text{ V}$. Because signal
+transfer occurs strictly via optical flux ($B_{\text{PHOTO1}}$) across
+$R_{\text{ISO}} = 1\text{ T}\Omega$, the input ground (\texttt{gnd\_in}) and
+output ground (\texttt{0}) remain galvanically isolated.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
+.model LEDLAB D(Ron=1m Roff=1G Vfwd=1.7)
+.model SWLAB SW(Ron=1m Roff=1G Vt=0.5 Vh=0)
+.model QPHOTO NPN(IS=1e-16 BF=100 BR=1)
 .op
+;BPHOTO1 models the light coupling: base photocurrent = 2 % of the LED current (CTR = 2 with BF = 100).
+;RISO (1e12 ohm) only gives the isolated input side a DC reference; it carries no current.
 \end{spice}
-\simfig{ex10_sim}{Simulation result of Exercise 3.10}
+
+\simfig{ex10_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the PC817-equivalent optocoupler circuit in Exercise~10.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.10}
-\cmprow{$I_F$}{mA}{}{}{}
-\cmprow{$I_C$}{mA}{}{}{}
-\cmprow{CTR}{\%}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.10}
+\cmprow{LED Forward Current $I_F$}{mA}{0.730}{0.730}{0.00}
+\cmprow{Base Photocurrent $I_B = I_{\text{photo}}$}{$\mu$A}{14.60}{14.60}{0.00}
+\cmprow{Collector Current $I_C$}{mA}{1.034}{1.033}{-0.10}
+\cmprow{Output Voltage $V_{\text{out}}$ ($V_{CE1}$)}{V}{0.140}{0.143}{2.14}
+\cmprow{Base Voltage $V_{\text{bphoto}}$ ($V_{BE1}$)}{V}{0.700}{0.775}{10.71}
+\cmprow{Forced CTR ($I_C / I_F$)}{\%}{141.6}{141.6}{0.00}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Exact agreement in primary LED and photocurrent loops:} Because
+        \texttt{LEDLAB} has a piecewise-linear forward drop $V_{\text{fwd}} = 1.7\text{ V}$
+        and negligible on-resistance ($R_{\text{on}} = 1\text{ m}\Omega$), LTspice
+        yields $I_F = 0.7300\text{ mA}$ ($0.00\%$ error) and $I_B = I_{\text{photo}}
+        = 14.60\,\mu\text{A}$ ($0.00\%$ error).
+  \item \textbf{Phototransistor saturation and digital level translation:}
+        In the output stage, $V_{\text{out}} = 0.1427\text{ V} < V_{\text{bphoto}}
+        = 0.7753\text{ V}$, confirming that $Q_1$'s base--collector junction is
+        forward-biased ($V_{BC1} = 0.633\text{ V}$) and $Q_1$ operates in
+        saturation. Thus the optocoupler cleanly translates a $9\text{ V}$
+        battery-referenced control signal into an isolated $5\text{ V}$ TTL/CMOS-compatible
+        logic output ($5.00\text{ V} \leftrightarrow 0.143\text{ V}$).
+  \item \textbf{Galvanic isolation verification:} The current through the
+        $1\text{ T}\Omega$ isolation barrier is $I(R_{\text{ISO}}) = -2.0 \times 10^{-38}\text{ A}$
+        ($V(\texttt{gnd\_in}) = -2.0 \times 10^{-26}\text{ V}$), confirming zero
+        DC conductive coupling between the $9\text{ V}$ input domain and the
+        $5\text{ V}$ output domain while still providing a DC reference path for
+        SPICE nodal convergence.
+\end{itemize}
 \end{solution}

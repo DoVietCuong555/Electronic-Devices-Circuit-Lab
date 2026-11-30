@@ -1,33 +1,126 @@
 % Lab 3 -- Exercise 8  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.11  |  Status: Keep
-\exercise{Current Mirror}{Keep}{Ch.3 Ex.3.11}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+\exercise{BJT Current Mirror}{Keep}{Ch.3 Ex.3.11}
+\statusreason{Kept from original Exercise~3.11 using a matched NPN BJT current
+mirror ($V_{CC} = 12\text{ V}$, $R_2 = 1\text{ k}\Omega$, $\beta = 100$)
+evaluated for two reference resistor values: Part~A ($R_1 = 2\text{ k}\Omega$,
+linear current mirroring) and Part~B ($R_1 = 100\,\Omega$, output transistor
+driven into saturation) in \texttt{Lab3/Ex08.asc} with \texttt{QLAB}.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.11).}}
+\task{Consider the matched NPN BJT current mirror circuit ($V_{CC} = 12\text{ V}$,
+$R_2 = 1\text{ k}\Omega$, $\beta_1 = \beta_2 = 100$, $V_{BE} = 0.7\text{ V}$):
+\begin{enumerate}
+  \item \textbf{Part A ($R_1 = 2\text{ k}\Omega$):} Calculate the reference
+        current $I_{R1}$, collector currents $I_{C1}$ and $I_{C2}$, base
+        currents $I_{B1} = I_{B2}$, and node voltages $V_B$ and $V_{C2}$.
+        Verify that $Q_2$ operates in the forward-active region.
+  \item \textbf{Part B ($R_1 = 100\,\Omega$):} Repeat the analysis when $R_1$
+        is reduced to $100\,\Omega$. Determine whether $Q_2$ can mirror the
+        full reference current or enters saturation, and calculate $I_{R1}$,
+        $I_{C1}$, $I_{C2}$, and $V_{C2}$.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice for both
+        circuits and compare the simulated results against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex08}{Circuit of Exercise 3.8}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex08}{Schematic of Exercise~08: Matched NPN BJT current mirror
+with (a) $R_1 = 2\text{ k}\Omega$ and (b) $R_1 = 100\,\Omega$.}
+\components{NPN BJTs: $Q_1, Q_2, Q_3, Q_4$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}); Part~(a): $V_1 = 12\text{ V}$, $R_{1\_A} = 2\text{ k}\Omega$, $R_{2\_A} = 1\text{ k}\Omega$; Part~(b): $V_2 = 12\text{ V}$, $R_{1\_B} = 100\,\Omega$, $R_{2\_B} = 1\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+\textbf{Part (a) --- Linear Current Mirroring ($R_1 = 2\text{ k}\Omega$, $R_2 = 1\text{ k}\Omega$):}
+Because $Q_1$ is diode-connected ($V_{C1} = V_{B1} = V_B = 0.70\text{ V}$), the
+reference current flowing through $R_1$ is:
+\begin{align}
+  I_{R1} &= \frac{V_{CC} - V_{BE}}{R_1}
+          = \frac{12 - 0.70}{2\text{ k}\Omega}
+          = 5.650\text{ mA}.
+\end{align}
+With matched transistors ($V_{BE1} = V_{BE2}$, $\beta_1 = \beta_2 = 100$), KCL at
+the collector of $Q_1$ gives $I_{R1} = I_{C1} + I_{B1} + I_{B2} = (\beta + 2)I_B$:
+\begin{align}
+  I_{B1} &= I_{B2} = \frac{I_{R1}}{\beta + 2}
+          = \frac{5.650\text{ mA}}{102}
+          = 55.39\,\mu\text{A}, \\
+  I_{C1} &= I_{C2} = \beta I_B
+          = \frac{100}{102} \times 5.650\text{ mA}
+          = 5.539\text{ mA}.
+\end{align}
+The collector voltage of $Q_2$ is:
+\begin{align}
+  V_{C2} &= V_{CC} - I_{C2} R_2
+          = 12 - (5.539\text{ mA})(1\text{ k}\Omega)
+          = 6.461\text{ V} > V_{BE}.
+\end{align}
+Since $V_{CE2} = V_{C2} = 6.461\text{ V} > 0.70\text{ V}$, $Q_2$ operates in the
+forward-active region and accurately mirrors $I_{C1}$ ($I_{C2}/I_{C1} = 1.000$).
+
+\textbf{Part (b) --- Saturated Output Transistor ($R_1 = 100\,\Omega$, $R_2 = 1\text{ k}\Omega$):}
+When $R_1$ is reduced to $100\,\Omega$, the reference current increases to:
+\begin{align}
+  I_{R1} &= \frac{V_{CC} - V_{BE}}{R_1}
+          = \frac{12 - 0.70}{100\,\Omega}
+          = 113.0\text{ mA}.
+\end{align}
+If $Q_4$ ($Q_2$ of Part~B) remained active, it would attempt to sink
+$I_{C4} \approx 110.8\text{ mA}$, requiring a voltage drop across $R_2 = 1\text{ k}\Omega$
+of $(110.8\text{ mA})(1\text{ k}\Omega) = 110.8\text{ V} > V_{CC} = 12\text{ V}$.
+Consequently, $Q_4$ is driven deeply into **saturation** ($V_{CE4(\text{sat})} \approx 0.02\text{ V}$):
+\begin{align}
+  I_{C4(\text{sat})} &= \frac{V_{CC} - V_{CE4(\text{sat})}}{R_2}
+                      \approx \frac{12 - 0.02}{1\text{ k}\Omega}
+                      = 11.98\text{ mA}.
+\end{align}
+Meanwhile, because $Q_4$'s base--collector junction becomes forward-biased, $Q_4$
+draws heavy base current ($I_{B4} \approx 33\text{ mA}$) from the $R_1$ branch,
+reducing the collector current of the diode-connected reference transistor $Q_3$
+to $I_{C3} = I_{R1} - I_{B3} - I_{B4} \approx 77\text{ mA}$.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
 .op
 \end{spice}
-\simfig{ex08_sim}{Simulation result of Exercise 3.8}
+
+\simfig{ex08_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the current mirror circuits in Exercise~08.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.8}
-\cmprow{$I_{ref}$}{mA}{}{}{}
-\cmprow{$I_o$}{mA}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.8}
+\cmprow{$I_{R1}$ --- Part (a), $R_1=2\text{ k}\Omega$}{mA}{5.650}{5.591}{-1.04}
+\cmprow{$I_{C1} = I_{C2}$ --- Part (a)}{mA}{5.539}{5.481}{-1.05}
+\cmprow{$I_{B1} = I_{B2}$ --- Part (a)}{$\mu$A}{55.39}{54.81}{-1.05}
+\cmprow{$V_B$ --- Part (a)}{V}{0.700}{0.818}{16.86}
+\cmprow{$V_{C2}$ --- Part (a)}{V}{6.461}{6.519}{0.90}
+\cmprow{$I_{R1}$ --- Part (b), $R_1=100\,\Omega$}{mA}{113.0}{111.1}{-1.68}
+\cmprow{$I_{C3}$ --- Part (b), reference}{mA}{---}{77.05}{---}
+\cmprow{$I_{C4}$ --- Part (b), output}{mA}{11.98}{11.98}{0.00}
+\cmprow{$V_{C4}$ ($V_{CE4}$)}{V}{0.020}{0.0223}{11.50}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Finite-$\beta$ mirroring accuracy in Part~(a):} Both hand
+        calculation and LTspice confirm that $I_{C2}/I_{R1} = \beta / (\beta + 2)
+        = 100 / 102 = 0.9804$ ($5.481\text{ mA} / 5.591\text{ mA} = 0.9803$),
+        while $I_{C2}/I_{C1} = 1.000$ because both matched transistors share the
+        exact same $V_{BE} = 0.8182\text{ V}$ and have zero Early-effect
+        mismatch. The $-1.05\%$ offset in absolute current stems solely from
+        $V_{BE} = 0.818\text{ V}$ vs.\ $0.70\text{ V}$.
+  \item \textbf{Compliance voltage violation and saturation in Part~(b):} For
+        a current mirror to operate linearly, the output node must remain above
+        the compliance voltage $V_{C(\min)} = V_{CE(\text{sat})} \approx 0.2\text{ V}$.
+        Reducing $R_1$ to $100\,\Omega$ demands $I_{C4} > V_{CC}/R_2 = 12\text{ mA}$,
+        collapsing $V_{C4}$ to $22.3\text{ mV}$ and clamping $I_{C4}$ at
+        $11.98\text{ mA}$ ($0.00\%$ error).
+  \item \textbf{Base-current loading during output saturation:} Once $Q_4$
+        saturates ($V_{BC4} = 0.887 - 0.022 = 0.865\text{ V} > 0$), its
+        forward-biased base--collector junction sinks $I_{B4} = 33.31\text{ mA}$
+        from node \texttt{b\_b}, starving the reference transistor $Q_3$
+        ($I_{C3} = 77.05\text{ mA}$) and breaking the current-mirror ratio
+        ($I_{C4}/I_{C3} = 0.155 \neq 1$).
+\end{itemize}
 \end{solution}

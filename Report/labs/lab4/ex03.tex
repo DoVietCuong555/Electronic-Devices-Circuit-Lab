@@ -1,33 +1,102 @@
-% Lab 4 -- Exercise 3  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Ex.3  |  Status: Keep
-\exercise{Non-inverting Amplifier}{Keep}{Ch.5 Ex.3}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 4 -- Exercise 3  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Sec. 3.2  |  Status: Keep
+\exercise{High-Current Voltage Follower}{Keep}{Ch.5 Sec. 3.2}
+\statusreason{Kept from original Section~3.2 (Figures~1.6--1.7) of Chapter~5.
+The circuit is implemented in LTspice (\texttt{Lab4/Ex03.asc}) using
+\texttt{opamp.sub} ($A_{\text{vol}} = 100\,\mathrm{kV/V}$) driving an NPN
+emitter-follower current booster $Q_4$ (\texttt{QLAB}, $\beta = 100$) powered
+by $V_{10} = 12\,\mathrm{V}$ into a $1\,\mathrm{k}\Omega$ load ($R_{16}$).}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.5 Ex.3).}}
+\task{Construct the high-current voltage follower circuit shown in
+\texttt{Lab4/Ex03.asc} ($V_9 = 3\,\mathrm{V}$, $V_{10} = 12\,\mathrm{V}$,
+$R_{15} = 10\,\mathrm{k}\Omega$, $R_{16} = 1\,\mathrm{k}\Omega$, $\beta = 100$,
+$V_{BE} \approx 0.7\,\mathrm{V}$):
+\begin{enumerate}[itemsep=2pt]
+  \item Calculate the output voltage $V_{\text{out}}$ across the load resistor
+        $R_{16}$ and the load current $I(R_{16})$.
+  \item Determine the collector current $I_C(Q_4)$, base current $I_B(Q_4)$,
+        op-amp output current $I_{\text{out}}(U_5)$, and op-amp output voltage
+        $V_b$. Explain how placing $Q_4$ inside the negative feedback loop
+        eliminates the $V_{BE}$ drop error at the load.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice and compare
+        the simulated results against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex03}{Circuit of Exercise 4.3}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex03}{Schematic of Exercise~4.3: High-current unity-gain voltage
+follower with NPN emitter-follower booster $Q_4$ inside the feedback loop.}
+\components{Input \& Supply Sources: $V_9 = 3\,\mathrm{V}$ (non-inverting input), $V_{10} = 12\,\mathrm{V}$ (collector supply); Op-Amp: $U_5$ (\texttt{Opamps\textbackslash opamp}, \texttt{.lib opamp.sub}, default $A_{\text{vol}} = 100\,\mathrm{kV/V}$); NPN Power Buffer: $Q_4$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}); Resistors: Feedback resistor $R_{15} = 10\,\mathrm{k}\Omega$, load resistor $R_{16} = 1\,\mathrm{k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Because the negative feedback loop is taken directly from the emitter of $Q_4$
+($V_{\text{out}}$) through $R_{15}$ to the inverting terminal ($-$), the op-amp
+automatically adjusts its output voltage $V_b$ to compensate for the base--emitter
+drop $V_{BE4}$ and enforce the virtual-short condition $V_- = V_+ = V_9$:
+\begin{align}
+  V_{\text{out}} &= V_{\text{inn}} = V_{\text{in}} = 3.000\,\mathrm{V}.
+\end{align}
+With $I(R_{15}) = I_- = 0\,\mathrm{A}$, all load current flows through $R_{16}$:
+\begin{align}
+  I_{\text{load}} &= I(R_{16}) = \frac{V_{\text{out}}}{R_{16}}
+                   = \frac{3.000\,\mathrm{V}}{1\,\mathrm{k}\Omega}
+                   = 3.000\,\mathrm{mA}.
+\end{align}
+Since $I_E(Q_4) = I(R_{16}) = 3.000\,\mathrm{mA}$ and $\beta = 100$, the base and
+collector currents of $Q_4$ are:
+\begin{align}
+  I_B(Q_4) &= \frac{I_E(Q_4)}{\beta + 1}
+            = \frac{3.000\,\mathrm{mA}}{101}
+            = 29.70\,\mu\mathrm{A}, \\
+  I_C(Q_4) &= \frac{\beta}{\beta + 1} I_E(Q_4)
+            = \frac{100}{101} \times 3.000\,\mathrm{mA}
+            = 2.970\,\mathrm{mA}.
+\end{align}
+Because $V_{CE4} = V_{10} - V_{\text{out}} = 12 - 3 = 9.00\,\mathrm{V} > V_{BE4}$,
+$Q_4$ operates in the forward-active region. The op-amp only needs to supply
+the small base current $I_{\text{out}}(U_5) = I_B(Q_4) = 29.70\,\mu\mathrm{A}$ at
+a base voltage of:
+\begin{align}
+  V_b &= V_{\text{out}} + V_{BE4} \approx 3.000 + 0.700 = 3.700\,\mathrm{V}.
+\end{align}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.ac dec 100 10 1meg
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
+.lib opamp.sub
+.op
 \end{spice}
-\simfig{ex03_sim}{Simulation result of Exercise 4.3}
+
+\simfig{ex03_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the high-current voltage follower in Exercise~4.3.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 4.3}
-\cmprow{$A_v$}{V/V}{}{}{}
-\cmprow{$V_{o,pp}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 4.3}
+\cmprow{Output Voltage $V_{\text{out}}$}{V}{3.000}{3.000}{0.00}
+\cmprow{Inverting Input $V_{\text{inn}}$}{V}{3.000}{3.000}{0.00}
+\cmprow{Op-Amp Output Voltage $V_b$}{V}{3.700}{3.802}{2.76}
+\cmprow{Load Current $I(R_{16})$}{mA}{3.000}{3.000}{0.00}
+\cmprow{Collector Current $I_C(Q_4)$}{mA}{2.970}{2.970}{0.00}
+\cmprow{Base Current $I_B(Q_4)$}{$\mu$A}{29.70}{29.70}{0.00}
+\cmprow{Op-Amp Output Current $|I_x(U_5:3)|$}{$\mu$A}{29.70}{29.70}{0.00}
+\cmprow{Feedback Current $I(R_{15})$}{A}{0}{0}{0.00}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Current-boosting capability:} Over $99\%$ of the load current
+        ($I_C(Q_4) = 2.970\,\mathrm{mA}$) is sourced directly from the $12\,\mathrm{V}$
+        auxiliary rail $V_{10}$, while the op-amp supplies only $I_B(Q_4) =
+        29.70\,\mu\mathrm{A}$ ($101\times$ smaller than $I_{\text{load}}$).
+        This prevents op-amp output current saturation when driving low-impedance
+        loads.
+  \item \textbf{Feedback compensation of $V_{BE}$:} An open-loop emitter follower
+        would suffer a $V_{BE}$ voltage drop, yielding $V_{\text{out}} = V_{\text{in}}
+        - V_{BE} \approx 2.2\,\mathrm{V}$. By enclosing $Q_4$ inside the feedback
+        loop, $U_5$ raises its output to $V_b = 3.802\,\mathrm{V}$ (corresponding
+        to $V_{BE4} = V_T \ln(I_C/I_S) = 0.8024\,\mathrm{V}$ at $I_C = 2.970\,\mathrm{mA}$),
+        holding $V_{\text{out}} = 2.99996\,\mathrm{V}$ ($0.00\%$ error).
+\end{itemize}
 \end{solution}

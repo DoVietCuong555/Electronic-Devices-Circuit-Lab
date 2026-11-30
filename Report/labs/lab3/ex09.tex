@@ -1,33 +1,161 @@
-% Lab 3 -- Exercise 9  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.12  |  Status: Keep
-\exercise{BJT Logic Gate}{Keep}{Ch.3 Ex.3.12}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 3 -- Exercise 9  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.12  |  Status: Adjust
+\exercise{BJT Logic Gate Application}{Adjust}{Ch.3 Ex.3.12}
+\statusreason{Adapted from original Exercise~3.12 to evaluate four progressive
+BJT digital logic configurations in a single transient schematic
+(\texttt{Lab3/Ex09.asc}) using \texttt{QLAB} (\texttt{BF=100}): (A) standard
+RTL/BJT NOT gate ($R_P = 10\text{ k}\Omega$), (B) floating open-collector output,
+(C) open-collector stage with a stiff external pull-up ($R_P = 220\,\Omega$),
+and (D) two wired open-collector outputs forming a wired-NOR gate ($R_P = 4.7\text{ k}\Omega$).}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.12).}}
+\task{Analyze and simulate the four BJT logic circuits shown in
+\texttt{Lab3/Ex09.asc} ($V_{CC} = 5\text{ V}$, $R_B = 10\text{ k}\Omega$,
+$\beta = 100$, $V_{BE} = 0.7\text{ V}$, input pulse $0\text{ V} \leftrightarrow 5\text{ V}$,
+period $100\text{ ms}$, duty cycle $50\%$):
+\begin{enumerate}
+  \item \textbf{Part A --- BJT NOT Gate ($R_{P\_A} = 10\text{ k}\Omega$):}
+        Calculate the base current $I_B$, saturation collector current
+        $I_{C(\text{sat})}$, and overdrive factor $k = I_B / I_{B(\min)}$ when
+        $V_{\text{in}} = 5\text{ V}$, and determine $V_{\text{out}}$ for both
+        logic input levels ($0\text{ V}$ and $5\text{ V}$).
+  \item \textbf{Part B --- Unconnected Open-Collector Output:} Explain why the
+        floating collector node \texttt{out\_b} cannot produce a valid logic-HIGH
+        voltage without an external pull-up path.
+  \item \textbf{Part C --- Open Collector with External Pull-Up ($R_{P\_C} = 220\,\Omega$):}
+        Verify whether $Q_3$ still reaches deep saturation when $R_P$ is reduced
+        to $220\,\Omega$, and compute $I_{C(\text{sat})}$, $V_{OL}$, and static
+        power dissipation when $V_{\text{in}} = 5\text{ V}$.
+  \item \textbf{Part D --- Wired Open Collectors ($R_{P\_D} = 4.7\text{ k}\Omega$):}
+        With $V_{\text{in},D1}$ at $0^\circ$ phase and $V_{\text{in},D2}$ delayed
+        by $25\text{ ms}$ ($90^\circ$ phase shift), construct the truth table of
+        \texttt{out\_d} and identify the resulting Boolean logic function.
+  \item Run a transient simulation (\texttt{.tran 0 300m 0 10u}) in LTspice and
+        compare the simulated logic levels and waveforms against theoretical
+        predictions.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex09}{Circuit of Exercise 3.9}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex09}{Schematic of Exercise~09: (A) BJT NOT gate, (B) floating
+open-collector stage, (C) open-collector with $220\,\Omega$ pull-up, and
+(D) wired open-collector logic gate.}
+\components{NPN BJTs: $Q_1, Q_2, Q_3, Q_4, Q_5$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}); Supplies \& Pulse Sources: $V_{CC} = 5\text{ V}$; $V_{\text{in},A}, V_{\text{in},B}, V_{\text{in},C}, V_{\text{in},D1} = \texttt{PULSE(0 5 0 5n 3n 50m 100m)}$; $V_{\text{in},D2} = \texttt{PULSE(0 5 25m 5n 3n 50m 100m)}$; Resistors: $R_B = 10\text{ k}\Omega$ (all stages), $R_{P\_A} = 10\text{ k}\Omega$, $R_{P\_C} = 220\,\Omega$, $R_{P\_D} = 4.7\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+\textbf{Part (a) --- BJT NOT Gate ($R_{B\_A} = 10\text{ k}\Omega$, $R_{P\_A} = 10\text{ k}\Omega$):}
+\begin{itemize}
+  \item \textbf{Input LOW ($V_{\text{in}} = 0\text{ V}$):} $V_{BE} = 0\text{ V} < 0.7\text{ V}$,
+        so $Q_1$ is in **cutoff** ($I_B = 0$, $I_C = 0$) and the output is pulled
+        up to the supply rail:
+        \begin{align}
+          V_{OH} &= V_{CC} - I_C R_{P\_A} = 5.00\text{ V}.
+        \end{align}
+  \item \textbf{Input HIGH ($V_{\text{in}} = 5\text{ V}$):} The base current is
+        \begin{align}
+          I_B &= \frac{V_{\text{in}} - V_{BE}}{R_{B\_A}}
+               = \frac{5.0 - 0.7}{10\text{ k}\Omega}
+               = 0.430\text{ mA}.
+        \end{align}
+        With $V_{CE(\text{sat})} \approx 0.05\text{ V}$, the saturation collector
+        current and minimum required base current are:
+        \begin{align}
+          I_{C(\text{sat})} &= \frac{V_{CC} - V_{CE(\text{sat})}}{R_{P\_A}}
+                             \approx \frac{5.0 - 0.05}{10\text{ k}\Omega}
+                             = 0.495\text{ mA}, \\
+          I_{B(\min)}       &= \frac{I_{C(\text{sat})}}{\beta}
+                             = \frac{0.495\text{ mA}}{100}
+                             = 4.95\,\mu\text{A}.
+        \end{align}
+        Because the overdrive factor $k = I_B / I_{B(\min)} = 0.430\text{ mA} / 4.95\,\mu\text{A}
+        = 86.9 \gg 1$, $Q_1$ saturates deeply and yields $V_{OL} = V_{CE(\text{sat})} \approx 0.05\text{ V}$,
+        realizing a logical **NOT** gate ($Y = \overline{A}$).
+\end{itemize}
+
+\textbf{Part (b) --- Open Collector Without Pull-Up:}
+When $V_{\text{in},B} = 5\text{ V}$, $Q_2$ turns ON and pulls \texttt{out\_b}
+to ground ($0\text{ V}$). However, when $V_{\text{in},B} = 0\text{ V}$, $Q_2$
+enters cutoff and presents an open circuit; without a pull-up resistor to $V_{CC}$,
+node \texttt{out\_b} is left **floating** (high-impedance / High-Z) rather than
+driven to $5\text{ V}$.
+
+\textbf{Part (c) --- Open Collector with External Pull-Up ($R_{P\_C} = 220\,\Omega$):}
+When $V_{\text{in},C} = 0\text{ V}$, $Q_3$ is in cutoff and $V_{OH} = 5.00\text{ V}$.
+When $V_{\text{in},C} = 5\text{ V}$ ($I_B \approx 0.430\text{ mA}$), the collector
+saturation current is:
+\begin{align}
+  I_{C(\text{sat})} &= \frac{V_{CC} - V_{CE(\text{sat})}}{R_{P\_C}}
+                     \approx \frac{5.0 - 0.12}{220\,\Omega}
+                     = 22.18\text{ mA}, \\
+  I_{B(\min)}       &= \frac{I_{C(\text{sat})}}{\beta} = 0.222\text{ mA}.
+\end{align}
+Here $k = I_B / I_{B(\min)} = 0.430 / 0.222 = 1.94 > 1$, so $Q_3$ still saturates
+with $V_{OL} \approx 0.12\text{ V}$, while sinking nearly $45\times$ more load
+current than Part~(a) ($P_{\text{ON}} \approx V_{CC} I_{C(\text{sat})} \approx 111\text{ mW}$).
+
+\textbf{Part (d) --- Wired Open Collectors ($R_{P\_D} = 4.7\text{ k}\Omega$):}
+The shared collector node \texttt{out\_d} stays HIGH ($5.00\text{ V}$) if and
+only if **both** $Q_4$ and $Q_5$ are in cutoff ($D_1 = 0$ and $D_2 = 0$). If
+either $D_1 = 1$ or $D_2 = 1$ (or both), at least one transistor saturates
+($I_{C(\text{sat})} \approx 5.0 / 4.7\text{ k}\Omega = 1.06\text{ mA}$,
+$k \approx 40$) and pulls \texttt{out\_d} to $V_{OL} \approx 0.05\text{ V}$.
+Hence the circuit implements a **2-input NOR gate** ($Y = \overline{D_1 + D_2}
+= \overline{D_1} \cdot \overline{D_2}$, i.e., wired-AND of the inverted signals).
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.op
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
+.tran 0 300m 0 10u
+.meas TRAN VOH_A FIND V(out_a) AT=275m
+.meas TRAN VOL_A FIND V(out_a) AT=225m
+.meas TRAN IC_A FIND Ic(Q1) AT=225m
+.meas TRAN VOH_C FIND V(out_c) AT=275m
+.meas TRAN VOL_C FIND V(out_c) AT=225m
+.meas TRAN IC_C FIND Ic(Q3) AT=225m
+.meas TRAN VOH_D FIND V(out_d) AT=285m
+.meas TRAN VOL_D FIND V(out_d) AT=210m
+.meas TRAN duty_D AVG u(V(out_d)-2.5) FROM=100m TO=300m
+;Part B has no pull-up resistor on purpose: an open-collector output cannot drive a HIGH level by itself.
 \end{spice}
-\simfig{ex09_sim}{Simulation result of Exercise 3.9}
+
+\simfig{ex09_sim}{LTspice transient waveforms (\texttt{0 ms} to \texttt{300 ms})
+showing the input pulses and logic output responses for Parts~A, B, C, and~D.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.9}
-\cmprow{$V_{OH}$}{V}{}{}{}
-\cmprow{$V_{OL}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.9}
+\cmprow{Part (a) --- $V_{OH}$ ($V_{\text{in}}=0\text{ V}$)}{V}{5.000}{5.000}{0.00}
+\cmprow{Part (a) --- $V_{OL}$ ($V_{\text{in}}=5\text{ V}$)}{V}{0.050}{0.032}{-36.00}
+\cmprow{Part (a) --- $I_{C(\text{sat})}$}{mA}{0.495}{0.497}{0.40}
+\cmprow{Part (c) --- $V_{OH}$ ($V_{\text{in}}=0\text{ V}$)}{V}{5.000}{5.000}{0.00}
+\cmprow{Part (c) --- $V_{OL}$ ($V_{\text{in}}=5\text{ V}$)}{V}{0.120}{0.124}{3.33}
+\cmprow{Part (c) --- $I_{C(\text{sat})}$}{mA}{22.18}{22.16}{-0.09}
+\cmprow{Part (d) --- $V_{OH}$ ($D_1=D_2=0$)}{V}{5.000}{5.000}{0.00}
+\cmprow{Part (d) --- $V_{OL}$ ($D_1=1$ or $D_2=1$)}{V}{0.050}{0.041}{-18.00}
+\cmprow{Part (d) --- High-state duty cycle}{\%}{25.00}{25.00}{0.00}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Overdrive factor vs.\ saturation voltage $V_{OL}$:} Comparing
+        Part~(a) ($R_P = 10\text{ k}\Omega$, $k \approx 85$) and Part~(c)
+        ($R_P = 220\,\Omega$, $k \approx 1.9$), both achieve full logic-HIGH
+        ($5.00\text{ V}$) when the transistor is off, while heavier overdrive
+        in Part~(a) drives $V_{CE(\text{sat})}$ deeper down to $32\text{ mV}$
+        compared to $124\text{ mV}$ in Part~(c). Conversely, a smaller pull-up
+        resistor ($220\,\Omega$) provides much faster rising edges when driving
+        capacitive loads at the expense of higher static ON-state power.
+  \item \textbf{Necessity of pull-up in open-collector topologies:} In Part~(b),
+        leaving the collector floating prevents passive recovery to $5\text{ V}$
+        during the OFF half-cycle; adding an external pull-up resistor in
+        Parts~(c) and~(d) restores well-defined binary voltage levels.
+  \item \textbf{Wired-logic verification in Part~(d):} Because $V_{\text{in},D2}$
+        is shifted by $25\text{ ms}$ ($T/4$) relative to $V_{\text{in},D1}$,
+        all four input combinations $(0,0)$, $(1,0)$, $(1,1)$, and $(0,1)$
+        occur sequentially every $25\text{ ms}$ within each $100\text{ ms}$
+        period. \texttt{out\_d} goes HIGH ($5\text{ V}$) only during the
+        $25\text{ ms}$ window where $D_1 = D_2 = 0$ ($25\%$ duty cycle) and stays
+        LOW ($\approx 41\text{ mV}$) for the remaining $75\text{ ms}$, confirming
+        the wired-NOR truth table.
+\end{itemize}
 \end{solution}

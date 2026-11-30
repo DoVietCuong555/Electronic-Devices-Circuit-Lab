@@ -1,33 +1,119 @@
-% Lab 4 -- Exercise 1  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Ex.1  |  Status: Adjust
-\exercise{Voltage Follower}{Adjust}{Ch.5 Ex.1}
-\statusreason{\todo{Explain what was changed (component, model, value or merging) and why the learning objective is preserved.}}
+% Lab 4 -- Exercise 1  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Sec. 2.1 + Sec. 2.2 (merged)  |  Status: Adjust
+\exercise{Closed-Loop Op-Amp Configurations}{Adjust}{Ch.5 Sec. 2.1 + Sec. 2.2 (merged)}
+\statusreason{Sections 2.1 (Non-inverting configuration) and 2.2 (Inverting
+configuration) from Chapter~5 of the original manual are merged into a single
+introductory exercise (\texttt{Lab4/Ex01.asc}). PSpice's ideal \texttt{OPAMP}
+block is replaced with LTspice's single-pole \texttt{opamp} subcircuit
+(\texttt{.lib opamp.sub}, default open-loop DC gain $A_{OL} = 100\,\mathrm{kV/V}$),
+while all resistor values and DC input levels remain identical.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.5 Ex.1).}}
+\task{Construct both closed-loop operational amplifier configurations shown
+below in a single LTspice schematic (\texttt{Lab4/Ex01.asc}):
+\begin{enumerate}[itemsep=2pt]
+  \item \textbf{Part A (Non-inverting amplifier):} Given $V_{\text{in},A} = 2\,\mathrm{V}$,
+        feedback resistor $R_{11} = 1\,\mathrm{k}\Omega$, and ground resistor
+        $R_{12} = 1\,\mathrm{k}\Omega$, calculate the inverting input voltage
+        $V_{\text{inn},A}$, the feedback divider current $I_{R11} = I_{R12}$,
+        the closed-loop voltage gain $A_{v,A}$, and the output voltage
+        $V_{\text{out},A}$.
+  \item \textbf{Part B (Inverting amplifier):} Given $V_{\text{in},B} = 2\,\mathrm{V}$,
+        input resistor $R_{14} = 1\,\mathrm{k}\Omega$, and feedback resistor
+        $R_{13} = 1\,\mathrm{k}\Omega$ with the non-inverting terminal grounded,
+        calculate the virtual-ground node voltage $V_{\text{inn},B}$, the
+        feedback current $I_{R13} = I_{R14}$, the closed-loop voltage gain
+        $A_{v,B}$, and the output voltage $V_{\text{out},B}$.
+  \item Run a DC operating-point (\texttt{.op}) analysis in LTspice and compare
+        the simulated results against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex01}{Circuit of Exercise 4.1}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex01}{Schematic of Exercise~4.1: Part~A (Non-inverting amplifier)
+and Part~B (Inverting amplifier) implemented with \texttt{opamp.sub}.}
+\components{\textbf{Part A (Non-inverting configuration):} DC input source $V_6 = 2\,\mathrm{V}$ applied to the non-inverting input ($+$) of op-amp $U_2$; feedback resistor $R_{11} = 1\,\mathrm{k}\Omega$ (output to inverting input $-$); ground resistor $R_{12} = 1\,\mathrm{k}\Omega$ (inverting input $-$ to ground).; \textbf{Part B (Inverting configuration):} DC input source $V_7 = 2\,\mathrm{V}$ in series with input resistor $R_{14} = 1\,\mathrm{k}\Omega$ to the inverting input ($-$) of op-amp $U_3$; feedback resistor $R_{13} = 1\,\mathrm{k}\Omega$ (output to inverting input $-$); non-inverting input ($+$) tied to ground ($0\,\mathrm{V}$).; \textbf{Op-amp model ($U_2, U_3$):} LTspice macromodel \texttt{Opamps\textbackslash opamp} (\texttt{.lib opamp.sub}, default $A_{\text{vol}} = 100\,\mathrm{kV/V}$, $\mathrm{GBW} = 10\,\mathrm{MHz}$)..}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Assuming ideal operational amplifiers ($A_{OL} \to \infty$ and zero input bias
+currents $I_+ = I_- = 0$), negative feedback enforces the virtual-short
+condition $V_- = V_+$.
+
+\textbf{Part A --- Non-Inverting Configuration:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item With $I_{+,A} = 0$, the non-inverting terminal is at $V_{\text{in},A} = V_6 = 2.00\,\mathrm{V}$.
+        By virtual short:
+        \begin{align}
+          V_{\text{inn},A} &= V_{\text{in},A} = 2.00\,\mathrm{V}.
+        \end{align}
+  \item Applying KCL at the inverting terminal ($I_{-,A} = 0$):
+        \begin{align}
+          \frac{V_{\text{inn},A} - 0}{R_{12}} + \frac{V_{\text{inn},A} - V_{\text{out},A}}{R_{11}} &= 0
+          \;\Longrightarrow\;
+          A_{v,A} = \frac{V_{\text{out},A}}{V_{\text{in},A}} = 1 + \frac{R_{11}}{R_{12}} = 1 + \frac{1\,\mathrm{k}\Omega}{1\,\mathrm{k}\Omega} = 2.00\,\mathrm{V/V}.
+        \end{align}
+  \item Output voltage and feedback divider current:
+        \begin{align}
+          V_{\text{out},A} &= A_{v,A}\,V_6 = 2.00 \times 2\,\mathrm{V} = 4.00\,\mathrm{V}, \\
+          I_{R11} &= I_{R12} = \frac{V_{\text{out},A} - V_{\text{inn},A}}{R_{11}} = \frac{4.00\,\mathrm{V} - 2.00\,\mathrm{V}}{1\,\mathrm{k}\Omega} = 2.00\,\mathrm{mA}.
+        \end{align}
+\end{itemize}
+
+\textbf{Part B --- Inverting Configuration:}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item With the non-inverting terminal grounded ($V_{+,B} = 0\,\mathrm{V}$),
+        negative feedback establishes a virtual ground at the inverting input:
+        \begin{align}
+          V_{\text{inn},B} &\approx V_{+,B} = 0\,\mathrm{V}.
+        \end{align}
+  \item Applying KCL at the inverting summing node ($I_{-,B} = 0$):
+        \begin{align}
+          I_{R14} &= \frac{V_7 - V_{\text{inn},B}}{R_{14}} = \frac{2\,\mathrm{V} - 0\,\mathrm{V}}{1\,\mathrm{k}\Omega} = 2.00\,\mathrm{mA}, \qquad
+          I_{R13} = I_{R14} = 2.00\,\mathrm{mA}.
+        \end{align}
+  \item Closed-loop gain and output voltage:
+        \begin{align}
+          A_{v,B} &= \frac{V_{\text{out},B}}{V_{\text{in},B}} = -\frac{R_{13}}{R_{14}} = -\frac{1\,\mathrm{k}\Omega}{1\,\mathrm{k}\Omega} = -1.00\,\mathrm{V/V}, \\
+          V_{\text{out},B} &= -I_{R13} R_{13} = -2.00\,\mathrm{mA} \times 1\,\mathrm{k}\Omega = -2.00\,\mathrm{V}.
+        \end{align}
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.ac dec 100 10 1meg
+.lib opamp.sub
+.op
 \end{spice}
-\simfig{ex01_sim}{Simulation result of Exercise 4.1}
+
+\simfig{ex01_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the non-inverting and inverting op-amp configurations in Exercise~4.1.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 4.1}
-\cmprow{$V_o$}{V}{}{}{}
-\cmprow{$A_v$}{--}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 4.1}
+\cmprow{$V_{\text{inn},A}$ (Non-inv.)}{V}{2.000}{2.000}{0.00}
+\cmprow{$V_{\text{out},A}$ (Non-inv.)}{V}{4.000}{4.000}{0.00}
+\cmprow{$I(R_{11}) = I(R_{12})$}{mA}{2.000}{2.000}{0.00}
+\cmprow{$A_{v,A}$ (Non-inv.)}{V/V}{2.000}{2.000}{0.00}
+\cmprow{$V_{\text{inn},B}$ (Inverting)}{$\mu$V}{0.00}{20.02}{---}
+\cmprow{$V_{\text{out},B}$ (Inverting)}{V}{-2.000}{-2.000}{0.00}
+\cmprow{$I(R_{13}) = I(R_{14})$}{mA}{2.000}{2.000}{0.00}
+\cmprow{$A_{v,B}$ (Inverting)}{V/V}{-1.000}{-1.000}{0.00}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Finite open-loop gain effect ($A_{OL} = 100\,\mathrm{kV/V}$):}
+        In LTspice's \texttt{opamp.sub} model, the finite open-loop DC gain
+        $A_{OL} = 10^5$ requires a tiny differential input voltage $V_d =
+        V_{\text{out}} / A_{OL}$ to sustain the output. In Part~A,
+        $V_{d,A} = 3.99992\,\mathrm{V} / 10^5 = 40.0\,\mu\mathrm{V}$, so
+        $V_{\text{inn},A} = 2.00000 - 0.00004 = 1.99996\,\mathrm{V}$ and
+        $V_{\text{out},A} = 3.99992\,\mathrm{V}$ ($-0.002\%$ error). In Part~B,
+        $V_{\text{inn},B} = -V_{\text{out},B} / A_{OL} = 1.99996\,\mathrm{V} / 10^5
+        = 20.02\,\mu\mathrm{V}$, resulting in $V_{\text{out},B} = -1.99996\,\mathrm{V}$
+        ($-0.002\%$ error).
+  \item \textbf{Infinite input impedance verification:} The input source current
+        in Part~A is $I(V_6) = 0\,\mathrm{A}$ while $I(R_{11}) = I(R_{12}) =
+        1.99996\,\mathrm{mA}$, and in Part~B $I(R_{14}) = I(R_{13}) = 1.99998\,\mathrm{mA}$,
+        confirming zero input bias current into the op-amp terminals.
+\end{itemize}
 \end{solution}

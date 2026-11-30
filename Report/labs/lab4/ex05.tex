@@ -1,33 +1,108 @@
-% Lab 4 -- Exercise 5  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Ex.5  |  Status: Keep
-\exercise{Active Low-pass Filter}{Keep}{Ch.5 Ex.5}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 4 -- Exercise 5  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.5 Sec. 3.4 (Part A)  |  Status: Keep
+\exercise{Non-Inverting Summing Amplifier}{Keep}{Ch.5 Sec. 3.4 (Part A)}
+\statusreason{Kept from original Section~3.4 (Part~A, Figures~1.10--1.11) of
+Chapter~5. The three-input non-inverting summing amplifier is implemented in
+LTspice (\texttt{Lab4/Ex05.asc}) using \texttt{opamp.sub} ($A_{\text{vol}} =
+100\,\mathrm{kV/V}$) with input resistors $R_1 = 1\,\mathrm{k}\Omega$,
+$R_2 = 2\,\mathrm{k}\Omega$, $R_3 = 5\,\mathrm{k}\Omega$, input voltages
+$V_1 = 1\,\mathrm{V}$, $V_2 = 2\,\mathrm{V}$, $V_3 = 3\,\mathrm{V}$, and
+non-inverting feedback network $R_f = 9\,\mathrm{k}\Omega$, $R_i = 1\,\mathrm{k}\Omega$.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.5 Ex.5).}}
+\task{Construct the non-inverting summing amplifier shown in
+\texttt{Lab4/Ex05.asc} ($V_1 = 1\,\mathrm{V}$, $V_2 = 2\,\mathrm{V}$,
+$V_3 = 3\,\mathrm{V}$, $R_1 = 1\,\mathrm{k}\Omega$, $R_2 = 2\,\mathrm{k}\Omega$,
+$R_3 = 5\,\mathrm{k}\Omega$, $R_f = 9\,\mathrm{k}\Omega$, $R_i = 1\,\mathrm{k}\Omega$):
+\begin{enumerate}[itemsep=2pt]
+  \item Using Kirchhoff's Current Law (KCL) at the non-inverting summing node
+        \texttt{inp} ($I_+ = 0$), derive the expression for $V_{\text{inp}}$ and
+        calculate its numerical value.
+  \item Calculate the non-inverting closed-loop gain $A_v = 1 + R_f / R_i$, the
+        output voltage $V_{\text{out}}$, the input branch currents $I(R_1)$,
+        $I(R_2)$, $I(R_3)$, and the feedback current $I(R_f) = I(R_i)$.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice and compare
+        the simulated results against theoretical calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex05}{Circuit of Exercise 4.5}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex05}{Schematic of Exercise~4.5: Three-input non-inverting summing
+amplifier implemented with \texttt{opamp.sub}.}
+\components{Input Sources \& Weighting Resistors: $V_1 = 1\,\mathrm{V}$ via $R_1 = 1\,\mathrm{k}\Omega$, $V_2 = 2\,\mathrm{V}$ via $R_2 = 2\,\mathrm{k}\Omega$, and $V_3 = 3\,\mathrm{V}$ via $R_3 = 5\,\mathrm{k}\Omega$ connected to non-inverting summing node \texttt{inp}; Op-Amp: $U_1$ (\texttt{Opamps\textbackslash opamp}, \texttt{.lib opamp.sub}, default $A_{\text{vol}} = 100\,\mathrm{kV/V}$); Feedback Network: Feedback resistor $R_f = 9\,\mathrm{k}\Omega$ (output \texttt{out} to inverting node \texttt{inn}) and ground resistor $R_i = 1\,\mathrm{k}\Omega$ (\texttt{inn} to ground).}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Because an ideal operational amplifier draws zero current at its non-inverting
+input ($I_+ = 0$), applying KCL at the non-inverting summing node \texttt{inp}
+gives:
+\begin{align}
+  \frac{V_1 - V_{\text{inp}}}{R_1} + \frac{V_2 - V_{\text{inp}}}{R_2} + \frac{V_3 - V_{\text{inp}}}{R_3} &= 0.
+\end{align}
+Solving for $V_{\text{inp}}$ (Millman's theorem / weighted voltage divider):
+\begin{align}
+  V_{\text{inp}} &= \frac{\dfrac{V_1}{R_1} + \dfrac{V_2}{R_2} + \dfrac{V_3}{R_3}}
+                         {\dfrac{1}{R_1} + \dfrac{1}{R_2} + \dfrac{1}{R_3}}
+                  = \frac{\dfrac{1}{1\,\mathrm{k}\Omega} + \dfrac{2}{2\,\mathrm{k}\Omega} + \dfrac{3}{5\,\mathrm{k}\Omega}}
+                         {\dfrac{1}{1\,\mathrm{k}\Omega} + \dfrac{1}{2\,\mathrm{k}\Omega} + \dfrac{1}{5\,\mathrm{k}\Omega}}
+                  = \frac{1.0 + 1.0 + 0.6}{1.0 + 0.5 + 0.2}\,\mathrm{V}
+                  = \frac{2.6}{1.7}\,\mathrm{V}
+                  = 1.5294\,\mathrm{V}.
+\end{align}
+By virtual short ($V_{\text{inn}} = V_{\text{inp}} = 1.5294\,\mathrm{V}$) and
+KCL at the inverting input ($I_- = 0$), the non-inverting closed-loop gain and
+output voltage are:
+\begin{align}
+  A_v &= 1 + \frac{R_f}{R_i} = 1 + \frac{9\,\mathrm{k}\Omega}{1\,\mathrm{k}\Omega} = 10.00\,\mathrm{V/V}, \\
+  V_{\text{out}} &= A_v \, V_{\text{inp}} = 10.00 \times \frac{2.6}{1.7}\,\mathrm{V} = 15.294\,\mathrm{V}.
+\end{align}
+The individual input branch currents (defined from node \texttt{inp} toward each
+source, matching LTspice's pin-1 to pin-2 convention) and feedback current are:
+\begin{align}
+  I(R_1) &= \frac{V_{\text{inp}} - V_1}{R_1} = \frac{1.5294 - 1.000}{1\,\mathrm{k}\Omega} = +529.41\,\mu\mathrm{A} \quad (\text{current flows } V_1 \to \texttt{inp}), \\
+  I(R_2) &= \frac{V_{\text{inp}} - V_2}{R_2} = \frac{1.5294 - 2.000}{2\,\mathrm{k}\Omega} = -235.29\,\mu\mathrm{A} \quad (\text{or } +235.29\,\mu\mathrm{A}\text{ from } V_2 \to \texttt{inp}), \\
+  I(R_3) &= \frac{V_{\text{inp}} - V_3}{R_3} = \frac{1.5294 - 3.000}{5\,\mathrm{k}\Omega} = -294.12\,\mu\mathrm{A} \quad (\text{or } +294.12\,\mu\mathrm{A}\text{ from } V_3 \to \texttt{inp}), \\
+  I(R_i) &= |I(R_f)| = \frac{V_{\text{inn}}}{R_i} = \frac{1.5294\,\mathrm{V}}{1\,\mathrm{k}\Omega} = 1.5294\,\mathrm{mA}.
+\end{align}
+Note that $I(R_1) + I(R_2) + I(R_3) = 529.41 - 235.29 - 294.12 = 0\,\mu\mathrm{A}$,
+satisfying KCL at \texttt{inp}.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.ac dec 100 10 1meg
+.lib opamp.sub
+.op
 \end{spice}
-\simfig{ex05_sim}{Simulation result of Exercise 4.5}
+
+\simfig{ex05_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the three-input non-inverting summing amplifier in Exercise~4.5.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 4.5}
-\cmprow{$f_c$}{Hz}{}{}{}
-\cmprow{$A_{v0}$}{dB}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 4.5}
+\cmprow{Non-Inverting Node $V_{\text{inp}}$}{V}{1.5294}{1.5294}{0.00}
+\cmprow{Inverting Node $V_{\text{inn}}$}{V}{1.5294}{1.5293}{-0.01}
+\cmprow{Output Voltage $V_{\text{out}}$}{V}{15.294}{15.293}{-0.01}
+\cmprow{Closed-Loop Gain $V_{\text{out}}/V_{\text{inp}}$}{V/V}{10.000}{10.000}{0.00}
+\cmprow{Branch Current $|I(R_1)|$}{$\mu$A}{529.41}{529.41}{0.00}
+\cmprow{Branch Current $|I(R_2)|$}{$\mu$A}{235.29}{235.29}{0.00}
+\cmprow{Branch Current $|I(R_3)|$}{$\mu$A}{294.12}{294.12}{0.00}
+\cmprow{Feedback Current $I(R_i) = |I(R_f)|$}{mA}{1.5294}{1.5293}{-0.01}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Passive averaging and inter-source loading:} Unlike an
+        inverting summing amplifier where the summing node is held at virtual
+        ground, the non-inverting summing node floats at $V_{\text{inp}} =
+        1.5294\,\mathrm{V}$. Because $V_1 = 1.000\,\mathrm{V} < V_{\text{inp}}$,
+        current actually flows \emph{into} source $V_1$ ($I(V_1) = +529.41\,\mu\mathrm{A}$),
+        supplied by sources $V_2$ ($235.29\,\mu\mathrm{A}$) and $V_3$ ($294.12\,\mu\mathrm{A}$).
+        Thus the input channels are not isolated from one another and the
+        weighting coefficients depend on the parallel combination of all input
+        resistors.
+  \item \textbf{Supply rail note:} Because LTspice's behavioral \texttt{opamp.sub}
+        macromodel has no supply-rail clamping, it outputs the exact linear
+        result $V_{\text{out}} = 15.2926\,\mathrm{V}$ ($-0.01\%$ error due to
+        $A_{OL} = 100\,\mathrm{kV/V}$). In a physical op-amp powered from
+        $\pm 15\,\mathrm{V}$ rails, this output would slightly saturate near the
+        positive supply rail.
+\end{itemize}
 \end{solution}

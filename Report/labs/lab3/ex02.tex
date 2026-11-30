@@ -1,33 +1,109 @@
-% Lab 3 -- Exercise 2  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.3 + Ex.3.4 (merged)  |  Status: Adjust
-\exercise{BJT as a Switch Driving a Load}{Adjust}{Ch.3 Ex.3.3 + Ex.3.4 (merged)}
-\statusreason{\todo{Explain what was changed (component, model, value or merging) and why the learning objective is preserved.}}
+% Lab 3 -- Exercise 2  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.2  |  Status: Keep
+\exercise{BJT DC Sweep Simulation}{Keep}{Ch.3 Ex.3.2}
+\statusreason{Kept from original Exercise~3.2 using the common-emitter circuit
+from Exercise~3.1 ($R_1 = 1\text{ k}\Omega$, $R_2 = 100\,\Omega$) with a DC
+sweep of $V_{BB}$ from $0\text{ V}$ to $5\text{ V}$ in $0.1\text{ V}$ steps
+(\texttt{.dc VBB 0 5 0.1}) and \texttt{.meas} directives to extract the
+saturation onset point.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.3 + Ex.3.4 (merged)).}}
+\task{Reuse the common-emitter circuit from Exercise~01 ($R_1 = 1\text{ k}\Omega$,
+$R_2 = 100\,\Omega$, $V_{CC} = 10\text{ V}$, $\beta = 100$). Perform a DC sweep
+of $V_{BB}$ from $0\text{ V}$ to $5\text{ V}$ with a $0.1\text{ V}$ increment.
+\begin{enumerate}
+  \item Calculate theoretically the input voltage $V_{BB(\text{onset})}$, base
+        current $I_{B(\text{onset})}$, and saturation collector current
+        $I_{C(\text{sat})}$ at the onset of saturation (assuming $V_{BE} = 0.7\text{ V}$
+        and $V_{CE(\text{sat})} = 0.65\text{ V}$).
+  \item Run the DC sweep simulation in LTspice, plot $I_C$ versus $V_{BB}$
+        with an increased trace width, and extract the saturation onset values
+        using \texttt{.meas} statements.
+  \item Compare the hand-calculated onset values with the LTspice results and
+        describe the three operating regions visible on the $I_C$--$V_{BB}$ curve.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex02}{Circuit of Exercise 3.2}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex02}{Common-emitter NPN BJT schematic configured for DC sweep
+analysis of $V_{BB}$ from $0\text{ V}$ to $5\text{ V}$.}
+\components{Voltage sources: $V_{BB}$ (swept $0\text{ V} \to 5\text{ V}$, step $0.1\text{ V}$), $V_{CC} = 10\text{ V}$; Resistors: $R_1 = 1\text{ k}\Omega$, $R_2 = 100\,\Omega$; NPN BJT: $Q_1$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}).}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+With $V_{CE(\text{sat})} = 0.65\text{ V}$, the saturation collector current
+clamped by the collector loop is:
+\begin{align}
+  I_{C(\text{sat})} &= \frac{V_{CC} - V_{CE(\text{sat})}}{R_2}
+                     = \frac{10 - 0.65}{100\,\Omega}
+                     = 93.50\text{ mA}.
+\end{align}
+
+At the exact boundary between the forward-active and saturation regions,
+$I_C = \beta I_B = I_{C(\text{sat})}$, so the required base current at saturation
+onset is:
+\begin{align}
+  I_{B(\text{onset})} &= \frac{I_{C(\text{sat})}}{\beta}
+                       = \frac{93.50\text{ mA}}{100}
+                       = 0.935\text{ mA}.
+\end{align}
+
+Using $V_{BE} = 0.7\text{ V}$, the corresponding input voltage $V_{BB}$ at the
+onset of saturation is:
+\begin{align}
+  V_{BB(\text{onset})} &= V_{BE} + I_{B(\text{onset})} R_1
+                        = 0.7 + (0.935\text{ mA})(1\text{ k}\Omega)
+                        = 1.635\text{ V}.
+\end{align}
+(Note: At the mathematical edge of saturation $V_{BC} = 0\text{ V}$, i.e.,
+$V_{CE} = V_{BE} = 0.7\text{ V}$, $I_{C(\text{onset})} = 93.00\text{ mA}$,
+$I_{B(\text{onset})} = 0.930\text{ mA}$, and $V_{BB(\text{onset})} = 1.630\text{ V}$.)
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.op
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
+.dc VBB 0 5 0.1
+.meas DC VBB_onset FIND V(vbb) WHEN V(b,c)=0 RISE=1
+.meas DC IB_onset FIND Ib(Q1) WHEN V(b,c)=0 RISE=1
+.meas DC IC_onset FIND Ic(Q1) WHEN V(b,c)=0 RISE=1
+.meas DC IC_at_5V FIND Ic(Q1) AT=5
+.meas DC VCE_at_5V FIND V(c) AT=5
 \end{spice}
-\simfig{ex02_sim}{Simulation result of Exercise 3.2}
+
+\simfig{ex02_sim}{LTspice DC sweep waveform of $I_C$ versus $V_{BB}$ ($0\text{ V}$
+to $5\text{ V}$), showing cutoff, linear active amplification, and saturation.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.2}
-\cmprow{$I_C$}{mA}{}{}{}
-\cmprow{$V_{CE(on)}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.2}
+\cmprow{$V_{BB(\text{onset})}$}{V}{1.635}{1.803}{10.28}
+\cmprow{$I_{B(\text{onset})}$}{mA}{0.935}{0.912}{-2.46}
+\cmprow{$I_{C(\text{onset})}$}{mA}{93.50}{91.09}{-2.58}
+\cmprow{$I_C$ at $V_{BB}=5\text{ V}$}{mA}{93.50}{99.08}{5.97}
+\cmprow{$V_{CE}$ at $V_{BB}=5\text{ V}$}{V}{0.65}{0.0915}{-85.92}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Cutoff region ($0\text{ V} \le V_{BB} \lesssim 0.65\text{ V}$):}
+        The base--emitter junction is not sufficiently forward-biased, so
+        $I_B \approx 0$ and $I_C \approx 0$.
+  \item \textbf{Forward-active region ($0.65\text{ V} \lesssim V_{BB} < 1.803\text{ V}$):}
+        Once $V_{BB}$ exceeds the $V_{BE}$ threshold, $I_B = (V_{BB} - V_{BE})/R_1$
+        grows linearly with $V_{BB}$ and $I_C = \beta I_B$ rises with a constant
+        slope of $\beta / R_1 = 100 / 1\text{ k}\Omega = 100\text{ mA/V}$ until
+        $V_{BC}$ reaches $0\text{ V}$ at $V_{BB(\text{onset})} = 1.803\text{ V}$
+        ($I_{B(\text{onset})} = 0.9116\text{ mA}$, $I_{C(\text{onset})} = 91.09\text{ mA}$,
+        giving $I_C / I_B = 99.92 \approx \beta$).
+  \item \textbf{Saturation region ($1.803\text{ V} \le V_{BB} \le 5\text{ V}$):}
+        Beyond $1.803\text{ V}$, $V_{BC} > 0$ and $Q_1$ enters saturation.
+        $I_C$ flattens out near $V_{CC}/R_2 \approx 99.08\text{ mA}$ while
+        $V_{CE}$ drops to $91.55\text{ mV}$ at $V_{BB} = 5\text{ V}$, matching
+        the operating-point results of Exercise~01.
+  \item \textbf{Source of discrepancy:} At $I_C \approx 91\text{ mA}$, the
+        exponential diode characteristic of \texttt{QLAB} (\texttt{IS=1e-16})
+        requires $V_{BE} = V_{BB(\text{onset})} - I_{B(\text{onset})} R_1 =
+        1.803 - 0.912 = 0.891\text{ V}$ rather than $0.7\text{ V}$, shifting
+        $V_{BB(\text{onset})}$ upward by $10.28\%$ and slightly lowering the
+        collector current at the $V_{BC}=0$ boundary ($-2.58\%$).
+\end{itemize}
 \end{solution}

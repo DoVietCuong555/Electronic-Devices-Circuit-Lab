@@ -1,33 +1,141 @@
-% Lab 3 -- Exercise 3  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.5  |  Status: Keep
-\exercise{Simple Bias Configuration}{Keep}{Ch.3 Ex.3.5}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 3 -- Exercise 3  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.3 + Ex.3.4 (merged)  |  Status: Adjust
+\exercise{BJT Switching and Load Driving}{Adjust}{Ch.3 Ex.3.3 + Ex.3.4 (merged)}
+\statusreason{Original Exercises~3.3 and~3.4 are merged because both apply NPN BJT
+switching and current-gain equations to resistor sizing for load control. Both
+circuits are placed in a single schematic (\texttt{Lab3/Ex03.asc}) using the
+explicit model \texttt{QLAB} (\texttt{BF=100}), and Part~B uses \texttt{.step}
+and \texttt{.meas} to verify both boundary resistors ($975\,\Omega$ and
+$1.333\text{ k}\Omega$) alongside the selected E24 value ($1.2\text{ k}\Omega$)
+in one run.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.5).}}
+\task{This exercise consists of two parts:
+\begin{enumerate}
+  \item \textbf{BJT as a Switch:} Given $V_1 = 5\text{ V}$, $V_2 = 10\text{ V}$,
+        $\beta = 100$, $V_{BE} = 0.7\text{ V}$, and $V_{CE(\text{sat})} = 30\text{ mV}$,
+        determine $R_1$ and $R_2$ so that $Q_1$ saturates at
+        $I_{C(\text{sat})} = 50\text{ mA}$ using an overdrive factor
+        $k = I_B / I_{B(\min)} = 2$.
+  \item \textbf{NPN Load Driver:} A $5\text{ V}$ logic output ($V_3 = 5\text{ V}$
+        with internal resistance $R_{\text{LOGIC}} = 100\,\Omega$) drives a
+        $5\,\Omega$ load $R_L$ connected to $V_4 = 12\text{ V}$ through an NPN
+        transistor $Q_2$ ($\beta = 100$, $I_{C(\max)} = 400\text{ mA}$,
+        $V_{BE} = 0.7\text{ V}$). The logic pin must source no more than
+        $10\text{ mA}$ (to keep $V_{\text{ter}} \ge 4\text{ V}$) and must never
+        exceed $20\text{ mA}$, while the load requires
+        $300\text{ mA} \le I_C \le 500\text{ mA}$. Find the allowable range
+        $[R_{B(\min)}, R_{B(\max)}]$, select a standard E24 resistor $R_B$, and
+        verify the operating points in LTspice.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex03}{Circuit of Exercise 3.3}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex03}{Schematic of Exercise~03: (a) BJT saturation switch,
+(b) NPN load-driving interface with stepped base resistor $R_B$.}
+\components{NPN BJTs: $Q_1, Q_2$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}); Part~(a): $V_1 = 5\text{ V}$, $R_1 = 4.3\text{ k}\Omega$, $R_2 = 199.4\,\Omega$, $V_2 = 10\text{ V}$; Part~(b): $V_3 = 5\text{ V}$, $R_{\text{LOGIC}} = 100\,\Omega$, $R_B = \texttt{\{RB\_val\}}$ stepped over $\{975\,\Omega,\, 1.2\text{ k}\Omega,\, 1.333\text{ k}\Omega\}$, $R_L = 5\,\Omega$, $V_4 = 12\text{ V}$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+\textbf{Part (a) --- BJT Saturation Switch:}
+From the collector--emitter loop at $I_{C(\text{sat})} = 50\text{ mA}$ and
+$V_{CE(\text{sat})} = 30\text{ mV}$:
+\begin{align}
+  R_2 &= \frac{V_2 - V_{CE(\text{sat})}}{I_{C(\text{sat})}}
+       = \frac{10 - 0.03}{50\text{ mA}}
+       = 199.4\,\Omega.
+\end{align}
+The minimum base current required for saturation and the overdriven base current
+($k = 2$) are:
+\begin{align}
+  I_{B(\min)} &= \frac{I_{C(\text{sat})}}{\beta} = \frac{50\text{ mA}}{100} = 0.50\text{ mA}, \\
+  I_B         &= 2\,I_{B(\min)} = 1.00\text{ mA}.
+\end{align}
+With $V_{BE} = 0.7\text{ V}$, the base resistor $R_1$ is:
+\begin{align}
+  R_1 &= \frac{V_1 - V_{BE}}{I_B}
+       = \frac{5 - 0.7}{1.00\text{ mA}}
+       = 4.30\text{ k}\Omega.
+\end{align}
+
+\textbf{Part (b) --- NPN Load Driver:}
+Intersecting the load requirement ($300\text{ mA} \le I_C \le 500\text{ mA}$) with
+the transistor rating ($I_{C(\max)} = 400\text{ mA}$) yields:
+\begin{align}
+  300\text{ mA} &\le I_C \le 400\text{ mA}
+  \;\Longrightarrow\;
+  3.00\text{ mA} \le I_B = \frac{I_C}{\beta} \le 4.00\text{ mA}.
+\end{align}
+Since $I_{B(\max)} = 4.00\text{ mA} < 10\text{ mA}$, the logic pin satisfies the
+current limit and maintains $V_{\text{ter}} \ge 5 - (4.00\text{ mA})(100\,\Omega) = 4.60\text{ V} > 4\text{ V}$.
+Applying KVL to the base loop, $V_3 - I_B(R_{\text{LOGIC}} + R_B) - V_{BE} = 0$:
+\begin{align}
+  R_{B(\min)} &= \frac{5 - 0.7}{4.00\text{ mA}} - 100\,\Omega = 975\,\Omega, \\
+  R_{B(\max)} &= \frac{5 - 0.7}{3.00\text{ mA}} - 100\,\Omega = 1.333\text{ k}\Omega.
+\end{align}
+Selecting the standard E24 resistor $R_B = 1.2\text{ k}\Omega \in (975\,\Omega,\, 1.333\text{ k}\Omega)$:
+\begin{align}
+  I_B &= \frac{5 - 0.7}{100 + 1200} = 3.308\text{ mA}, \\
+  I_C &= \beta I_B = 100 \times 3.308\text{ mA} = 330.8\text{ mA}, \\
+  V_{\text{ter}} &= 5 - (3.308\text{ mA})(100\,\Omega) = 4.669\text{ V}, \\
+  V_{CE} &= 12 - (330.8\text{ mA})(5\,\Omega) = 10.35\text{ V} > V_{BE}.
+\end{align}
+Hence $Q_2$ operates in the forward-active region and safely drives the load.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
 .op
+.step param RB_val list 975 1.2k 1.333k
+.meas OP IB_partA FIND Ib(Q1) AT=1.2k
+.meas OP IC_partA FIND Ic(Q1) AT=1.2k
+.meas OP VBE_partA FIND V(b_a) AT=1.2k
+.meas OP VCE_partA FIND V(c_a) AT=1.2k
+.meas OP VBE_975 FIND V(b_b) AT=975
+.meas OP IB_975 FIND Ib(Q2) AT=975
+.meas OP IC_975 FIND Ic(Q2) AT=975
+.meas OP VBE_1200 FIND V(b_b) AT=1.2k
+.meas OP IB_1200 FIND Ib(Q2) AT=1.2k
+.meas OP IC_1200 FIND Ic(Q2) AT=1.2k
+.meas OP VBE_1333 FIND V(b_b) AT=1.333k
+.meas OP IB_1333 FIND Ib(Q2) AT=1.333k
+.meas OP IC_1333 FIND Ic(Q2) AT=1.333k
 \end{spice}
-\simfig{ex03_sim}{Simulation result of Exercise 3.3}
+
+\simfig{ex03_sim}{LTspice operating-point and \texttt{.meas} output log results
+for Exercise~03.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.3}
-\cmprow{$I_C$}{mA}{}{}{}
-\cmprow{$V_{CE}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.3}
+\cmprow{$I_B$ --- Part (a)}{mA}{1.000}{0.959}{-4.10}
+\cmprow{$I_C$ --- Part (a)}{mA}{50.00}{49.54}{-0.92}
+\cmprow{$V_{BE}$ --- Part (a)}{V}{0.700}{0.8756}{25.09}
+\cmprow{$V_{CE(\text{sat})}$ --- Part (a)}{V}{0.030}{0.1218}{306.00}
+\cmprow{$I_B$ --- Part (b), $R_B = 1.2\text{ k}\Omega$}{mA}{3.308}{3.136}{-5.20}
+\cmprow{$I_C$ --- Part (b), $R_B = 1.2\text{ k}\Omega$}{mA}{330.8}{313.6}{-5.20}
+\cmprow{$V_{BE}$ --- Part (b), $R_B = 1.2\text{ k}\Omega$}{V}{0.700}{0.9229}{31.84}
+\cmprow{$I_C$ --- Part (b), $R_B = 975\,\Omega$}{mA}{400.0}{378.8}{-5.30}
+\cmprow{$I_C$ --- Part (b), $R_B = 1.333\text{ k}\Omega$}{mA}{300.0}{284.7}{-5.10}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Junction voltage $V_{BE}$ vs.\ $0.7\text{ V}$ assumption:} Under the
+        Ebers--Moll model (\texttt{IS=1e-16}), $V_{BE} = V_T \ln(I_C/I_S)$ rises to
+        $0.8756\text{ V}$ at $I_C \approx 50\text{ mA}$ (Part~a) and
+        $0.920\text{--}0.928\text{ V}$ at $I_C \approx 285\text{--}379\text{ mA}$
+        (Part~b). This extra $0.18\text{--}0.23\text{ V}$ drop reduces the voltage
+        across the base resistor and lowers $I_B$ (and $I_C$ in Part~b) by
+        $4\text{--}5\%$.
+  \item \textbf{Saturation voltage in Part (a):} Although the textbook target
+        assumes $V_{CE(\text{sat})} = 30\text{ mV}$, the simulated transistor saturates
+        at $V_{CE(\text{sat})} = 121.8\text{ mV}$ at an overdrive factor of~2.
+        Since $V_{CE(\text{sat})} \ll 10\text{ V}$, the collector current still
+        reaches $49.54\text{ mA}$ ($-0.92\%$ deviation).
+  \item \textbf{Design margin in Part (b):} At the upper boundary
+        $R_B = 1.333\text{ k}\Omega$, the larger $V_{BE}$ pulls $I_C$ down to
+        $284.7\text{ mA}$ (slightly below $300\text{ mA}$). Choosing $R_B = 1.2\text{ k}\Omega$
+        provides adequate margin so the simulated load current ($313.6\text{ mA}$)
+        stays safely inside $[300,\, 400]\text{ mA}$.
+\end{itemize}
 \end{solution}

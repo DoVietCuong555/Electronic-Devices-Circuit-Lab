@@ -1,33 +1,102 @@
 % Lab 3 -- Exercise 7  |  Nguyễn Quốc Đạt – 2510287  |  Original: Ch.3 Ex.3.10  |  Status: Keep
-\exercise{Common-Base Configuration}{Keep}{Ch.3 Ex.3.10}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+\exercise{Common Base Configuration}{Keep}{Ch.3 Ex.3.10}
+\statusreason{Kept from original Exercise~3.10 (Figure~3.12) using an NPN
+common-base amplifier bias circuit ($R_1 = R_E = 1.2\text{ k}\Omega$,
+$R_2 = R_C = 2.4\text{ k}\Omega$, $V_1 = -4\text{ V}$, $V_2 = 10\text{ V}$)
+simulated via DC operating-point (\texttt{.op}) analysis in
+\texttt{Lab3/Ex07.asc} with \texttt{QLAB} (\texttt{BF=100}).}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.3 Ex.3.10).}}
+\task{Consider the common-base NPN BJT bias circuit ($V_1 = V_{EE} = -4\text{ V}$,
+$V_2 = V_{CC} = 10\text{ V}$, $R_1 = R_E = 1.2\text{ k}\Omega$,
+$R_2 = R_C = 2.4\text{ k}\Omega$, $\beta = 100$, $V_{BE} = 0.7\text{ V}$, and
+base grounded $V_B = 0\text{ V}$):
+\begin{enumerate}
+  \item Calculate the theoretical DC currents ($I_E$, $I_C$, $I_B$), the
+        common-base current gain $\alpha = I_C / I_E$, and the node voltages
+        ($V_E$, $V_C$, $V_{CB}$, $V_{CE}$).
+  \item Verify that the transistor operates in the forward-active region.
+  \item Run a DC operating-point (\texttt{.op}) simulation in LTspice and
+        compare the simulated results against hand calculations.
+\end{enumerate}}
 
 \subsubsection*{Circuit}
-\circuitfig{ex07}{Circuit of Exercise 3.7}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex07}{Schematic of Exercise~07: Common-base NPN BJT DC bias
+circuit ($R_E = 1.2\text{ k}\Omega$, $R_C = 2.4\text{ k}\Omega$).}
+\components{NPN BJT: $Q_1$ (\texttt{QLAB}: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)}); Voltage sources: $V_1 = -4\text{ V}$ (emitter supply), $V_2 = 10\text{ V}$ (collector supply); Resistors: $R_1 = R_E = 1.2\text{ k}\Omega$, $R_2 = R_C = 2.4\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+With the base connected directly to ground ($V_B = 0\text{ V}$) and
+$V_{BE} = 0.7\text{ V}$, the emitter voltage is fixed one diode drop below
+ground:
+\begin{align}
+  V_E &= V_B - V_{BE} = 0 - 0.70 = -0.70\text{ V}.
+\end{align}
+Applying Ohm's law across the emitter resistor $R_1 = 1.2\text{ k}\Omega$
+between $V_E = -0.70\text{ V}$ and $V_1 = -4\text{ V}$ gives the emitter
+current:
+\begin{align}
+  I_E &= \frac{V_E - V_1}{R_1}
+       = \frac{-0.70 - (-4.00)}{1.2\text{ k}\Omega}
+       = \frac{3.30\text{ V}}{1.2\text{ k}\Omega}
+       = 2.750\text{ mA}.
+\end{align}
+Using $\beta = 100$, the common-base current gain $\alpha$, collector current
+$I_C$, and base current $I_B$ are:
+\begin{align}
+  \alpha &= \frac{\beta}{\beta + 1} = \frac{100}{101} = 0.9901, \\
+  I_C    &= \alpha I_E = \frac{100}{101} \times 2.750\text{ mA} = 2.723\text{ mA}, \\
+  I_B    &= \frac{I_E}{\beta + 1} = \frac{2.750\text{ mA}}{101} = 27.23\,\mu\text{A}.
+\end{align}
+The collector voltage, collector--base voltage, and collector--emitter voltage
+are:
+\begin{align}
+  V_C    &= V_2 - I_C R_2 = 10 - (2.723\text{ mA})(2.4\text{ k}\Omega) = 3.465\text{ V}, \\
+  V_{CB} &= V_C - V_B = 3.465 - 0 = 3.465\text{ V} > 0, \\
+  V_{CE} &= V_C - V_E = 3.465 - (-0.70) = 4.165\text{ V} > V_{BE}.
+\end{align}
+Because the base--emitter junction is forward-biased ($V_{BE} = 0.70\text{ V}$)
+and the collector--base junction is reverse-biased ($V_{CB} = 3.465\text{ V} > 0$),
+$Q_1$ operates firmly in the forward-active region.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-* TODO: replace with the directives of this exercise
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.temp 27
 .op
 \end{spice}
-\simfig{ex07_sim}{Simulation result of Exercise 3.7}
+
+\simfig{ex07_sim}{LTspice DC operating point (\texttt{.op}) output window for
+the common-base circuit in Exercise~07.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 3.7}
-\cmprow{$I_E$}{mA}{}{}{}
-\cmprow{$V_{CB}$}{V}{}{}{}
+\begin{comparison}{Theory vs.\ simulation, Exercise 3.7}
+\cmprow{$|I_E|$}{mA}{2.750}{2.667}{-3.02}
+\cmprow{$I_C$}{mA}{2.723}{2.641}{-3.01}
+\cmprow{$I_B$}{$\mu$A}{27.23}{26.41}{-3.01}
+\cmprow{$\alpha = I_C / |I_E|$}{---}{0.9901}{0.9901}{0.00}
+\cmprow{$V_E$}{V}{-0.700}{-0.799}{14.14}
+\cmprow{$V_C$}{V}{3.465}{3.662}{5.69}
+\cmprow{$V_{CE}$}{V}{4.165}{4.461}{7.11}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{itemize}
+  \item \textbf{Emitter--base voltage drop $V_{BE}$:} Under \texttt{QLAB}
+        (\texttt{IS=1e-16}) at $I_C = 2.641\text{ mA}$, the actual forward
+        base--emitter voltage is $V_{BE} = -V_E = 0.7993\text{ V}$ instead of
+        $0.70\text{ V}$. This additional $99.3\text{ mV}$ drop reduces the
+        voltage across $R_1$ from $3.30\text{ V}$ to $3.201\text{ V}$, lowering
+        $|I_E|$, $I_C$, and $I_B$ uniformly by $3.01\%$.
+  \item \textbf{Near-unity current transfer ratio $\alpha$:} Both theory and
+        LTspice give $\alpha = I_C / |I_E| = 2.6408\text{ mA} / 2.6672\text{ mA}
+        = 0.9901$ ($0.00\%$ error), illustrating the hallmark property of the
+        common-base configuration: near-unity current gain with high voltage
+        gain capability ($R_C / R_E = 2$).
+  \item \textbf{Active-region margin:} With $V_{CB} = 3.662\text{ V}$ and
+        $V_{CE} = 4.461\text{ V}$, $Q_1$ has ample collector headroom and
+        operates well within the forward-active region.
+\end{itemize}
 \end{solution}
