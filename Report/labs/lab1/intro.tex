@@ -1,15 +1,27 @@
 \section{Introduction}
 
-\todo{Write 1--2 paragraphs introducing Lab 1 (adapted from Ch.1 -- First Project on PSpice of the original manual).}
+Every circuit simulation starts from the same few ideas: a schematic is a set of nodes joined by elements, one node is the ground reference (node \texttt{0}), and the simulator writes Kirchhoff's current law at every node and solves the resulting system of equations. For a circuit made only of resistors and DC sources, the solution is the DC operating point: one voltage for every node and one current for every branch. LTspice computes it with the \texttt{.op} analysis, and because all elements in this lab are ideal and linear, the simulated values should agree with hand calculations to within rounding.
+
+This lab, adapted from Chapter~1 (\textit{First Project on PSpice}) of the original manual, is the first contact with LTspice. You learn to draw a schematic, enter component values, run \texttt{.op}, and read node voltages and branch currents. The ten exercises then use these skills to check circuit-analysis results: KVL and KCL, equivalent resistance, Y--$\Delta$ transformations, power balance, and circuits that contain dependent sources. The two advanced exercises introduce \texttt{.step param} and \texttt{.meas}, which make LTspice repeat a simulation and extract numbers automatically:
+\[
+  \sum_{\text{node}} i = 0 \;\;(\text{KCL}), \qquad \sum_{\text{loop}} v = 0 \;\;(\text{KVL}), \qquad v = R\,i \;\;(\text{Ohm's law}).
+\]
 
 \subsection{Objectives}
 After this lab, students will be able to:
 \begin{itemize}[itemsep=2pt]
-  \item Create, wire and simulate a schematic in LTspice.
-  \item Use the \texttt{.op} analysis and read node voltages and branch currents.
-  \item Use dependent sources (VCVS, CCVS) to model circuit elements.
+  \item Create, wire, label and save a schematic in LTspice.
+  \item Run the DC operating-point analysis (\texttt{.op}) and read node voltages and branch currents, including the sign convention for source currents.
+  \item Model controlled elements with the dependent sources \texttt{e} (VCVS), \texttt{f} (CCCS) and \texttt{h} (CCVS).
   \item Verify KCL/KVL, equivalent resistance, Y--$\Delta$ transformation and power balance by simulation.
+  \item Use \texttt{.step param} and \texttt{.meas} to sweep a component value and compute results automatically.
 \end{itemize}
 
 \subsection{Analysis types introduced}
-DC operating point (\texttt{.op}), dependent sources (E, F, G, H), \texttt{.meas}.
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Operating point} (\texttt{.op}) -- DC node voltages and branch currents (all Exercises~1.1--1.10).
+  \item \textbf{Independent sources} -- DC voltage source (\texttt{voltage}) and DC current source (\texttt{current}, Exercise~1.3).
+  \item \textbf{Dependent sources} -- VCVS \texttt{e} (Exercise~1.1), CCCS \texttt{f} (Exercise~1.8) and CCVS \texttt{h} (Exercise~1.9).
+  \item \textbf{Expressions in curly braces} -- exact non-standard values such as \texttt{\{10/7\}} and \texttt{\{32/9\}} (Exercises~1.8--1.9).
+  \item Advanced exercises: \textbf{parameter sweep} (\texttt{.param}, \texttt{.step param}) with \texttt{.meas OP}, and computed results with \texttt{.meas \ldots\ PARAM} (Advanced Exercises~1.A1--1.A2).
+\end{itemize}

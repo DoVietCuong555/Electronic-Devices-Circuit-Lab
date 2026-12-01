@@ -1,15 +1,29 @@
 \section{Introduction}
 
-\todo{Write 1--2 paragraphs introducing Lab 2 (adapted from Ch.2 -- Diode Circuits Analysis of the original manual).}
+A diode is a two-terminal semiconductor device that conducts easily in one direction and blocks current in the other. Its current grows exponentially with the forward voltage, so in hand calculations it is replaced by simpler models: an ideal switch, a constant drop $V_F \approx 0.7\,\mathrm{V}$, or a constant drop plus a series resistance $r_d$ (the complete model). LTspice uses the full Shockley equation with the parameters of a real part such as the \texttt{1N4148}:
+\[
+  I_D = I_S\left(e^{V_D/(n V_T)} - 1\right), \qquad V_T = \frac{kT}{q} \approx 25.9\,\mathrm{mV}\ \text{at}\ 27^{\circ}\mathrm{C},
+\]
+so the simulated forward drop changes with the current, and the comparison with the simplified models shows where these models are accurate and where they are not.
+
+This lab, adapted from Chapter~2 (\textit{Diode Circuits Analysis}) of the original manual, first analyzes DC diode circuits (series and parallel diodes, a clamper, a power-switching circuit and a Zener regulator) with \texttt{.op}. It then moves to the time domain: half-wave and full-wave rectifiers, a transformer-fed AC/DC supply with a filter capacitor and Zener clamp, and finally a switching supply built around the \texttt{LT1076-5} buck regulator. The two advanced exercises study the temperature dependence of the forward voltage and the ripple of a capacitor filter.
 
 \subsection{Objectives}
 After this lab, students will be able to:
 \begin{itemize}[itemsep=2pt]
-  \item Plot the V--I characteristic of a diode with a DC sweep.
-  \item Compare the LTspice default diode model, a real diode model and the 0.7~V constant-drop model.
-  \item Simulate clamper, rectifier, Zener regulator and AC/DC power-supply circuits in the time domain.
-  \item Understand the effect of the maximum time step on transient results.
+  \item Use library diode models (\texttt{1N4148}, \texttt{1N5819}) and define a Zener diode with a custom \texttt{.model} statement.
+  \item Compare simulated diode voltages and currents with the constant-drop and complete diode models.
+  \item Repeat an operating-point analysis for several source or resistor values with \texttt{.step param} and read each case with \texttt{.meas OP}.
+  \item Simulate rectifiers, capacitor filters, a transformer and a Zener regulator in the time domain, and measure peak, average and ripple voltages with \texttt{.meas TRAN}.
+  \item Choose the maximum time step of a transient analysis so that the waveform peaks are resolved correctly.
 \end{itemize}
 
 \subsection{Analysis types introduced}
-DC sweep (\texttt{.dc}), transient (\texttt{.tran}), \texttt{.meas}, \texttt{.step}.
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Operating point} (\texttt{.op}) -- DC diode circuits (Exercises~2.1--2.5 and~2.8).
+  \item \textbf{Parameter sweep of an operating point} (\texttt{.step param} with \texttt{.meas OP \ldots\ AT=}) -- two source or resistor values in one run (Exercises~2.1, 2.3, 2.4 and~2.8).
+  \item \textbf{User-defined diode models} (\texttt{.model DZ5 D(BV=5 IBV=5m)}) -- Zener diodes (Exercises~2.8--2.10).
+  \item \textbf{Transient analysis} (\texttt{.tran}) with \texttt{SINE} sources and \texttt{.meas TRAN} (\texttt{MAX}, \texttt{AVG}, \texttt{PP}) -- rectifiers and power supplies (Exercises~2.6, 2.7, 2.9 and~2.10).
+  \item \textbf{Coupled inductors} (\texttt{K1 L1 L2 1}) as an ideal transformer (Exercises~2.7, 2.9, 2.10 and Advanced Exercise~2.A2).
+  \item Advanced exercises: \textbf{DC sweep} (\texttt{.dc}) with a \textbf{temperature sweep} (\texttt{.step temp}), and \texttt{.step param} of a capacitor value in a transient analysis (Advanced Exercises~2.A1--2.A2).
+\end{itemize}

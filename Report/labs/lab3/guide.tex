@@ -5,7 +5,7 @@ This guide shows the LTspice operations needed in Lab~3 using standalone test ci
 \subsection{Step 1: Placing BJT symbols and selecting models}
 \begin{enumerate}[itemsep=2pt]
   \item Press \textit{P} (or choose \textit{Edit $\rightarrow$ Component}) to open the component library.
-  \item Ensure \textit{Show} is set to \texttt{All}, type the symbol name in the \textit{Search} box, and click \textit{Place} (or press \textit{OK}):
+  \item Ensure \textit{Show} is set to \texttt{All}, type the symbol name in the \textit{Search} box \circnum{1}, select it in the list \circnum{2}, and click \textit{Place} \circnum{3} (or press \textit{OK}):
         \begin{itemize}[itemsep=1pt]
           \item \texttt{npn} -- NPN bipolar junction transistor;
           \item \texttt{pnp} -- PNP bipolar junction transistor.
@@ -20,14 +20,14 @@ This guide shows the LTspice operations needed in Lab~3 using standalone test ci
 \subsection{Step 2: Defining \texttt{.model} directives and running DC bias-point (\texttt{.op})}
 The devices of this lab are not taken from the LTspice library: each one is defined by a \texttt{.model} line so that its parameters match analytical hand calculations exactly.
 \begin{enumerate}[itemsep=2pt]
-  \item Press \textit{.} (the period key) or click the \textit{SPICE Directive} button on the toolbar. In the \textit{Edit Text on the Schematic} dialog, keep \textit{SPICE directive} selected, enter the model line, press \textit{OK}, and click on the sheet to place it:
+  \item Press \textit{.} (the period key) or click the \textit{SPICE Directive} button on the toolbar. In the \textit{Edit Text on the Schematic} dialog, keep \textit{SPICE directive} selected, enter the model line \circnum{1}, press \textit{OK}, and click on the sheet to place it:
 \begin{spice}[title=Models used in Lab 3]
 .model QLAB   NPN(IS=1e-16 BF=100 BR=1)
 .model QPLAB  PNP(IS=1e-16 BF=100 BR=1)
 .model QPHOTO NPN(IS=1e-16 BF=100 BR=1)
 \end{spice}
-  \item Assemble a common-emitter test circuit with \texttt{Q1} (\textit{Ctrl+right-click} and set the \textit{Value} row to \texttt{QLAB}), base resistor \texttt{RB = 10k}, collector resistor \texttt{RC = 1k}, base supply \texttt{vbb = 1.2}, and collector supply \texttt{vcc = 10}. Connect the emitter and both negative supply terminals to ground (\texttt{GND}), and label the base and collector nodes \texttt{b} and \texttt{c} using \textit{N}.
-  \item Add the directive \texttt{.op} and run (\textit{Alt+R}). Close the summary window (\textit{Esc}), right-click a wire (avoiding the net label text), and choose \textit{Place .op Data Label} (or \textit{Edit $\rightarrow$ Place .op Data Label}) to attach live DC voltage readouts onto nodes \texttt{b} and \texttt{c}.
+  \item Assemble a common-emitter test circuit with \texttt{Q1} (\textit{Ctrl+right-click} and set the \textit{Value} row to \texttt{QLAB} \circnum{2}), base resistor \texttt{RB = 10k}, collector resistor \texttt{RC = 1k}, base supply \texttt{vbb = 1.2}, and collector supply \texttt{vcc = 10}. Connect the emitter and both negative supply terminals to ground (\texttt{GND}), and label the base and collector nodes \texttt{b} and \texttt{c} using \textit{N}.
+  \item Add the directive \texttt{.op} \circnum{3} and run (\textit{Alt+R}). Close the summary window (\textit{Esc}), right-click a wire (avoiding the net label text), and choose \textit{Place .op Data Label} (or \textit{Edit $\rightarrow$ Place .op Data Label}) to attach live DC voltage readouts onto nodes \texttt{b} and \texttt{c} \circnum{4}.
   \item To round decimal readouts to three decimal places, right-click each placed voltage label to open the \textit{Displayed Data} dialog and replace \texttt{\$} with \texttt{round(\$*1000)/1000}, then re-run \texttt{.op}.
 \end{enumerate}
 \guidefig{step02_op}{Completed common-emitter test circuit displaying rounded DC operating-point labels \texttt{V(b) = 809\,mV} and \texttt{V(c) = 6.095\,V} alongside the \texttt{.model} and \texttt{.op} directives.}
@@ -41,33 +41,33 @@ Saturation: & $V_{BE} \approx 0.7\,\mathrm{V}$ and $V_{BC} > 0$ ($V_{CE} < V_{BE
 
 \subsection{Step 3: Output characteristics with a nested DC sweep}
 \begin{enumerate}[itemsep=2pt]
-  \item Create a new schematic with \texttt{Q1} (\texttt{QLAB}, emitter grounded), an independent current source \texttt{I1} (search \texttt{current}, press \textit{Ctrl+R} twice so the arrow points upward into the base, and set its default value to \texttt{0}), and an independent voltage source \texttt{V2} (default value \texttt{0}) connected to the collector.
-  \item Add the model line and the nested DC sweep directive:
+  \item Create a new schematic with \texttt{Q1} (\texttt{QLAB}, emitter grounded), an independent current source \texttt{I1} \circnum{1} (search \texttt{current}, press \textit{Ctrl+R} twice so the arrow points upward into the base, and set its default value to \texttt{0}), and an independent voltage source \texttt{V2} \circnum{1} (default value \texttt{0}) connected to the collector.
+  \item Add the model line and the nested DC sweep directive \circnum{2}:
 \begin{spice}[title=Nested DC sweep for BJT output curves]
 .model QLAB NPN(IS=1e-16 BF=100 BR=1)
 .dc V2 0 10 0.05 I1 0 100u 20u
 \end{spice}
         The first source (\texttt{V2}, $V_{CE}$) is the inner sweep forming the x-axis ($0\,\mathrm{V}$ to $10\,\mathrm{V}$ in $50\,\mathrm{mV}$ steps); the second source (\texttt{I1}, $I_B$) is the outer sweep generating one curve per base current ($0$, $20$, $40$, $60$, $80$, $100\,\mu\mathrm{A}$).
-  \item Run (\textit{Alt+R}), tile the windows vertically, and click the collector pin of \texttt{Q1} (or press \textit{A} and select \texttt{Ic(Q1)}) to plot the family of collector curves.
-  \item Click \texttt{Ic(Q1)} at the top of the plot (or press \textit{C}) to attach \textit{Cursor~1}. Use the \textit{Up}/\textit{Down} arrow keys to step to the fourth curve ($I_B = 60\,\mu\mathrm{A}$) and move the cursor to \texttt{Horz: 5V} in the flat active region to verify \texttt{Vert: 6.00\,mA} ($I_C = \beta I_B = 100 \times 60\,\mu\mathrm{A}$).
+  \item Run (\textit{Alt+R}), tile the windows vertically, and click the collector pin of \texttt{Q1} (or press \textit{A} and select \texttt{Ic(Q1)}) to plot the family of collector curves \circnum{3}.
+  \item Click \texttt{Ic(Q1)} at the top of the plot (or press \textit{C}) to attach \textit{Cursor~1} \circnum{4}. Use the \textit{Up}/\textit{Down} arrow keys to step to the fourth curve ($I_B = 60\,\mu\mathrm{A}$) and move the cursor to \texttt{Horz: 5V} in the flat active region to verify \texttt{Vert: 6.00\,mA} ($I_C = \beta I_B = 100 \times 60\,\mu\mathrm{A}$).
 \end{enumerate}
 \guidefig{step03_nested_dc}{BJT output characteristics $I_C(V_{CE})$ generated with \texttt{.dc V2 0 10 0.05 I1 0 100u 20u}: steep saturation knee near $V_{CE}=0\,\mathrm{V}$, flat active plateaus, and Cursor~1 reading \texttt{6.00\,mA} at $V_{CE}=5\,\mathrm{V}$ ($I_B = 60\,\mu\mathrm{A}$).}
 
 \subsection{Step 4: Parametric sweep of \texorpdfstring{$\beta$}{beta}}
 \begin{enumerate}[itemsep=2pt]
-  \item Using the same common-emitter circuit from Step~2, right-click the \texttt{.model} directive and parameterize \texttt{BF} in curly braces: \texttt{.model QLAB NPN(IS=1e-16 BF=\{beta\} BR=1)}.
-  \item Add the directive \texttt{.step param beta list 50 100 150} while keeping \texttt{.op} on the schematic, and run (\textit{Alt+R}). Because \texttt{.op} is paired with \texttt{.step}, LTspice uses \texttt{beta} as the horizontal axis of the plot window.
-  \item Choose \textit{Window $\rightarrow$ Tile Vertically} to view the plot and schematic side by side. Click the collector pin of \texttt{Q1} (or press \textit{A} and select \texttt{Ic(Q1)}) to plot collector current versus $\beta$.
-  \item Click the trace name \texttt{Ic(Q1)} at the top of the plot (or press \textit{C}) to attach \textit{Cursor~1}, and use the \textit{Left}/\textit{Right} arrow keys to move to \texttt{Horz: 100} (\texttt{Vert: 3.905\,mA}), verifying linear scaling of $I_C$ with $\beta$ in the active region.
+  \item Using the same common-emitter circuit from Step~2, right-click the \texttt{.model} directive and parameterize \texttt{BF} in curly braces: \texttt{.model QLAB NPN(IS=1e-16 BF=\{beta\} BR=1)} \circnum{1}.
+  \item Add the directive \texttt{.step param beta list 50 100 150} \circnum{2} while keeping \texttt{.op} on the schematic, and run (\textit{Alt+R}). Because \texttt{.op} is paired with \texttt{.step}, LTspice uses \texttt{beta} as the horizontal axis of the plot window.
+  \item Choose \textit{Window $\rightarrow$ Tile Vertically} to view the plot and schematic side by side. Click the collector pin of \texttt{Q1} (or press \textit{A} and select \texttt{Ic(Q1)}) to plot collector current versus $\beta$ \circnum{3}.
+  \item Click the trace name \texttt{Ic(Q1)} at the top of the plot (or press \textit{C}) to attach \textit{Cursor~1} \circnum{4}, and use the \textit{Left}/\textit{Right} arrow keys to move to \texttt{Horz: 100} (\texttt{Vert: 3.905\,mA}), verifying linear scaling of $I_C$ with $\beta$ in the active region.
 \end{enumerate}
 \guidefig{step04_step}{Parametric sweep of $\beta_F$ using \texttt{.step param beta list 50 100 150} and \texttt{.op}: \texttt{Ic(Q1)} plotted against \texttt{beta} with Cursor~1 reading \texttt{3.905\,mA} at $\beta = 100$.}
 
 \subsection{Step 5: Switching waveforms (Transient analysis)}
 \begin{enumerate}[itemsep=2pt]
-  \item Restore \texttt{BF=100} in the \texttt{.model} directive, delete the \texttt{.step} line, and label the wire between \texttt{vbb} and \texttt{RB} as \texttt{in} (\textit{N}).
-  \item Right-click \texttt{vbb}, click \textit{Advanced}, select \textit{PULSE}, and enter \texttt{PULSE(0 5 0 1u 1u 0.5m 1m)} ($V_{\mathrm{initial}}=0\,\mathrm{V}$, $V_{\mathrm{on}}=5\,\mathrm{V}$, $T_{\mathrm{delay}}=0$, $T_{\mathrm{rise}}=T_{\mathrm{fall}}=1\,\mu\mathrm{s}$, $T_{\mathrm{on}}=0.5\,\mathrm{ms}$, $T_{\mathrm{period}}=1\,\mathrm{ms}$).
-  \item Right-click \texttt{.op} and change it to the transient directive \texttt{.tran 3m}, then run (\textit{Alt+R}) and tile the windows vertically.
-  \item Right-click the waveform window and press \textit{P} (\textit{Add Pane Above}) to separate input and output traces. Plot \texttt{V(in)} in the top pane and \texttt{V(c)} in the bottom pane to verify logic inversion between cut-off (\texttt{V(c) = 10\,V} when \texttt{V(in) = 0\,V}) and saturation (\texttt{V(c) $\approx$ 0\,V} when \texttt{V(in) = 5\,V}).
+  \item Restore \texttt{BF=100} in the \texttt{.model} directive, delete the \texttt{.step} line, and label the wire between \texttt{vbb} and \texttt{RB} as \texttt{in} (\textit{N}) \circnum{1}.
+  \item Right-click \texttt{vbb}, click \textit{Advanced}, select \textit{PULSE}, and enter \texttt{PULSE(0 5 0 1u 1u 0.5m 1m)} \circnum{2} ($V_{\mathrm{initial}}=0\,\mathrm{V}$, $V_{\mathrm{on}}=5\,\mathrm{V}$, $T_{\mathrm{delay}}=0$, $T_{\mathrm{rise}}=T_{\mathrm{fall}}=1\,\mu\mathrm{s}$, $T_{\mathrm{on}}=0.5\,\mathrm{ms}$, $T_{\mathrm{period}}=1\,\mathrm{ms}$).
+  \item Right-click \texttt{.op} and change it to the transient directive \texttt{.tran 3m} \circnum{3}, then run (\textit{Alt+R}) and tile the windows vertically.
+  \item Right-click the waveform window and press \textit{P} (\textit{Add Pane Above}) to separate input and output traces. Plot \texttt{V(in)} in the top pane and \texttt{V(c)} in the bottom pane \circnum{4} to verify logic inversion between cut-off (\texttt{V(c) = 10\,V} when \texttt{V(in) = 0\,V}) and saturation (\texttt{V(c) $\approx$ 0\,V} when \texttt{V(in) = 5\,V}).
 \end{enumerate}
 \guidefig{step05_tran}{Transient switching waveforms of a BJT inverter driven by \texttt{PULSE(0 5 0 1u 1u 0.5m 1m)} with \texttt{.tran 3m}, showing \texttt{V(in)} in the top pane and inverted collector voltage \texttt{V(c)} in the bottom pane.}
 

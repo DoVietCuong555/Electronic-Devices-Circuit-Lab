@@ -88,8 +88,26 @@
 % \installfig{tệp}{chú thích}    -> images/install/tệp.png
 \newcommand{\guidefig}[2]{\figslot{\labdir/images/guide/#1.png}{width=0.85\linewidth,height=0.36\textheight,keepaspectratio}{#2}{4.5cm}}
 \newcommand{\circuitfig}[2]{\figslot{\labdir/images/circuit/#1.png}{width=0.75\linewidth,height=0.32\textheight,keepaspectratio}{#2}{5cm}}
-\newcommand{\simfig}[3][6cm]{\figslot{\labdir/images/sim/#2.png}{width=0.94\linewidth,height=0.42\textheight,keepaspectratio}{#3}{#1}}
+% Bản SV (manual): ô trống nét đứt để sinh viên tự chèn ảnh mô phỏng của mình
+% Bản lời giải (solutions): hiện ảnh mô phỏng mẫu trong images/sim
+\newcommand{\simfig}[3][6cm]{%
+  \ifsolution
+    \figslot{\labdir/images/sim/#2.png}{width=0.94\linewidth,height=0.42\textheight,keepaspectratio}{#3}{#1}%
+  \else
+    \begin{figure}[H]
+      \centering
+      \begin{tcolorbox}[enhanced,center,width=0.94\linewidth,height=#1,valign=center,halign=center,
+          colback=white,colframe=white,boxrule=0pt,arc=1.5mm,
+          overlay={\draw[dashed,gray!75,line width=0.9pt,rounded corners=2pt] (frame.south west) rectangle (frame.north east);}]
+        \textbf{\color{gray!70!black}INSERT YOUR SIMULATION SCREENSHOT HERE}\\[3pt]
+        {\small\itshape\color{gray!70!black} Paste your LTspice schematic with the results or the waveform.}
+      \end{tcolorbox}
+      \caption{#3}
+    \end{figure}%
+  \fi}
 \newcommand{\installfig}[2]{\figslot{images/install/#1.png}{width=0.85\linewidth,height=0.36\textheight,keepaspectratio}{#2}{4.5cm}}
+% Số chú thích đỏ, khớp với khung đỏ đánh số trên ảnh Guide
+\newcommand{\circnum}[1]{\tikz[baseline=(c.base)]\node[circle,fill=red!80!black,text=white,inner sep=0pt,minimum size=1.15em,font=\scriptsize\bfseries\sffamily](c){#1};}
 
 % ---------------------------------------------------------------------
 %  BÀI TẬP

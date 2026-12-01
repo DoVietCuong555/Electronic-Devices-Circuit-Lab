@@ -1,38 +1,90 @@
 \section{LTspice Guide}
 
-This guide is written for students using LTspice for the first time. All screenshots are taken from
-LTspice \ltspiceVersion.
+This guide shows the LTspice operations needed in Lab~2 with small test circuits that are separate from the exercises. Steps~1--4 use a series circuit $V_1 = 5\,\mathrm{V}$, $R_1 = 1\,\mathrm{k}\Omega$ and a \texttt{1N4148} diode $D_1$ from node \texttt{a} to ground; Steps~5--7 use a half-wave rectifier and a transformer. All screenshots are taken from LTspice \ltspiceVersion. Operations introduced in Lab~1 (placing parts, wiring, ground, net labels and \texttt{.op}) are only recalled briefly.
 
-\subsection{Step 1: Choosing a diode model}
-\todo{Place \texttt{diode}, right-click $\rightarrow$ Pick New Diode (1N4148, 1N4007, Zener).}
+\subsection{Step 1: Placing a diode and choosing its model}
+\begin{enumerate}[itemsep=2pt]
+  \item Press \textit{D} to place a diode, or press \textit{P} and search \texttt{diode}. Press \textit{Ctrl+R} to rotate it; the anode is the triangle side and the cathode is the bar.
+  \item The plain \texttt{diode} symbol uses the generic model \texttt{D}. To use a real part, right-click the diode and click \textit{Pick New Diode} \circnum{1}, then choose \texttt{1N4148} \circnum{2} (small-signal silicon diode) or \texttt{1N5819} (Schottky diode). The chosen name appears next to the symbol.
+\end{enumerate}
+\guidefig{step01_diode_model}{\textit{Pick New Diode} dialog with \texttt{1N4148} selected.}
 
-\guidefig{step01_diode_model}{Choosing a diode model}
+\subsection{Step 2: Defining a Zener diode with \texttt{.model}}
+The exercises need Zener voltages (5, 5.1, 20 and 22~V) that are not in the library, so they are written as SPICE models.
+\begin{enumerate}[itemsep=2pt]
+  \item Press \textit{P}, search \texttt{zener} and place the Zener symbol \circnum{1} with its cathode (bar) on the positive side, so that it works in reverse breakdown.
+  \item \textit{Ctrl+right-click} the symbol and type the model name, for example \texttt{DZ5}, in the \textit{Value} row \circnum{2}.
+  \item Press \textit{.} and add the model line \circnum{3}:
+\begin{spice}[title=Zener model used in Exercise 2.8]
+.model DZ5 D(BV=5 IBV=5m)
+\end{spice}
+        \texttt{BV} is the breakdown voltage and \texttt{IBV} the reverse current at which the voltage equals \texttt{BV}. The model name in the directive must match the name on the symbol exactly.
+\end{enumerate}
+\guidefig{step02_zener_model}{Zener symbol with \textit{Value} set to \texttt{DZ5} in the Component Attribute Editor, and the \texttt{.model} directive on the schematic.}
 
-\subsection{Step 2: DC sweep analysis}
-\todo{\texttt{.dc V1 0 5 10m}; plot \texttt{I(D1)} versus \texttt{V(a)}.}
+\subsection{Step 3: DC sweep and the V--I characteristic}
+\begin{enumerate}[itemsep=2pt]
+  \item In the test circuit, replace \texttt{.op} with \texttt{.dc V1 0 5 10m} (sweep $V_1$ from $0$ to $5\,\mathrm{V}$ in $10\,\mathrm{mV}$ steps) and run.
+  \item Click the diode to plot \texttt{I(D1)}. The horizontal axis is $V_1$ by default. Right-click it, type \texttt{V(a)} in the \textit{Quantity Plotted} field \circnum{1} and click OK: the plot is now the diode V--I curve \circnum{2}.
+  \item Click the trace name (or press \textit{C}) to attach a cursor and read the knee: the current stays near zero below about $0.5\,\mathrm{V}$ and then rises steeply.
+\end{enumerate}
+\guidefig{step03_dc_sweep}{V--I characteristic of the \texttt{1N4148}: \texttt{I(D1)} plotted against \texttt{V(a)} with \texttt{.dc V1 0 5 10m}.}
 
-\guidefig{step02_dc_sweep}{DC sweep analysis}
+\subsection{Step 4: Several operating points in one run}
+Many exercises ask for the same circuit at two values of a source or resistor. Instead of editing and running twice, step the value and measure each case.
+\begin{enumerate}[itemsep=2pt]
+  \item Set the value of $R_1$ to \texttt{\{R1\}} \circnum{1} (curly braces make it a parameter) and add the directives \circnum{2}:
+\begin{spice}[title=Stepping an operating point]
+.op
+.step param R1 list 220 1k
+.meas OP VD_220 FIND V(a) AT=220
+.meas OP VD_1k  FIND V(a) AT=1k
+\end{spice}
+  \item Run and open the log (\textit{Ctrl+L}) \circnum{3}. With \texttt{.step}, the stepped parameter becomes the x-axis of the operating-point data, so \texttt{AT=} selects the step. The diode voltage should come out at roughly $0.73\,\mathrm{V}$ for $220\,\Omega$ and $0.65\,\mathrm{V}$ for $1\,\mathrm{k}\Omega$: the drop grows with the current, unlike the constant $0.7\,\mathrm{V}$ model.
+\end{enumerate}
+\guidefig{step04_step_op}{\texttt{.step param R1 list 220 1k} with \texttt{.meas OP}: one result per step in the SPICE Output Log.}
 
-\subsection{Step 3: Sinusoidal sources}
-\todo{Voltage source $\rightarrow$ Advanced $\rightarrow$ SINE(Voffset Vamp Freq).}
+\subsection{Step 5: Sinusoidal source and transient analysis}
+\begin{enumerate}[itemsep=2pt]
+  \item Build a half-wave rectifier: $V_1$ from node \texttt{in} to ground, $D_1$ (\texttt{1N4148}) from \texttt{in} to \texttt{out}, and $R_1 = 1\,\mathrm{k}\Omega$ from \texttt{out} to ground.
+  \item Right-click $V_1$, click \textit{Advanced}, select \textit{SINE} and enter \textit{DC offset} \texttt{0}, \textit{Amplitude} \texttt{10} and \textit{Freq} \texttt{50}. The source shows \texttt{SINE(0 10 50)} \circnum{1}.
+  \item Add the directive \texttt{.tran 0 40m 0 10u} \circnum{2}. Its fields are \texttt{<Tstep>}, \texttt{<Tstop>}, \texttt{<Tstart>} and \texttt{<Tmaxstep>}: here two periods of $50\,\mathrm{Hz}$ with a maximum time step of $10\,\mu\mathrm{s}$.
+  \item Run and click the \texttt{in} and \texttt{out} wires. \texttt{V(out)} follows the positive half-cycles about $0.7\,\mathrm{V}$ below \texttt{V(in)} \circnum{3} and stays at zero during the negative half-cycles.
+  \item \textbf{Maximum time step:} change the last field to \texttt{1m} and run again. The waveform becomes jagged and the peaks are cut, because LTspice may skip over the top of the sine wave. Use a maximum step of about $1/100$ of the period or smaller ($0.1\,\mathrm{ms}$ or less at $50\,\mathrm{Hz}$) when peaks and ripple are measured.
+\end{enumerate}
+\guidefig{step05_tran}{Half-wave rectifier with \texttt{SINE(0 10 50)} and \texttt{.tran 0 40m 0 10u}: \texttt{V(in)} and \texttt{V(out)}.}
 
-\guidefig{step03_sine}{Sinusoidal sources}
+\subsection{Step 6: Building a transformer from coupled inductors}
+In LTspice a transformer is usually modelled with two inductors and a coupling directive, as in the exercises of this lab.
+\begin{enumerate}[itemsep=2pt]
+  \item Place two inductors (\textit{L}), \texttt{L1} \circnum{1} for the primary and \texttt{L2} \circnum{2} for the secondary. The turns ratio is set by the inductance ratio:
+  \[
+    \frac{N_1}{N_2} = \sqrt{\frac{L_1}{L_2}}, \qquad \text{e.g.}\ L_1 = 10\,\mathrm{H},\ L_2 = 100\,\mathrm{mH} \;\Rightarrow\; \frac{N_1}{N_2} = 10.
+  \]
+  \item Add the directive \texttt{K1 L1 L2 1} \circnum{3} (coupling coefficient $k = 1$, ideal coupling). The dots on the inductor symbols mark the start of each winding; mirror one inductor (\textit{Ctrl+E}) to invert the phase.
+  \item Drive the primary with \texttt{SINE(0 220 50)} \circnum{4}. The secondary then gives a $22\,\mathrm{V}$ peak sine \circnum{5}.
+  \item Do not connect the voltage source directly across \texttt{L1}: LTspice stops with the message ``Voltage source V2 and inductor L1 are paralleled'' because an ideal source and an ideal inductor form an over-defined circuit. Put a small series resistor (for example $1\,\Omega$) between the source and \texttt{L1} \circnum{6}.
+  \item The secondary has no DC connection to the primary. Ground one secondary terminal \circnum{7}, or connect it to ground through a large resistor (for example $1\,\mathrm{G}\Omega$) when it must float, otherwise LTspice cannot find the DC level of the secondary nodes.
+\end{enumerate}
+\guidefig{step06_transformer}{Transformer made of \texttt{L1 = 10}, \texttt{L2 = 100m} and \texttt{K1 L1 L2 1}, with the primary voltage \texttt{V(p)} and the secondary voltage \texttt{V(s)}.}
 
-\subsection{Step 4: Transient analysis and maximum time step}
-\todo{\texttt{.tran 0 40m 0 10u}; compare two different max steps.}
-
-\guidefig{step04_tran}{Transient analysis and maximum time step}
-
-\subsection{Step 5: Transformers}
-\todo{Two inductors coupled with \texttt{K1 L1 L2 1}.}
-
-\guidefig{step05_transformer}{Transformers}
-
-\subsection{Step 6: Measuring ripple and peaks}
-\todo{\texttt{.meas TRAN Vr PP V(out) FROM=20m TO=40m}.}
-
-\guidefig{step06_meas}{Measuring ripple and peaks}
+\subsection{Step 7: Measuring peak, average and ripple with \texttt{.meas TRAN}}
+\begin{enumerate}[itemsep=2pt]
+  \item Add measurement directives to the transient simulation. The \texttt{FROM}/\texttt{TO} window skips the first cycle, where start-up effects may remain (with a filter capacitor, its charging time):
+\begin{spice}[title=Transient measurements]
+.meas TRAN Vmax MAX V(out) FROM 20m TO 40m
+.meas TRAN Vdc  AVG V(out) FROM 20m TO 40m
+.meas TRAN Vrpp PP  V(out) FROM 20m TO 40m
+\end{spice}
+        \texttt{MAX} returns the peak, \texttt{AVG} the average (DC) value and \texttt{PP} the peak-to-peak value, which is the ripple of a filtered output. Without a filter capacitor the output is a train of half-sine pulses, so \texttt{PP} equals the peak value.
+  \item Run and read the results in the SPICE Output Log (\textit{Ctrl+L}). For the half-wave test circuit \circnum{1}, \texttt{vmax} is about $9.31\,\mathrm{V}$ (the $10\,\mathrm{V}$ peak minus the diode drop at the peak current), \texttt{vdc} is about $2.86\,\mathrm{V}$ and \texttt{vrpp} is about $9.31\,\mathrm{V}$.
+\end{enumerate}
+\guidefig{step07_meas}{\texttt{.meas TRAN} results (\texttt{vmax}, \texttt{vdc}, \texttt{vrpp}) in the SPICE Output Log.}
 
 \begin{tipbox}
-\todo{Add one practical tip for this lab (common error, shortcut, or setting).}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Diode current sign:} \texttt{I(D1)} is positive from anode to cathode. A Zener in breakdown carries a negative \texttt{I(D)}, so use \texttt{-I(D2)} for its reverse current, as in Exercise~2.8.
+  \item \textbf{Start-up transient:} filter capacitors need several cycles to charge. Always measure ripple and average voltage in a window that starts after the output has settled.
+  \item \textbf{Model name typos:} if LTspice reports an unknown model, check that the name on the symbol and the name in \texttt{.model} are spelled the same.
+\end{itemize}
 \end{tipbox}
