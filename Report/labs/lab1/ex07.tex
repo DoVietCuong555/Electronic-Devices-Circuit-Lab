@@ -2,32 +2,37 @@
 \exercise{$\Delta$--Y Transformation: $R_{eq}$ and $I_S$}{Keep}{Ch.1 Ex.7}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.1 Ex.7).}}
+\task{Given the resistive network supplied by $V_1 = 12\text{ V}$ containing an upper $\Delta$ sub-network ($12\text{ k}\Omega$, $18\text{ k}\Omega$, $6\text{ k}\Omega$) connected to $4\text{ k}\Omega$ and $9\text{ k}\Omega$ resistors, apply a $\Delta$--Y transformation to find the equivalent resistance $R_{eq}$ and the source current $I_S$. Verify both values in LTspice using an \texttt{.op} analysis.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex07}{Circuit of Exercise 1.7}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 12\text{ V}$, $R_1 = 6\text{ k}\Omega$ ($R_x$), $R_3 = 2\text{ k}\Omega$ ($R_y$), $R_5 = 3\text{ k}\Omega$ ($R_z$), $R_4 = 4\text{ k}\Omega$, $R_2 = 9\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Converting the upper $\Delta$ network ($12\text{ k}\Omega, 18\text{ k}\Omega, 6\text{ k}\Omega$) to a Y network:
+\[
+    R_1 = \frac{12 \times 18}{36} = 6\text{ k}\Omega, \quad R_3 = \frac{12 \times 6}{36} = 2\text{ k}\Omega, \quad R_5 = \frac{18 \times 6}{36} = 3\text{ k}\Omega.
+\]
+\[
+    R_{eq} = R_1 + \left[(R_3 + 4\text{ k}\Omega) \parallel (R_5 + 9\text{ k}\Omega)\right] = 6\text{ k}\Omega + (6\text{ k}\Omega \parallel 12\text{ k}\Omega) = 10\text{ k}\Omega, \quad I_S = \frac{12\text{ V}}{10\text{ k}\Omega} = 1.2\text{ mA}.
+\]
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the $\Delta$--Y transformed circuit in LTspice using the calculated Y-branch resistances ($R_1$, $R_3$, $R_5$) with the negative terminal of $V_1$ connected to ground (\texttt{0}). Run an operating point analysis (\texttt{.op}) and measure the source current $I_S = -I(V_1)$ to verify $R_{eq} = V_1 / I_S$.
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex07_sim}{Simulation result of Exercise 1.7}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.7}
-\cmprow{$R_{eq}$}{$\Omega$}{}{}{}
-\cmprow{$I_S$}{A}{}{}{}
+\cmprow{$R_{eq}$}{k$\Omega$}{10.0}{10.0}{0}
+\cmprow{$I_S$}{mA}{1.2}{1.2}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The simulated source current $I_S = 1.2\text{ mA}$ and derived equivalent resistance $R_{eq} = V_1 / I_S = 10\text{ k}\Omega$ agree identically with the theoretical calculations ($0\%$ error) because the $\Delta$--Y transformed resistances are exact integer values and all components are ideal linear elements.
 \end{solution}

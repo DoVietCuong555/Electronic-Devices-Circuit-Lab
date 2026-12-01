@@ -1,33 +1,46 @@
 % Lab 2 -- Exercise 10  |  Đỗ Việt Cường – 2510280  |  Original: Ch.2 Ex.10 (LM2596)  |  Status: Replace
 \exercise{Switching Power Supply with an ADI Buck Regulator}{Replace}{Ch.2 Ex.10 (LM2596)}
-\statusreason{\todo{Explain why the original exercise cannot be reproduced in LTspice (or why it was added) and how the new exercise keeps an equivalent learning objective.}}
+\statusreason{Migrated the switching regulator stage to LTspice's native \texttt{LT1076-5} buck IC (with $R_c = 1\text{ k}\Omega$, $C_c = 100\text{ nF}$ compensation on \texttt{Vc}), paired with a \texttt{1N5819} Schottky catch diode and a custom \texttt{DZ5V1} ($BV = 5.1\text{ V}$) overvoltage protection Zener.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.10 (LM2596)).}}
+\task{Extend the rectified AC/DC stage from Exercise~2.9 ($V_{in} \approx 20.5\text{ V}$ across $C_1 = 680\ \mu\text{F}$) with a $5\text{ V}$ fixed-output buck switching regulator (\texttt{LT1076-5}) driving a $1\text{ k}\Omega$ load. Simulate three progressive builds: (1) without the output inductor ($C_2 = 10\ \mu\text{F}$), (2) adding a $33\ \mu\text{H}$ inductor and catch diode, and (3) increasing $C_2$ to $220\ \mu\text{F}$ with a $5.1\text{ V}$ Zener protection diode across the load. Explain the role of each added component.}
 
 \subsubsection*{Circuit}
-\circuitfig{ex10}{Circuit of Exercise 2.10}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex10_1}{Circuit of Exercise 2.10 Step 1}
+\circuitfig{ex10_2}{Circuit of Exercise 2.10 Step 2}
+\circuitfig{ex10_3}{Circuit of Exercise 2.10 Step 3}
+\components{Rectifier stage from Ex.~2.9 ($C_1 = 680\ \mu\text{F}$), $U_1$: \texttt{LT1076-5} (with $R_c = 1\text{ k}\Omega$, $C_c = 100\text{ nF}$ on \texttt{VC}), $D_{\text{catch}}$: \texttt{1N5819}, $L_3 = 33\ \mu\text{H}$, $C_2 = \{10\ \mu\text{F},\ 220\ \mu\text{F}\}$, $D_5$: \texttt{DZ5V1} ($BV = 5.1\text{ V}$), $R_1 = 1\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+The rectifier and $680\ \mu\text{F}$ input capacitor provide an unregulated DC input $V_{in} \approx 20.45\text{ V}$ to the buck regulator, which lies well within the \texttt{LT1076-5} operating range ($8\text{--}45\text{ V}$).
+\begin{itemize}
+    \item \textbf{Regulated Output:} The internal feedback loop of the \texttt{LT1076-5} regulates the load voltage to $V_o = 5.0\text{ V}$ with a steady-state load current $I_L = \frac{5.0\text{ V}}{1\text{ k}\Omega} = 5.0\text{ mA}$ and nominal duty cycle $D \approx \frac{V_o}{V_{in}} \approx \frac{5.0}{20.45} \approx 24.4\%$.
+    \item \textbf{Role of $L_3$ ($33\ \mu\text{H}$) and $D_{\text{catch}}$:} Without the inductor, switching pulses inject severe current spikes directly into $C_2$, causing heavy ringing and poor regulation. Adding $L_3$ and the freewheeling Schottky diode forms a proper buck LC low-pass filter that averages the PWM waveform into smooth DC.
+    \item \textbf{Role of $C_2$ ($220\ \mu\text{F}$) and Zener $D_5$:} Increasing $C_2$ from $10\ \mu\text{F}$ to $220\ \mu\text{F}$ greatly attenuates output switching ripple. The Zener diode acts as a clamp against transient voltage overshoots while remaining non-conducting during normal $5.0\text{ V}$ operation.
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Connect the \texttt{LT1076-5} (verify pinout via right-click $\rightarrow$ \textit{Open this macromodel's test fixture}) after the $680\ \mu\text{F}$ rectifier output, label the output node \texttt{out}, and run a transient analysis for $40\text{ ms}$. Measure the steady-state average output voltage and peak-to-peak ripple over the final $10\text{ ms}$.
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+K1 L1 L2 1
+.model DZ5V1 D(BV=5.1 IBV=5m)
+.tran 0 40m startup
+.meas TRAN Vo_avg AVG V(out) FROM 30m TO 40m
+.meas TRAN Vrpp PP V(out) FROM 30m TO 40m
 \end{spice}
-\simfig{ex10_sim}{Simulation result of Exercise 2.10}
+\simfig{ex10_sim_1}{Simulation result of Exercise 2.10 Step 1}
+\simfig{ex10_sim_2}{Simulation result of Exercise 2.10 Step 2}
+\simfig{ex10_sim_3}{Simulation result of Exercise 2.10 Step 3}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.10}
-\cmprow{$V_{out}$}{V}{}{}{}
-\cmprow{$V_{r(pp)}$}{mV}{}{}{}
+\cmprow{$V_o$ (avg)}{V}{5.00}{5.000}{0.00}
+\cmprow{$I_L$}{mA}{5.00}{5.000}{0.00}
+\cmprow{$V_{r(\text{p-p})}$}{mV}{$< 50$}{1.33}{--}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+In the final stage, the \texttt{LT1076-5} regulates the steady-state output to $V_o = 4.9999\text{ V}$ ($I_L = 5.000\text{ mA}$), matching the $5.00\text{ V}$ target with less than $0.002\%$ error. Combining $L_3 = 33\ \mu\text{H}$, the \texttt{1N5819} catch diode, and $C_2 = 220\ \mu\text{F}$ reduces the output ripple from $\approx 1.4\text{ V}$ (Stage~1 without inductor) down to $1.33\text{ mV}$, while the \texttt{DZ5V1} Zener clamps the startup overshoot from $\approx 9.5\text{ V}$ (Stage~2) down to $\approx 5.25\text{ V}$ without loading the regulated $5.0\text{ V}$ rail.
 \end{solution}

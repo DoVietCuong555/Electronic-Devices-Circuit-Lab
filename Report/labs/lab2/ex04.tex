@@ -2,32 +2,54 @@
 \exercise{Clamper Circuit}{Keep}{Ch.2 Ex.4}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.4).}}
+\task{Using the practical diode model ($V_F = 0.7\text{ V}$), calculate the branch currents $I_{R1}$, $I_{R2}$, $I_{D2}$ and the voltage $V_{R2}$ for the clamping diode network at $V_1 = 12\text{ V}$ and $V_1 = 20\text{ V}$. Verify with LTspice and state what can be concluded.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex04}{Circuit of Exercise 2.4}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = \{12\text{ V},\ 20\text{ V}\}$ (\texttt{\{VS\}}), $D_1, D_2$: \texttt{1N4148}, $R_1 = 5.6\text{ k}\Omega$, $R_2 = 3.3\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Both $D_1$ and $D_2$ are forward biased ($V_{D1} = V_{D2} = 0.7\text{ V}$). Because $D_2$ is in parallel with $R_2$:
+\[
+    V_{R2} = V_{D2} = 0.7\text{ V}, \qquad I_{R2} = \frac{V_{R2}}{R_2} = \frac{0.7\text{ V}}{3.3\text{ k}\Omega} \approx 0.212\text{ mA}.
+\]
+Applying KVL around the outer loop gives $I_{R1} = \frac{V_1 - V_{D1} - V_{D2}}{R_1} = \frac{V_1 - 1.4\text{ V}}{5.6\text{ k}\Omega}$, and $I_{D2} = I_{R1} - I_{R2}$.
+\begin{itemize}
+    \item For $V_1 = 12\text{ V}$: $I_{R1} = \frac{10.6}{5.6\text{ k}\Omega} \approx 1.893\text{ mA}$, $I_{D2} = 1.893 - 0.212 = 1.681\text{ mA}$.
+    \item For $V_1 = 20\text{ V}$: $I_{R1} = \frac{18.6}{5.6\text{ k}\Omega} \approx 3.321\text{ mA}$, $I_{D2} = 3.321 - 0.212 = 3.109\text{ mA}$.
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the circuit with net labels \texttt{a} and \texttt{b} across $R_2$ and $D_2$, set $V_1$ to \texttt{\{VS\}}, and run the operating point sweep. Inspect the \textbf{SPICE Output Log} (\texttt{Ctrl+L}) for both supply voltages.
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+.op
+.step param VS list 12 20
+.meas OP VR2_12 FIND V(a,b) AT=12
+.meas OP IR1_12 FIND abs(I(R1)) AT=12
+.meas OP IR2_12 FIND abs(I(R2)) AT=12
+.meas OP ID2_12 FIND I(D2) AT=12
+.meas OP VR2_20 FIND V(a,b) AT=20
+.meas OP IR1_20 FIND abs(I(R1)) AT=20
+.meas OP IR2_20 FIND abs(I(R2)) AT=20
+.meas OP ID2_20 FIND I(D2) AT=20
 \end{spice}
 \simfig{ex04_sim}{Simulation result of Exercise 2.4}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.4}
-\cmprow{$V_{o,max}$}{V}{}{}{}
-\cmprow{$V_{o,min}$}{V}{}{}{}
+\cmprow{$I_{R1}$ ($12\text{ V}$)}{mA}{1.893}{1.924}{1.65}
+\cmprow{$I_{R2}$ ($12\text{ V}$)}{mA}{0.212}{0.185}{12.82}
+\cmprow{$I_{D2}$ ($12\text{ V}$)}{mA}{1.681}{1.739}{3.48}
+\cmprow{$V_{R2}$ ($12\text{ V}$)}{V}{0.700}{0.610}{12.82}
+\cmprow{$I_{R1}$ ($20\text{ V}$)}{mA}{3.321}{3.343}{0.65}
+\cmprow{$I_{R2}$ ($20\text{ V}$)}{mA}{0.212}{0.193}{8.86}
+\cmprow{$I_{D2}$ ($20\text{ V}$)}{mA}{3.109}{3.150}{1.30}
+\cmprow{$V_{R2}$ ($20\text{ V}$)}{V}{0.700}{0.638}{8.86}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+Even when $V_1$ increases from $12\text{ V}$ to $20\text{ V}$, the voltage $V_{R2}$ remains tightly clamped near one forward diode drop ($0.610\text{--}0.638\text{ V}$, rising by less than $0.03\text{ V}$) because $D_2$ absorbs almost all of the additional current. The deviation from the fixed $0.7\text{ V}$ hand-calculation model reflects the exponential $I_D$--$V_D$ characteristic of the \texttt{1N4148} at low forward currents ($1.7\text{--}3.2\text{ mA}$).
 \end{solution}

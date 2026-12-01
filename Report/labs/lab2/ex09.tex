@@ -2,32 +2,70 @@
 \exercise{AC/DC Power Circuit Application}{Keep}{Ch.2 Ex.9}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.9).}}
+\task{Build an AC/DC power supply step by step from a $220\text{ V}_{\text{peak}}$, $50\text{ Hz}$ source through a $10{:}1$ transformer, full-wave bridge rectifier, and $R_1 = 1\text{ k}\Omega$ load: (1) unfiltered, (2) with $C_1 = 10\ \mu\text{F}$, (3) with $C_1 = 680\ \mu\text{F}$, (4) adding a $22\text{ V}$ Zener diode, and (5) changing the Zener to $20\text{ V}$. Simulate each stage in LTspice and explain the changes in output voltage and ripple.}
 
 \subsubsection*{Circuit}
-\circuitfig{ex09}{Circuit of Exercise 2.9}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex09_1}{Circuit of Exercise 2.9 Step 1}
+\circuitfig{ex09_2}{Circuit of Exercise 2.9 Step 2}
+\circuitfig{ex09_3}{Circuit of Exercise 2.9 Step 3}
+\circuitfig{ex09_4}{Circuit of Exercise 2.9 Step 4}
+\circuitfig{ex09_5}{Circuit of Exercise 2.9 Step 5}
+\components{$V_1$: \texttt{SINE(0 220 50)}, $L_1 = 10\text{ H}$, $L_2 = 100\text{ mH}$ (\texttt{K1 L1 L2 1}), $D_1\text{--}D_4$: \texttt{1N4148}, $R_1 = 1\text{ k}\Omega$, $C_1 = \{10\ \mu\text{F},\ 680\ \mu\text{F}\}$, $D_5$: \texttt{DZ22}/\texttt{DZ20} ($BV = 22\text{ V}/20\text{ V}$).}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+The peak rectified output without filtering is $V_{\max} = \frac{220}{10} - 2(0.7) = 20.6\text{ V}$ at a ripple frequency of $2f = 100\text{ Hz}$ ($T_r = 10\text{ ms}$):
+\begin{itemize}
+    \item \textbf{Step 1 (Unfiltered):} Pulsating DC swinging between $0\text{ V}$ and $20.6\text{ V}$ ($V_{r(\text{p-p})} = 20.6\text{ V}$).
+    \item \textbf{Step 2 ($C_1 = 10\ \mu\text{F}$):} Since $\tau = R_1 C_1 = 10\text{ ms} = T/2$, the small-ripple approximation breaks down and the exact exponential discharge must be used. With $\omega = 2\pi f = 100\pi\text{ rad/s}$, the diodes turn off at $t_1$ where the sine-wave slope matches the $RC$ discharge rate:
+  \begin{align*}
+    \tan(\omega t_1) &= -\omega\tau = -\pi \implies \omega t_1 \approx 1.879\text{ rad}\ (t_1 \approx 5.98\text{ ms}), \\
+    V(t_1) &= V_{\max}\sin(\omega t_1) \approx 19.63\text{ V}.
+  \end{align*}
+  The capacitor then discharges as $v_C(t) = 19.63\,e^{-(t - 5.98\text{ ms})/10\text{ ms}}$ until it meets the next rectified half-cycle $20.60\sin\!\big(100\pi(t - 10\text{ ms})\big)$ at $t_2 \approx 11.79\text{ ms}$, giving
+  \begin{align*}
+    V_{\min} &\approx 10.98\text{ V}, \quad V_{r(\text{p-p})} = V_{\max} - V_{\min} = 20.60 - 10.98 = 9.62\text{ V}, \\
+    V_{dc} &\approx \frac{V_{\max} + V_{\min}}{2} = 15.79\text{ V}.
+  \end{align*}
+    \item \textbf{Step 3 ($C_1 = 680\ \mu\text{F}$):} $\tau = 680\text{ ms} \gg T_r$; ripple drops sharply to $V_{r(\text{p-p})} \approx \frac{V_{\max}}{2 f R_1 C_1} = \frac{20.6}{100 \times 1000 \times 680\times 10^{-6}} \approx 0.303\text{ V}$, with $V_{dc} \approx 20.45\text{ V}$.
+    \item \textbf{Step 4 ($V_Z = 22\text{ V}$):} Because $V_{\max} = 20.6\text{ V} < 22\text{ V}$, the Zener diode never enters breakdown and has no effect on $V(\text{out})$.
+    \item \textbf{Step 5 ($V_Z = 20\text{ V}$):} Because $V_{\max} > 20\text{ V}$, the Zener breaks down and clamps the output voltage to $\approx 20.0\text{ V}$, suppressing ripple further (in practical designs, a series current-limiting resistor is required before $D_5$ to prevent excessive surge current).
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+The submitted schematic file \texttt{Lab2/Ex09.asc} contains the final \textbf{Step~5} configuration ($C_1 = 680\ \mu\text{F}$, $D_5 = \texttt{DZ20}$). The preceding four steps are obtained by omitting or changing $C_1$ and $D_5$ as annotated below, while keeping the same transient analysis and measurement directives.
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+K1 L1 L2 1
+* Step 1: C1 omitted, D5 omitted
+* Step 2: C1 = 10u,   D5 omitted
+* Step 3: C1 = 680u,  D5 omitted
+* Step 4: C1 = 680u,  D5 = DZ22
+* Step 5: C1 = 680u,  D5 = DZ20  (saved in Lab2/Ex09.asc)
+.model DZ22 D(BV=22 IBV=5m)
+.model DZ20 D(BV=20 IBV=5m)
+.tran 0 100m 0 0.1m
+.meas TRAN Vdc AVG V(out) FROM 40m TO 100m
+.meas TRAN Vrpp PP V(out) FROM 40m TO 100m
 \end{spice}
-\simfig{ex09_sim}{Simulation result of Exercise 2.9}
-
+\simfig{ex09_sim_1}{Simulation result of Exercise 2.9 Step 1}
+\simfig{ex09_sim_2}{Simulation result of Exercise 2.9 Step 2}
+\simfig{ex09_sim_3}{Simulation result of Exercise 2.9 Step 3}
+\simfig{ex09_sim_4}{Simulation result of Exercise 2.9 Step 4}
+\simfig{ex09_sim_5}{Simulation result of Exercise 2.9 Step 5}
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.9}
-\cmprow{$V_{DC}$}{V}{}{}{}
-\cmprow{$V_{r(pp)}$}{V}{}{}{}
+\cmprow{Step 1: $V_{\max}$ (no $C_1$)}{V}{20.60}{20.534}{0.32}
+\cmprow{Step 2: $V_{dc}$ ($10\ \mu\text{F}$)}{V}{15.79}{16.111}{2.03}
+\cmprow{Step 2: $V_{r(\text{p-p})}$ ($10\ \mu\text{F}$)}{V}{9.62}{9.585}{0.36}
+\cmprow{Step 3: $V_{dc}$ ($680\ \mu\text{F}$)}{V}{20.45}{20.050}{1.96}
+\cmprow{Step 3: $V_{r(\text{p-p})}$ ($680\ \mu\text{F}$)}{V}{0.303}{0.265}{12.54}
+\cmprow{Step 4: $V_{dc}$ ($V_Z = 22\text{ V}$)}{V}{20.45}{20.050}{1.96}
+\cmprow{Step 4: $V_{r(\text{p-p})}$ ($V_Z = 22\text{ V}$)}{V}{0.303}{0.265}{12.54}
+\cmprow{Step 5: $V_{dc}$ ($V_Z = 20\text{ V}$)}{V}{20.00}{19.915}{0.43}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+In Step~3, the large charging current spikes into the $680\ \mu\text{F}$ capacitor increase the forward voltage drop across two series \texttt{1N4148} diodes above $1.4\text{ V}$, lowering $V_{dc}$ from $20.45\text{ V}$ to $20.05\text{ V}$. Meanwhile, the small-ripple formula $V_{r(\text{p-p})} \approx \frac{V_{\max}}{2 f R_1 C_1} = 0.303\text{ V}$ overestimates the simulated ripple ($0.265\text{ V}$) because it ignores the finite diode conduction interval. In Step~4, \texttt{DZ22} produces virtually identical readings ($V_{dc} = 20.050\text{ V}$, $V_{r(\text{p-p})} = 0.265\text{ V}$) since $V_{\max} < 22\text{ V}$. In Step~5, \texttt{DZ20} clamps $V_{dc}$ down to $19.915\text{ V}$, while its soft reverse breakdown knee draws extra discharge current from $C_1$ just after each peak, slightly raising $V_{r(\text{p-p})}$ to $0.300\text{ V}$.
 \end{solution}

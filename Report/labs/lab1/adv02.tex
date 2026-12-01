@@ -2,26 +2,35 @@
 \advexercise{Automatic Error Calculation with \texttt{.meas}}{\texttt{.meas}, \texttt{.param}}
 
 \subsubsection*{Objective}
-\todo{State the objective and why it is more challenging than the main exercises.}
+Automate the extraction of simulated circuit quantities and percent error calculation against a theoretical target using \texttt{.param} and \texttt{.meas} directives in LTspice. This eliminates manual transcription errors and scales efficiently when checking design tolerances.
 
 \subsubsection*{Task}
-\task{\todo{Problem statement.}}
+\task{Revisit the voltage divider from Exercise~1.5 with $V_1 = 24\text{ V}$, the selected E12 standard resistor $R_1 = 15\text{ k}\Omega$, and $R_2 = 3.9\text{ k}\Omega$, designed for a target output voltage $V_{1(\mathrm{target})} = 5\text{ V}$. Define the theoretical target as a parameter (\texttt{THEORY}) and write \texttt{.meas} statements in LTspice to automatically measure the output voltage $V(\text{out})$ and compute the percent error $\varepsilon$ directly in the SPICE Output Log.}
 \circuitfig{adv02}{Circuit of Advanced Exercise 1.A2}
 
 \subsubsection*{Simulation}
+Build the voltage divider with net label \texttt{out} at the junction of $R_1$ and $R_2$. Add the SPICE directives below, run the operating point simulation, and open the \textbf{SPICE Output Log} (\texttt{Ctrl+L}) to inspect the automated measurements \texttt{v0} and \texttt{err}.
 \begin{spice}
+.param THEORY=5
 .op
 .meas OP v0 FIND V(out)
-.meas OP err PARAM (v0-THEORY)/THEORY*100
+.meas OP err PARAM abs(v0-THEORY)/THEORY*100
 \end{spice}
 \simfig{adv02_sim}{Simulation result of Advanced Exercise 1.A2}
 
 \subsubsection*{Questions}
 \begin{enumerate}[itemsep=2pt]
-  \item \todo{Question 1}
-  \item \todo{Question 2}
+  \item Verify the \texttt{v0} and \texttt{err} values reported in the SPICE Output Log against your hand calculations from Exercise~1.5. What are the worst-case output voltages and percent errors if $R_1$ varies by its $\pm 10\%$ tolerance ($13.5\text{ k}\Omega$ and $16.5\text{ k}\Omega$)?
+  \item Discuss the practical advantages of using \texttt{.meas} directives over reading node voltages manually from the operating point window or waveform cursors.
 \end{enumerate}
 \answerspace{6}
 \begin{solution}
-\todo{Expected results and discussion.}
+\begin{enumerate}[itemsep=2pt]
+    \item From the SPICE Output Log, LTspice reports \texttt{v0 = 4.95238 V} and \texttt{err = 0.952381\%}, matching the theoretical values ($V_1 = 24 \times \frac{3.9}{15 + 3.9} \approx 4.952\text{ V}$ and $\varepsilon = \frac{|4.95238 - 5|}{5}\times 100\% \approx 0.95\%$). Evaluating the $\pm 10\%$ tolerance bounds of $R_1$ (by changing $R_1$ to \texttt{13.5k} and \texttt{16.5k}):
+    \begin{itemize}
+        \item $R_1 = 13.5\text{ k}\Omega\ (-10\%)$: $V_1 = 24 \times \frac{3.9}{17.4} \approx 5.379\text{ V}$, $\varepsilon \approx 7.59\%$.
+        \item $R_1 = 16.5\text{ k}\Omega\ (+10\%)$: $V_1 = 24 \times \frac{3.9}{20.4} \approx 4.588\text{ V}$, $\varepsilon \approx 8.24\%$.
+    \end{itemize}
+    \item Using \texttt{.meas} provides full numerical precision directly in the log file, eliminates manual cursor placement and calculation mistakes, and ensures reproducible verification whenever component values are modified or swept across multiple design iterations.
+\end{enumerate}
 \end{solution}

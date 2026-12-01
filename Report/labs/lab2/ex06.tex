@@ -2,32 +2,39 @@
 \exercise{Half-wave Rectifier}{Keep}{Ch.2 Ex.6}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.6).}}
+\task{For the half-wave rectifier driven by $v_1(t) = 22\sin(2\pi \cdot 50t)\text{ V}$ with $R_1 = 1\text{ k}\Omega$ and diode forward drop $V_F = 0.78\text{ V}$, calculate the minimum value, maximum value, and period $T$ of the output voltage $v_{R1}(t)$. Verify using transient analysis in LTspice.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex06}{Circuit of Exercise 2.6}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1$: \texttt{SINE(0 22 50)} ($V_m = 22\text{ V}$, $f = 50\text{ Hz}$), $D_1$: \texttt{1N4148}, $R_1 = 1\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+During the negative half-cycle, $D_1$ is reverse biased, so $v_{R1(\min)} = 0\text{ V}$. During the positive half-cycle, $D_1$ conducts once $v_1(t) > V_F$:
+\begin{align*}
+    v_{R1(\min)} &= 0\text{ V} \\
+    v_{R1(\max)} &= V_m - V_F = 22 - 0.78 = 21.22\text{ V} \\
+    T &= \frac{1}{f} = \frac{1}{50\text{ Hz}} = 20\text{ ms}.
+\end{align*}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Configure $V_1$ as \texttt{SINE(0 22 50)}, label the load node \texttt{out}, and run a transient simulation for $100\text{ ms}$ (5 full cycles) with a maximum timestep of $0.1\text{ ms}$. Plot $V(\text{out})$ and inspect the \textbf{SPICE Output Log} (\texttt{Ctrl+L}) or waveform cursors.
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+.tran 0 100m 0 0.1m
+.meas TRAN Vmax MAX V(out)
+.meas TRAN Vmin MIN V(out)
 \end{spice}
 \simfig{ex06_sim}{Simulation result of Exercise 2.6}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.6}
-\cmprow{$V_{o,peak}$}{V}{}{}{}
-\cmprow{$V_{DC}$}{V}{}{}{}
+\cmprow{$v_{R1(\min)}$}{V}{0.00}{$-7.56\times 10^{-5}$}{--}
+\cmprow{$v_{R1(\max)}$}{V}{21.22}{21.265}{0.21}
+\cmprow{$T$}{ms}{20.0}{20.0}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The simulated period matches $20\text{ ms}$ identically. The slight difference in $v_{R1(\max)}$ occurs because the actual forward voltage drop of the \texttt{1N4148} at peak current ($\approx 21\text{ mA}$) differs slightly from the fixed $V_F = 0.78\text{ V}$ approximation, while $v_{R1(\min)}$ is slightly negative (in the $\mu\text{V}$ range) due to diode reverse leakage and junction capacitance.
 \end{solution}

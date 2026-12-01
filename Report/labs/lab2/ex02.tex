@@ -2,33 +2,39 @@
 \exercise{Diodes in Series}{Keep}{Ch.2 Ex.2}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.2).}}
+\task{Determine the diode voltages $V_{D1}$, $V_{D2}$, $V_{D3}$, the resistor voltage $V_{R1}$, and the circuit current $I_D$ for three series diodes connected to $V_1 = 10\text{ V}$ and $R_1 = 1\text{ k}\Omega$ using the practical diode model with $V_F = 0.7223\text{ V}$. Verify the results in LTspice.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex02}{Circuit of Exercise 2.2}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 10\text{ V}$, $D_1, D_2, D_3$: \texttt{1N4148}, $R_1 = 1\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Using the practical diode model with $V_F = 0.7223\text{ V}$, all three identical diodes are forward biased:
+\begin{align*}
+    V_{D1} &= V_{D2} = V_{D3} = V_F = 0.7223\text{ V} \\
+    V_{R1} &= V_1 - 3V_F = 10 - 3(0.7223) = 7.8331\text{ V} \\
+    I_D &= \frac{V_{R1}}{R_1} = \frac{7.8331\text{ V}}{1\text{ k}\Omega} = 7.8331\text{ mA}.
+\end{align*}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Connect $V_1$, three \texttt{1N4148} diodes, and $R_1$ in series to ground. Label the intermediate nodes \texttt{n1} through \texttt{n4} and run an operating point analysis (\texttt{.op}).
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+.op
 \end{spice}
 \simfig{ex02_sim}{Simulation result of Exercise 2.2}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.2}
-\cmprow{$V_{D1}$}{V}{}{}{}
-\cmprow{$V_o$}{V}{}{}{}
-\cmprow{$I_D$}{mA}{}{}{}
+\cmprow{$V_{D1}$}{V}{0.7223}{0.6826}{5.49}
+\cmprow{$V_{D2}$}{V}{0.7223}{0.6826}{5.49}
+\cmprow{$V_{D3}$}{V}{0.7223}{0.6826}{5.49}
+\cmprow{$V_{R1}$}{V}{7.8331}{7.9521}{1.52}
+\cmprow{$I_D$}{mA}{7.8331}{7.9521}{1.52}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+Small deviations occur because $V_F = 0.7223\text{ V}$ is a fixed constant approximation (originally matched to PSpice's \texttt{Dbreak}), whereas LTspice's \texttt{1N4148} computes the exact exponential voltage drop corresponding to the actual forward current $I_D$ via its SPICE parameters ($I_s$, $N$, $R_s$).
 \end{solution}

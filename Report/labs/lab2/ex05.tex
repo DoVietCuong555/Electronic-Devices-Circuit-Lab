@@ -2,32 +2,38 @@
 \exercise{Power Switching Circuit}{Keep}{Ch.2 Ex.5}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.5).}}
+\task{Using the practical diode model ($V_F = 0.7\text{ V}$), calculate $I_{D3}$, $I_{D4}$, $I_L$, and $V_L$ for the dual-source power switching circuit under three conditions: (1) only $V_3 = 5\text{ V}$ active, (2) only $V_2 = 9\text{ V}$ active, and (3) both sources connected simultaneously. Simulate Case (3) in LTspice to verify.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex05}{Circuit of Exercise 2.5}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_3 = 5\text{ V}$, $V_2 = 9\text{ V}$, $D_3, D_4$: \texttt{1N4148}, $R_L = 1\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+With $V_F = 0.7\text{ V}$ and $R_L = 1\text{ k}\Omega$:
+\begin{itemize}
+    \item \textbf{Only $V_3 = 5\text{ V}$:} $D_3$ conducts, $V_L = 5 - 0.7 = 4.3\text{ V}$, $I_{D3} = I_L = 4.3\text{ mA}$, $I_{D4} = 0\text{ mA}$.
+    \item \textbf{Only $V_2 = 9\text{ V}$:} $D_4$ conducts, $V_L = 9 - 0.7 = 8.3\text{ V}$, $I_{D4} = I_L = 8.3\text{ mA}$, $I_{D3} = 0\text{ mA}$.
+    \item \textbf{Both $V_3$ and $V_2$ connected:} The higher supply ($9\text{ V}$) forward biases $D_4$, setting $V_L = 8.3\text{ V}$ and $I_{D4} = I_L = 8.3\text{ mA}$. Consequently, $V_{D3} = 5 - 8.3 = -3.3\text{ V} < 0$, so $D_3$ is reverse biased ($I_{D3} = 0\text{ mA}$), blocking reverse current into the $5\text{ V}$ backup source.
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the diode OR-ing circuit with both sources connected, assign net label \texttt{out} at the load node, and run \texttt{.op}. Read $V(\text{out})$, $I(D_3)$, $I(D_4)$, and $I(R_L)$.
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+.op
 \end{spice}
 \simfig{ex05_sim}{Simulation result of Exercise 2.5}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.5}
-\cmprow{$V_o$}{V}{}{}{}
-\cmprow{$I_{load}$}{mA}{}{}{}
+\cmprow{$I_{D3}$}{mA}{0.0}{$-2.52\times 10^{-6}$}{--}
+\cmprow{$I_{D4}$}{mA}{8.3}{8.315}{0.18}
+\cmprow{$I_L$}{mA}{8.3}{8.315}{0.18}
+\cmprow{$V_L$}{V}{8.3}{8.315}{0.18}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+In LTspice, the forward drop of \texttt{1N4148} at $\approx 8.3\text{ mA}$ differs slightly from the fixed $0.7\text{ V}$ approximation, causing a small shift in $V_L$ and $I_L$. Additionally, reverse-biased $D_3$ conducts a tiny reverse leakage current (nA range) instead of exact zero.
 \end{solution}

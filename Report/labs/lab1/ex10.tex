@@ -2,31 +2,38 @@
 \exercise{Finding an Unknown Voltage}{Keep}{Ch.1 Ex.10}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.1 Ex.10).}}
+\task{Consider the multi-node resistive network powered by $V_1 = 100\text{ V}$ with $R_1 = 16\ \Omega$, $R_2 = 35\ \Omega$, $R_3 = 12\ \Omega$, $R_4 = 20\ \Omega$, $R_5 = 10\ \Omega$, $R_6 = 15\ \Omega$, and $R_7 = 30\ \Omega$, with node $E$ connected to ground. Apply Nodal Analysis to calculate the unknown node voltage $V = V_B$, then verify the result in LTspice using an \texttt{.op} simulation.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex10}{Circuit of Exercise 1.10}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 100\text{ V}$, $R_1 = 16\ \Omega$, $R_2 = 35\ \Omega$, $R_3 = 12\ \Omega$, $R_4 = 20\ \Omega$, $R_5 = 10\ \Omega$, $R_6 = 15\ \Omega$, $R_7 = 30\ \Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Applying Nodal Analysis with $V_E = 0\text{ V}$, $V_A = 100\text{ V}$, and $V = V_B$:
+\begin{align*}
+    \text{Node } C:\quad &\frac{V_C - V_B}{15} + \frac{V_C}{12} + \frac{V_C - V_D}{10} = 0 \implies -4V_B + 15V_C - 6V_D = 0 \\
+    \text{Node } D:\quad &\frac{V_D - V_B}{30} + \frac{V_D - V_C}{10} + \frac{V_D}{20} = 0 \implies -2V_B - 6V_C + 11V_D = 0.
+\end{align*}
+Solving the system gives $V_D = \frac{18}{43}V_B$ and $V_C = \frac{56}{129}V_B$. Substituting into the KCL equation at node $B$:
+\[
+    \frac{V_B - 100}{16} + \frac{V_B}{35} + \frac{V_B - V_C}{15} + \frac{V_B - V_D}{30} = 0 \implies V = V_B \approx 42.18\text{ V}.
+\]
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Draw the resistive network in LTspice with node $E$ connected to ground (\texttt{0}). Assign net labels \texttt{a}, \texttt{b}, \texttt{c}, and \texttt{d} to the corresponding nodes. Run \texttt{.op} and read $V = V(b)$.
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex10_sim}{Simulation result of Exercise 1.10}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.10}
-\cmprow{$V$}{V}{}{}{}
+\cmprow{$V$}{V}{42.18}{42.18}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The simulated node voltage $V(b) = 42.1792\text{ V}$ matches the exact theoretical value ($42.1792\text{ V}$, rounded to $42.18\text{ V}$) with $0\%$ error, as all resistors and the DC voltage source are ideal linear elements.
 \end{solution}

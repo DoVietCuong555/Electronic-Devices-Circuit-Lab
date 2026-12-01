@@ -1,33 +1,63 @@
 % Lab 2 -- Exercise 8  |  Đỗ Việt Cường – 2510280  |  Original: Ch.2 Ex.8  |  Status: Adjust
 \exercise{Zener Diode as a Regulator}{Adjust}{Ch.2 Ex.8}
-\statusreason{\todo{Explain what was changed (component, model, value or merging) and why the learning objective is preserved.}}
+\statusreason{Replaced the PSpice \texttt{Zener\_P} component with a custom LTspice model \texttt{DZ5} (\texttt{.model DZ5 D(BV=5 IBV=5m)}) because LTspice's built-in library lacks an exact $5.0\text{ V}$ Zener diode.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.8).}}
+\task{For the Zener voltage regulator ($R_S = 200\ \Omega$, $R_L = 1.5\text{ k}\Omega$, $V_Z = 5\text{ V}$), derive the equations and calculate $I_{R_S}$, $I_L$, $I_Z$, $V_L$, $P_{R_S}$, and $P_Z$ at $V_{CC} = 8\text{ V}$ and $V_{CC} = 12\text{ V}$. Verify all values using LTspice.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex08}{Circuit of Exercise 2.8}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_{CC} = \{8\text{ V},\ 12\text{ V}\}$ (\texttt{\{VCC\}}), $R_S = 200\ \Omega$, $R_L = 1.5\text{ k}\Omega$, $D_2$: \texttt{DZ5} (\texttt{.model DZ5 D(BV=5 IBV=5m)}).}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Without the Zener, $V_{L(\mathrm{OC})} = V_{CC}\frac{1.5\text{ k}\Omega}{1.7\text{ k}\Omega}$ equals $7.06\text{ V}$ ($V_{CC}=8\text{ V}$) and $10.59\text{ V}$ ($V_{CC}=12\text{ V}$), both exceeding $V_Z = 5\text{ V}$. Hence the Zener is in reverse breakdown ($V_L = V_Z = 5\text{ V}$):
+\[
+    I_L = \frac{V_L}{R_L} = \frac{5}{1.5\text{ k}\Omega} \approx 3.333\text{ mA}, \quad I_{R_S} = \frac{V_{CC} - V_Z}{R_S}, \quad I_Z = I_{R_S} - I_L, \quad P_{R_S} = I_{R_S}^2 R_S, \quad P_Z = V_Z I_Z.
+\]
+\begin{itemize}
+    \item For $V_{CC} = 8\text{ V}$: $I_{R_S} = 15.00\text{ mA}$, $I_Z = 11.67\text{ mA}$, $P_{R_S} = 45.00\text{ mW}$, $P_Z = 58.33\text{ mW}$.
+    \item For $V_{CC} = 12\text{ V}$: $I_{R_S} = 35.00\text{ mA}$, $I_Z = 31.67\text{ mA}$, $P_{R_S} = 245.00\text{ mW}$, $P_Z = 158.33\text{ mW}$.
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Place a \texttt{zener} symbol for $D_2$ (cathode at \texttt{out}), rename its model to \texttt{DZ5}, set $V_{CC}$ to \texttt{\{VCC\}}, and add the directives below. Read all measured quantities from the \textbf{SPICE Output Log} (\texttt{Ctrl+L}).
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+.model DZ5 D(BV=5 IBV=5m)
+.op
+.step param VCC list 8 12
+.meas OP VL_8 FIND V(out) AT=8
+.meas OP IRS_8 FIND abs(I(RS)) AT=8
+.meas OP IL_8 FIND abs(I(RL)) AT=8
+.meas OP IZ_8 FIND -I(D2) AT=8
+.meas OP PRS_8 PARAM IRS_8*IRS_8*200
+.meas OP PZ_8 PARAM VL_8*IZ_8
+.meas OP VL_12 FIND V(out) AT=12
+.meas OP IRS_12 FIND abs(I(RS)) AT=12
+.meas OP IL_12 FIND abs(I(RL)) AT=12
+.meas OP IZ_12 FIND -I(D2) AT=12
+.meas OP PRS_12 PARAM IRS_12*IRS_12*200
+.meas OP PZ_12 PARAM VL_12*IZ_12
 \end{spice}
 \simfig{ex08_sim}{Simulation result of Exercise 2.8}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.8}
-\cmprow{$V_L$}{V}{}{}{}
-\cmprow{$I_Z$}{mA}{}{}{}
+\cmprow{$I_{R_S}$ ($8\text{ V}$)}{mA}{15.00}{14.89}{0.72}
+\cmprow{$I_L$ ($8\text{ V}$)}{mA}{3.333}{3.348}{0.43}
+\cmprow{$I_Z$ ($8\text{ V}$)}{mA}{11.67}{11.54}{1.05}
+\cmprow{$V_L$ ($8\text{ V}$)}{V}{5.000}{5.022}{0.43}
+\cmprow{$P_{R_S}$ ($8\text{ V}$)}{mW}{45.00}{44.35}{1.44}
+\cmprow{$P_Z$ ($8\text{ V}$)}{mW}{58.33}{57.97}{0.62}
+\cmprow{$I_{R_S}$ ($12\text{ V}$)}{mA}{35.00}{34.76}{0.68}
+\cmprow{$I_L$ ($12\text{ V}$)}{mA}{3.333}{3.365}{0.95}
+\cmprow{$I_Z$ ($12\text{ V}$)}{mA}{31.67}{31.40}{0.85}
+\cmprow{$V_L$ ($12\text{ V}$)}{V}{5.000}{5.048}{0.95}
+\cmprow{$P_{R_S}$ ($12\text{ V}$)}{mW}{245.0}{241.7}{1.35}
+\cmprow{$P_Z$ ($12\text{ V}$)}{mW}{158.3}{158.5}{0.09}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The ideal Zener model assumes a perfectly constant $V_Z = 5.0\text{ V}$, whereas the SPICE diode breakdown curve has a small nonzero dynamic slope around \texttt{BV = 5} and \texttt{IBV = 5m}, causing $V_L$ to increase slightly above $5.0\text{ V}$ at higher Zener current ($V_{CC} = 12\text{ V}$).
 \end{solution}

@@ -2,32 +2,42 @@
 \exercise{KVL with a Voltage-Controlled Voltage Source}{Keep}{Ch.1 Ex.1}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.1 Ex.1).}}
+\task{Consider the single-loop DC circuit containing voltage sources $V_1 = 12\text{ V}$ and $V_2 = 4\text{ V}$, resistors $R_1 = 4\ \Omega$ and $R_2 = 6\ \Omega$, and a voltage-controlled voltage source $E_1$ with gain $2$ controlled by $v_o$ (the voltage across $R_2$). Apply Kirchhoff's Voltage Law (KVL) and Ohm's law to determine the clockwise loop current $i$ and the voltage $v_o$, then verify the results using an LTspice \texttt{.op} simulation.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex01}{Circuit of Exercise 1.1}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 12\text{ V}$, $V_2 = 4\text{ V}$, $R_1 = 4\ \Omega$, $R_2 = 6\ \Omega$, $E_1$: VCVS (\texttt{e}) with $\text{Gain} = 2$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Applying Ohm's law to the $6\ \Omega$ resistor (current $i$ enters the negative terminal of $v_o$):
+\begin{equation}
+    v_o = -6i
+\end{equation}
+Applying KVL clockwise around the loop:
+\begin{equation}
+    -12 + 4i + 2v_o - 4 - v_o = 0 \implies 4i + v_o = 16
+\end{equation}
+Substituting (1) into (2):
+\[
+    4i - 6i = 16 \implies i = -8\text{ A}, \quad v_o = -6(-8) = 48\text{ V}.
+\]
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the circuit in LTspice using DC voltage sources (\texttt{voltage}), resistors (\texttt{res}), and a voltage-controlled voltage source (\texttt{e}). Connect the control terminals of $E_1$ across $R_2$ matching the polarity of $v_o$, and set its gain to \texttt{2}. Run an operating point analysis (\texttt{.op}) and place \texttt{.op} data labels on the nodes to read node voltages and branch currents.
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex01_sim}{Simulation result of Exercise 1.1}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.1}
-\cmprow{$v_0$}{V}{}{}{}
-\cmprow{$i$}{mA}{}{}{}
+\cmprow{$v_o$}{V}{48}{48}{0}
+\cmprow{$i$}{A}{-8}{-8}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The simulation results match the theoretical calculations exactly ($0\%$ error) because all components in the circuit (resistors, independent voltage sources, and the VCVS) are ideal linear elements with no parasitic effects.
 \end{solution}

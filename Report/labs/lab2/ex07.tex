@@ -2,32 +2,49 @@
 \exercise{Full-wave Rectifier}{Keep}{Ch.2 Ex.7}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.7).}}
+\task{For the full-wave bridge rectifier with $v_1(t) = 220\sin(2\pi \cdot 50t)\text{ V}$, transformer ratio $n = N_1/N_2 = 10$, $R_1 = 1\text{ k}\Omega$, and $V_F = 0.7\text{ V}$, write the expressions for $v_{AB}(t)$ and $v_{CD}(t)$. Determine the period $T$, the duration for 10 periods, and the sampling interval for a $10\times$ sampling rate, then verify in LTspice.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex07}{Circuit of Exercise 2.7}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1$: \texttt{SINE(0 220 50)}, $L_1 = 10\text{ H}$, $L_2 = 100\text{ mH}$ with \texttt{K1 L1 L2 1}, $D_1\text{--}D_4$: \texttt{1N4148}, $R_1 = 1\text{ k}\Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+With turn ratio $n = N_1/N_2 = 10$, the secondary peak voltage is $V_{m2} = 220 / 10 = 22\text{ V}$:
+\[
+    v_{AB}(t) = 22\sin(100\pi t)\text{ V}.
+\]
+During each half-cycle, two bridge diodes conduct in series (total drop $2V_F = 1.4\text{ V}$), so the rectified load voltage is:
+\[
+    v_{CD}(t) = \max\left(|22\sin(100\pi t)| - 1.4,\ 0\right)\text{ V}, \qquad V_{CD(\max)} = 20.6\text{ V}.
+\]
+Timing parameters:
+\begin{itemize}
+    \item Period of $v_{AB}(t)$: $T = 1 / 50\text{ Hz} = 20\text{ ms}$ (output ripple period $T_{CD} = 10\text{ ms}$).
+    \item Time for 10 periods of $v_{AB}(t)$: $10T = 200\text{ ms}$.
+    \item Interval for $10\times$ sampling rate ($500\text{ Hz}$): $\Delta t = 1/500 = 2\text{ ms}$ (a finer timestep of $0.1\text{ ms}$ is used in simulation for smooth waveforms).
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the coupled-inductor transformer with node \texttt{b} grounded (keep nodes \texttt{c} and \texttt{d} ungrounded) and label nodes \texttt{a}, \texttt{b}, \texttt{c}, \texttt{d}. Run the transient analysis and plot both $V(a)$ and the differential voltage $V(c,d)$ (drag the voltage probe from \texttt{c} to \texttt{d}) in the same pane.
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+K1 L1 L2 1
+.tran 0 200m 0 0.1m
+.meas TRAN Vab_max MAX V(a)
+.meas TRAN Vcd_max MAX V(c,d)
 \end{spice}
 \simfig{ex07_sim}{Simulation result of Exercise 2.7}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.7}
-\cmprow{$V_{o,peak}$}{V}{}{}{}
-\cmprow{$V_{r(pp)}$}{V}{}{}{}
+\cmprow{$V_{AB(\max)}$}{V}{22.00}{22.00}{0.00}
+\cmprow{$V_{CD(\max)}$}{V}{20.60}{20.534}{0.32}
+\cmprow{$T_{AB}$}{ms}{20.0}{20.0}{0}
+\cmprow{$T_{CD}$}{ms}{10.0}{10.0}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The secondary voltage $V_{AB(\max)}$ matches $22\text{ V}$ closely because $K_1 = 1$ models ideal magnetic coupling. Any minor discrepancy in $V_{CD(\max)}$ comes from the actual forward drop of two series \texttt{1N4148} diodes at $\approx 20\text{ mA}$ being slightly higher than $2 \times 0.7 = 1.4\text{ V}$.
 \end{solution}

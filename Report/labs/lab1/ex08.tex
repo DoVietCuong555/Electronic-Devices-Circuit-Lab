@@ -2,33 +2,37 @@
 \exercise{Identifying Unknown Elements and Absorbed Power}{Keep}{Ch.1 Ex.8}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.1 Ex.8).}}
+\task{In the DC circuit supplied by $V_1 = 30\text{ V}$ and a current-controlled current source ($F_1 = 0.4\,I_{V1}$), the terminal voltages and currents of unknown elements $p_2$, $p_3$, and $p_4$ are specified. Apply the passive sign convention to compute the absorbed power of each element, identify whether each is a passive resistor or an active voltage source along with its value, and verify the branch currents ($I_{R2}, I_{R3}, I_{V4}$) and node voltages in LTspice using \texttt{.op}.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex08}{Circuit of Exercise 1.8}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 30\text{ V}$, $R_2 = 1\ \Omega$, $R_3 = 10/7\ \Omega$ (\texttt{\{10/7\}}), $V_4 = 8\text{ V}$, $F_1$: CCCS (\texttt{f}) with value \texttt{V1 0.4}.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Using the passive sign convention:
+\begin{itemize}
+    \item $P_2 = 10\text{ V} \times 10\text{ A} = +100\text{ W}$ (passive $\rightarrow$ resistor $R_2 = 1\ \Omega$).
+    \item $P_3 = 20\text{ V} \times 14\text{ A} = +280\text{ W}$ (passive $\rightarrow$ resistor $R_3 = \frac{10}{7}\ \Omega \approx 1.429\ \Omega$).
+    \item $P_4 = -8\text{ V} \times 4\text{ A} = -32\text{ W}$ (active $\rightarrow$ ideal DC voltage source $V_4 = 8\text{ V}$).
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Construct the redrawn circuit in LTspice using resistors for $p_2$ and $p_3$, a DC voltage source for $p_4$, and a current-controlled current source (\texttt{f}) for $p_5$. Enter \texttt{\{10/7\}} for $R_3$ to preserve exact resistance, label nodes \texttt{a}, \texttt{b}, \texttt{c}, and set the value of $F_1$ to \texttt{V1 0.4} (with the default downward arrow, $I(F_1) = 0.4 \times (-10\text{ A}) = -4\text{ A}$, delivering $4\text{ A}$ upward). Run \texttt{.op} to verify all node voltages and branch currents.
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex08_sim}{Simulation result of Exercise 1.8}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.8}
-\cmprow{$p_2$}{W}{}{}{}
-\cmprow{$p_3$}{W}{}{}{}
-\cmprow{$p_4$}{W}{}{}{}
+\cmprow{$I_{R2}$}{A}{10.0}{10.0}{0}
+\cmprow{$I_{R3}$}{A}{14.0}{14.0}{0}
+\cmprow{$I_{V4}$}{A}{4.0}{4.0}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+All simulated currents and node voltages ($V_A = 30\text{ V}$, $V_B = 20\text{ V}$, $V_C = 12\text{ V}$) match the theoretical calculations with $0\%$ error because all components are ideal linear elements and $R_3$ was entered using the exact expression \texttt{\{10/7\}}.
 \end{solution}

@@ -2,14 +2,15 @@
 \advexercise{Ripple versus Filter Capacitance}{\texttt{.step param}, \texttt{.meas}}
 
 \subsubsection*{Objective}
-\todo{State the objective and why it is more challenging than the main exercises.}
+Quantify the inverse relationship between output peak-to-peak ripple voltage $V_r$ and filter capacitance $C$ in a full-wave bridge rectifier, and evaluate the accuracy and engineering trade-offs of the standard small-ripple approximation. This exercise extends Exercise~2.9 by automating a four-point transient parameter sweep (\texttt{.step param}) combined with steady-state peak-to-peak extraction (\texttt{.meas TRAN PP}).
 
 \subsubsection*{Task}
-\task{\todo{Problem statement.}}
+\task{Reuse the $10:1$ step-down transformer ($V_1 = 220\text{ V}_{\text{peak}}$, $50\text{ Hz}$), full-wave \texttt{1N4148} bridge rectifier, and $R_1 = 1\text{ k}\Omega$ load from Exercise~2.9 (without the Zener diode). Parameterize the filter capacitor as $C_1 = \texttt{\{C\}}$ and sweep $C \in \{100,\ 220,\ 470,\ 1000\}\ \mu\text{F}$ over a $100\text{ ms}$ transient run. Measure the steady-state peak-to-peak ripple $V_r$ on node \texttt{out} from $60\text{ ms}$ to $100\text{ ms}$ for each capacitance value.}
 \circuitfig{adv02}{Circuit of Advanced Exercise 2.A2}
 
 \subsubsection*{Simulation}
 \begin{spice}
+K1 L1 L2 1
 .param C=100u
 .step param C list 100u 220u 470u 1000u
 .tran 0 100m 0 10u
@@ -19,10 +20,26 @@
 
 \subsubsection*{Questions}
 \begin{enumerate}[itemsep=2pt]
-  \item \todo{Question 1}
-  \item \todo{Question 2}
+  \item Compare the simulated peak-to-peak ripple $V_r$ for $C = 100,\ 220,\ 470,$ and $1000\ \mu\text{F}$ against the analytical small-ripple estimate $V_r \approx \frac{V_{\max}}{2 f R_1 C}$ (using $V_{\max} = 20.6\text{ V}$, $f = 50\text{ Hz}$, $R_1 = 1\text{ k}\Omega$). Why does the analytical formula systematically overestimate the simulated ripple?
+  \item Why is it undesirable in practical power-supply design to increase the filter capacitance $C$ arbitrarily large to eliminate ripple? Discuss diminishing returns and component stress.
 \end{enumerate}
 \answerspace{6}
 \begin{solution}
-\todo{Expected results and discussion.}
+\begin{enumerate}[itemsep=2pt]
+  \item Using $V_{\max} = 20.6\text{ V}$, $f = 50\text{ Hz}$, and $R_1 = 1\text{ k}\Omega$, the analytical small-ripple approximation $V_r \approx \frac{V_{\max}}{2 f R_1 C}$ compares with the simulated steady-state ripple ($60\text{--}100\text{ ms}$) as follows:
+  \begin{center}
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $C$ ($\mu\text{F}$) & Analytical $V_r$ (V) & Simulated $V_r$ (V) & Relative diff. (\%) \\
+    \midrule
+    100  & 2.060 & 1.622 & 21.3 \\
+    220  & 0.936 & 0.768 & 17.9 \\
+    470  & 0.438 & 0.364 & 16.9 \\
+    1000 & 0.206 & 0.185 & 10.2 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  The simulation confirms the expected $V_r \propto 1/C$ decay. The analytical formula systematically overestimates $V_r$ because it assumes instantaneous recharging (discharging over the full half-period $T/2 = 10\text{ ms}$) and constant load current, whereas in practice the diodes conduct over a finite interval (shortening the actual discharge time) and large charging current spikes increase the forward voltage drop across the two series \texttt{1N4148} diodes. As $C$ increases to $1000\ \mu\text{F}$, the conduction angle narrows, bringing the simulated ripple closer to the analytical estimate ($10.2\%$ difference).
+  \item Making $C$ arbitrarily large yields rapidly diminishing returns because $V_r \propto 1/C$ (jumping from $470\ \mu\text{F}$ to $1000\ \mu\text{F}$ more than doubles the capacitance for only $\sim 0.2\text{ V}$ of ripple reduction). Worse, a larger capacitor narrows the diode conduction angle, driving much higher repetitive peak charging currents and initial turn-on inrush surges that can exceed the rectifier diode current rating, degrade transformer efficiency and power factor, and add unnecessary board footprint and cost. For tight voltage stability, a moderate filter capacitor followed by an active regulator (as in Exercise~2.10) is far more effective.
+\end{enumerate}
 \end{solution}

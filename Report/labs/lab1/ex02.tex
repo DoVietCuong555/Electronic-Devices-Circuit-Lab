@@ -2,32 +2,37 @@
 \exercise{Equivalent Resistance between Terminals A and F}{Keep}{Ch.1 Ex.2}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.1 Ex.2).}}
+\task{Consider the DC resistive network between terminals $A$ and $F$ supplied by $V_1 = 12\text{ V}$, with $R_1 = 2\ \Omega$, $R_2 = 3\ \Omega$, $R_3 = 4\ \Omega$, $R_4 = 5\ \Omega$, $R_5 = 3\ \Omega$, $R_6 = 4\ \Omega$, $R_7 = 6\ \Omega$, and $R_8 = 1\ \Omega$ (where nodes $D$ and $E$ are shorted). Determine the equivalent resistance $R_{AF}$ and the source current $I_{AB}$ by series--parallel reduction, then verify the results in LTspice using an \texttt{.op} analysis.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex02}{Circuit of Exercise 1.2}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 12\text{ V}$, $R_1 = 2\ \Omega$, $R_2 = 3\ \Omega$, $R_3 = 4\ \Omega$, $R_4 = 5\ \Omega$, $R_5 = 3\ \Omega$, $R_6 = 4\ \Omega$, $R_7 = 6\ \Omega$, $R_8 = 1\ \Omega$.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Since nodes $D$ and $E$ are directly connected, reducing the circuit from right to left yields:
+\begin{align*}
+    R_{CD(3456)} &= R_6 \parallel (R_3 + R_4 + R_5) = 4 \parallel (4 + 5 + 3) = 3\ \Omega \\
+    R_{BE} &= R_7 \parallel (R_2 + R_{CD(3456)}) = 6 \parallel (3 + 3) = 3\ \Omega \\
+    R_{AF} &= R_1 + R_{BE} + R_8 = 2 + 3 + 1 = 6\ \Omega \\
+    I_{AB} &= \frac{V_1}{R_{AF}} = \frac{12\text{ V}}{6\ \Omega} = 2\text{ A}.
+\end{align*}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Draw the circuit in LTspice, connect node $F$ to ground (\texttt{0}), and assign net labels \texttt{a}, \texttt{b}, \texttt{c}, \texttt{d}, \texttt{e} to the corresponding nodes. Run an operating point analysis (\texttt{.op}) and read the source current $I_{AB} = -I(V_1)$.
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex02_sim}{Simulation result of Exercise 1.2}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.2}
-\cmprow{$R_{AF}$}{k$\Omega$}{}{}{}
-\cmprow{$I_{AB}$}{mA}{}{}{}
+\cmprow{$R_{AF}$}{$\Omega$}{6}{6}{0}
+\cmprow{$I_{AB}$}{A}{2}{2}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+Since all elements are ideal linear resistors and an ideal DC voltage source, the simulated current $I_{AB}$ and derived equivalent resistance $R_{AF} = V_1 / I_{AB}$ agree exactly with theoretical calculations ($0\%$ error).
 \end{solution}

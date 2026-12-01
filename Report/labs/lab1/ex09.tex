@@ -2,32 +2,41 @@
 \exercise{Current-Controlled Voltage Source Circuit}{Keep}{Ch.1 Ex.9}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.1 Ex.9).}}
+\task{Consider the DC circuit containing $V_1 = 10\text{ V}$, $R_1 = 12\ \Omega$, a current-controlled voltage source $H_1 = 3i_x$, and two unknown elements $p_1$ and $p_2$ with reference node $D$ grounded. Determine $v$, $i_x$, $I_{AB}$, $I_{BC}$, and $V_{CD}$; calculate $P_1$ and $P_2$ using the passive sign convention to identify the element types and values of $p_1$ and $p_2$; and verify all voltages and currents in LTspice using \texttt{.op}.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex09}{Circuit of Exercise 1.9}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_1 = 10\text{ V}$, $R_1 = 12\ \Omega$, $V_2 = 4\text{ V}$ (representing $p_1$), $R_2 = 32/9\ \Omega$ (\texttt{\{32/9\}}, representing $p_2$), $H_1$: CCVS (\texttt{h}) with value \texttt{V2 3}.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+With $V_D = 0\text{ V}$, we have $V_A = 10\text{ V}$ and $V_B = 4\text{ V}$:
+\begin{align*}
+    v &= V_A - V_B = 6\text{ V}, \quad I_{AB} = \frac{v}{12\ \Omega} = 0.5\text{ A} \\
+    V_{CD} &= V_B - 16\text{ V} = -12\text{ V} = 3i_x \implies i_x = -4\text{ A} \\
+    I_{BC} &= I_{AB} - i_x = 0.5 - (-4) = 4.5\text{ A} \\
+    P_1 &= 4\text{ V} \times (-4\text{ A}) = -16\text{ W} \quad (\text{active} \rightarrow V_2 = 4\text{ V}) \\
+    P_2 &= 16\text{ V} \times 4.5\text{ A} = +72\text{ W} \quad (\text{passive} \rightarrow R_2 = \frac{16}{4.5} \approx 3.556\ \Omega).
+\end{align*}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the circuit in LTspice with node $D$ grounded. Use a current-controlled voltage source (\texttt{h}) for the $3i_x$ source and set its value to \texttt{V2 3} (since $i_x$ flows into the positive terminal of $V_2$). Label nodes \texttt{a}, \texttt{b}, \texttt{c}, and run \texttt{.op}.
 \begin{spice}
-* TODO: replace with the directives of this exercise
 .op
 \end{spice}
 \simfig{ex09_sim}{Simulation result of Exercise 1.9}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 1.9}
-\cmprow{$v$}{V}{}{}{}
-\cmprow{$i_x$}{A}{}{}{}
+\cmprow{$v$}{V}{6.0}{6.0}{0}
+\cmprow{$i_x$}{A}{-4.0}{-4.0}{0}
+\cmprow{$I_{AB}$}{A}{0.5}{0.5}{0}
+\cmprow{$I_{BC}$}{A}{4.5}{4.5}{0}
+\cmprow{$V_{CD}$}{V}{-12.0}{-12.0}{0}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+All simulated voltages and currents match the theoretical calculations with $0\%$ error because all elements are ideal linear components and $R_2$ was entered using the exact expression \texttt{\{32/9\}}.
 \end{solution}

@@ -2,33 +2,62 @@
 \exercise{Circuit Analysis with Diodes}{Keep}{Ch.2 Ex.3}
 \statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.2 Ex.3).}}
+\task{Analyze the diode bridge network using the practical diode model ($V_F = 0.7\text{ V}$) to find the anode and cathode voltages $V_1$, $V_2$ and all resistor currents $I_{R1}$, $I_{R2}$, $I_{R3}$, $I_{R4}$ for $V_S = 8\text{ V}$ and $V_S = 12\text{ V}$. Verify your calculations in LTspice.}
 
 \subsubsection*{Circuit}
 \circuitfig{ex03}{Circuit of Exercise 2.3}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\components{$V_S = \{8\text{ V},\ 12\text{ V}\}$ (\texttt{\{Vsrc\}}), $R_1 = 2\text{ k}\Omega$, $R_2 = 8\text{ k}\Omega$, $R_3 = 4\text{ k}\Omega$, $R_4 = 6\text{ k}\Omega$, $D_3$: \texttt{1N4148}.}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Assuming $D_3$ is OFF, the open-circuit voltages are $V_{1(\mathrm{OC})} = 0.8V_S$ and $V_{2(\mathrm{OC})} = 0.6V_S$, giving $V_{1(\mathrm{OC})} - V_{2(\mathrm{OC})} = 0.2V_S > 0.7\text{ V}$ for both $V_S = 8\text{ V}$ and $12\text{ V}$. Thus $D_3$ is forward biased ($V_1 - V_2 = 0.7\text{ V}$). Applying KCL to the supernode enclosing $D_3$:
+\[
+    \frac{V_1 - V_S}{2\text{ k}\Omega} + \frac{V_1}{8\text{ k}\Omega} + \frac{V_2 - V_S}{4\text{ k}\Omega} + \frac{V_2}{6\text{ k}\Omega} = 0 \implies 15V_1 + 10V_2 = 18V_S.
+\]
+Substituting $V_1 = V_2 + 0.7$ gives $V_2 = 0.72V_S - 0.42\text{ V}$ and $V_1 = 0.72V_S + 0.28\text{ V}$.
+\begin{itemize}
+    \item For $V_S = 8\text{ V}$: $V_1 = 6.04\text{ V}$, $V_2 = 5.34\text{ V}$, $I_{R1} = 0.980\text{ mA}$, $I_{R2} = 0.755\text{ mA}$, $I_{R3} = 0.665\text{ mA}$, $I_{R4} = 0.890\text{ mA}$ ($I_{D3} = 0.225\text{ mA} > 0$).
+    \item For $V_S = 12\text{ V}$: $V_1 = 8.92\text{ V}$, $V_2 = 8.22\text{ V}$, $I_{R1} = 1.540\text{ mA}$, $I_{R2} = 1.115\text{ mA}$, $I_{R3} = 0.945\text{ mA}$, $I_{R4} = 1.370\text{ mA}$ ($I_{D3} = 0.425\text{ mA} > 0$).
+\end{itemize}
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Build the bridge circuit with $V_1$ set to \texttt{\{VS\}} and net labels \texttt{n1} (anode of $D_3$) and \texttt{n2} (cathode of $D_3$). Run \texttt{.op} with \texttt{.step} and read the results from the \textbf{SPICE Output Log} (\texttt{Ctrl+L}).
 \begin{spice}
-* TODO: replace with the directives of this exercise
-.dc V1 0 5 10m
+.op
+.step param Vsrc list 8 12
+.meas OP V1_8 FIND V(n1) AT=8
+.meas OP V2_8 FIND V(n2) AT=8
+.meas OP IR1_8 FIND abs(I(R1)) AT=8
+.meas OP IR2_8 FIND abs(I(R2)) AT=8
+.meas OP IR3_8 FIND abs(I(R3)) AT=8
+.meas OP IR4_8 FIND abs(I(R4)) AT=8
+.meas OP V1_12 FIND V(n1) AT=12
+.meas OP V2_12 FIND V(n2) AT=12
+.meas OP IR1_12 FIND abs(I(R1)) AT=12
+.meas OP IR2_12 FIND abs(I(R2)) AT=12
+.meas OP IR3_12 FIND abs(I(R3)) AT=12
+.meas OP IR4_12 FIND abs(I(R4)) AT=12
 \end{spice}
 \simfig{ex03_sim}{Simulation result of Exercise 2.3}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}{Theory vs. simulation, Exercise 2.3}
-\cmprow{$V_{D1}$}{V}{}{}{}
-\cmprow{$V_{D2}$}{V}{}{}{}
-\cmprow{$V_{D3}$}{V}{}{}{}
+\cmprow{$V_1$ ($V_S=8\text{ V}$)}{V}{6.04}{5.970}{1.16}
+\cmprow{$V_2$ ($V_S=8\text{ V}$)}{V}{5.34}{5.445}{1.97}
+\cmprow{$I_{R1}$ ($V_S=8\text{ V}$)}{mA}{0.980}{1.015}{3.58}
+\cmprow{$I_{R2}$ ($V_S=8\text{ V}$)}{mA}{0.755}{0.746}{1.16}
+\cmprow{$I_{R3}$ ($V_S=8\text{ V}$)}{mA}{0.665}{0.639}{3.95}
+\cmprow{$I_{R4}$ ($V_S=8\text{ V}$)}{mA}{0.890}{0.908}{1.97}
+\cmprow{$V_1$ ($V_S=12\text{ V}$)}{V}{8.92}{8.860}{0.67}
+\cmprow{$V_2$ ($V_S=12\text{ V}$)}{V}{8.22}{8.310}{1.10}
+\cmprow{$I_{R1}$ ($V_S=12\text{ V}$)}{mA}{1.540}{1.570}{1.95}
+\cmprow{$I_{R2}$ ($V_S=12\text{ V}$)}{mA}{1.115}{1.107}{0.67}
+\cmprow{$I_{R3}$ ($V_S=12\text{ V}$)}{mA}{0.945}{0.922}{2.39}
+\cmprow{$I_{R4}$ ($V_S=12\text{ V}$)}{mA}{1.370}{1.385}{1.10}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+Because the diode current $I_{D3}$ is relatively small ($0.27\text{--}0.46\text{ mA}$), the actual forward voltage drop of the \texttt{1N4148} in LTspice ($V_F = V_1 - V_2 \approx 0.525\text{ V}$ at $V_S = 8\text{ V}$ and $0.550\text{ V}$ at $V_S = 12\text{ V}$) is lower than the assumed $0.7\text{ V}$, causing minor shifts in $V_1$, $V_2$, and the branch currents.
 \end{solution}
