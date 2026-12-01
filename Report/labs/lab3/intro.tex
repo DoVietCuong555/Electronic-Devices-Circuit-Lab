@@ -1,15 +1,28 @@
 \section{Introduction}
 
-\todo{Write 1--2 paragraphs introducing Lab 3 (adapted from Ch.3 -- Bipolar Junction Transistor of the original manual).}
+A bipolar junction transistor (BJT) is a three-terminal semiconductor device in which a small current injected into the base terminal controls a much larger current flowing between the collector and emitter terminals. Operating with both electron and hole charge carriers, NPN and PNP transistors serve either as linear current-controlled amplifiers in the active region or as fast electronic switches toggled between the cut-off and saturation regions.
+
+This lab, adapted from Chapter~3 of the original PSpice manual, guides you from fundamental DC bias analysis to practical switching and analog building blocks in LTspice. You first examine saturation conditions, sweep the base drive to locate the saturation boundary, and compare common biasing topologies including voltage-divider, emitter-stabilized, complementary PNP/NPN, Darlington, and common-base configurations. You then apply BJTs to current mirrors, open-collector digital logic gates, and an isolated optocoupler equivalent model, before designing a current-mirror-biased differential amplifier and a two-stage direct-coupled CE--CC amplifier. Both NPN and PNP transistors use user-defined \texttt{.model} statements with a forward current gain $\beta = 100$ so that simulated operating points can be compared directly against hand-calculated junction equations:
+\[
+  I_C = \beta I_B, \qquad I_E = I_C + I_B = (\beta + 1)I_B.
+\]
 
 \subsection{Objectives}
 After this lab, students will be able to:
 \begin{itemize}[itemsep=2pt]
-  \item Identify the cut-off, active and saturation regions of a BJT.
-  \item Plot BJT output characteristics with a nested DC sweep.
-  \item Use BJTs as switches, current mirrors, Darlington pairs and logic gates.
-  \item Model an optocoupler in LTspice.
+  \item Identify the cut-off, active, and saturation regions of NPN and PNP bipolar junction transistors from DC node voltages and terminal currents.
+  \item Locate the active-to-saturation transition boundary using a single-source DC sweep and automated \texttt{.meas} directives.
+  \item Analyze and compare voltage-divider, emitter-feedback, common-base, and Darlington biasing configurations.
+  \item Design and simulate BJT switches, current mirrors, open-collector logic gates, and an equivalent optocoupler circuit (LED, voltage-controlled switch, behavioral current source, and phototransistor).
+  \item Evaluate differential/common-mode gain (CMRR) and frequency bandwidth in multi-transistor analog amplifier stages.
 \end{itemize}
 
 \subsection{Analysis types introduced}
-\texttt{.op}, nested DC sweep (\texttt{.dc} with two sources), \texttt{.tran}, \texttt{.step}.
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Operating point} (\texttt{.op}) -- DC bias voltages and currents (Exercises 3.1, 3.3--3.8, 3.10).
+  \item \textbf{DC sweep} (\texttt{.dc} with a single source) and \textbf{measurements} (\texttt{.meas DC}) -- locating the saturation onset (Exercise 3.2).
+  \item \textbf{Parameter sweep} (\texttt{.step param}) with \texttt{.meas OP} -- evaluating base resistor sizing for load driving (Exercise 3.3).
+  \item \textbf{Transient analysis} (\texttt{.tran}) with \texttt{PULSE} sources and \texttt{.meas TRAN} -- logic gate switching waveforms and duty cycle (Exercise 3.9).
+  \item \textbf{User-defined device models} (\texttt{.model} for \texttt{NPN}, \texttt{PNP}, \texttt{D}, and \texttt{SW}).
+  \item Advanced exercises: \textbf{AC analysis} (\texttt{.ac}), parameter stepping (\texttt{.step param}), and \texttt{.meas AC} for differential gain, CMRR, and $-3\,\mathrm{dB}$ bandwidth (Advanced Exercises~3.A1--3.A2).
+\end{itemize}

@@ -1,15 +1,27 @@
 \section{Introduction}
 
-\todo{Write 1--2 paragraphs introducing Lab 4 (adapted from Ch.5 -- Operational Amplifier of the original manual).}
+An operational amplifier (op-amp) is a high-gain differential voltage amplifier whose closed-loop behavior is governed almost entirely by an external feedback network. With negative feedback, the op-amp forces the differential input voltage between its inverting and non-inverting terminals toward zero ($V_+ \approx V_-$) while drawing negligible input bias current, yielding predictable closed-loop transfer functions independent of internal device variations. With positive feedback, regenerative switching occurs between the positive and negative output saturation rails.
+
+This lab, adapted from Chapter~5 of the original PSpice manual, covers linear op-amp amplifier topologies, active filtering, and nonlinear Schmitt-trigger switching. Exercises~4.1--4.9 and Advanced Exercise~4.A1 use the single-pole behavioral macro-model \texttt{opamp} (\texttt{.lib opamp.sub}, $A_{\mathrm{ol}} = 100\text{ k}$, $\mathrm{GBW} = 10\text{ MHz}$), which omits external power-supply pins, whereas Exercise~4.10 and Advanced Exercise~4.A2 employ a custom $\pm 5\text{ V}$ dual-supply behavioral \texttt{.subckt} defined directly on the schematic:
+\[
+  v_o = A_{\mathrm{ol}}\left(v_+ - v_-\right)\quad\text{(linear region)},\qquad
+  V_{\mathrm{out}} \in [-5\text{ V},\,+5\text{ V}]\quad\text{(dual-supply saturation)}.
+\]
 
 \subsection{Objectives}
 After this lab, students will be able to:
 \begin{itemize}[itemsep=2pt]
-  \item Use an op-amp model from the LTspice library with a dual supply.
-  \item Analyse linear op-amp amplifiers in the time domain.
-  \item Plot the frequency response of active filters with an AC sweep.
-  \item Observe hysteresis in a Schmitt trigger.
+  \item Model linear op-amp circuits using the supply-less LTspice \texttt{opamp} macro-model (\texttt{.lib opamp.sub}) and custom $\pm 5\text{ V}$ dual-supply \texttt{.subckt} models.
+  \item Analyse inverting, non-inverting, and summing linear op-amp amplifiers with DC operating-point analysis.
+  \item Plot and measure the magnitude and phase frequency responses of active filters with an AC sweep.
+  \item Observe output saturation and voltage hysteresis in a positive-feedback Schmitt trigger.
 \end{itemize}
 
 \subsection{Analysis types introduced}
-AC sweep (\texttt{.ac}), transient (\texttt{.tran}), \texttt{.meas}.
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Operating point} (\texttt{.op}) -- DC bias and offset verification.
+  \item \textbf{AC sweep} (\texttt{.ac}) -- closed-loop frequency response, roll-off, and $-3\text{ dB}$ cutoff frequency of active filters.
+  \item \textbf{Transient analysis} (\texttt{.tran}) -- time-domain waveforms of the Schmitt trigger (hysteresis) and the square/triangle relaxation oscillator.
+  \item \textbf{Behavioral op-amp models} -- supply-less \texttt{opamp} (\texttt{.lib opamp.sub}) and custom $\pm 5\text{ V}$ dual-supply \texttt{.subckt} definitions.
+  \item \textbf{Measurements and initial conditions} (\texttt{.meas}, \texttt{.ic}) -- automated extraction of midband gain, cutoff frequencies, thresholds, and initial capacitor states.
+\end{itemize}
