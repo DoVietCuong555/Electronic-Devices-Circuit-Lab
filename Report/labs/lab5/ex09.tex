@@ -68,9 +68,9 @@ Without D1 the current can only charge $C_{DS}$:
 \begin{comparison}{Theory vs. simulation, Exercise 5.9 (with D1)}
 \cmprow{$I_{\mathrm{on}}$}{mA}{119}{$\approx 119$}{$\approx 0$}
 \cmprow{$\tau_{\mathrm{on}}$}{$\mu$s}{99}{$\approx 100$}{$\approx 1$}
-\cmprow{$\tau_{\mathrm{off}}$}{$\mu$s}{100}{}{}
+\cmprow{$\tau_{\mathrm{off}}$}{$\mu$s}{100}{$\approx 90$}{$\approx 10$}
 \cmprow{$V_{DS(\mathrm{peak})}$ with D1}{V}{12.7}{$\approx 12.9$}{$\approx 1.6$}
-\cmprow{$V_{DS(\mathrm{peak})}$ without D1, $C_{DS}=1$\,nF}{V}{388}{}{}
+\cmprow{$V_{DS(\mathrm{peak})}$ without D1, $C_{DS}=1$\,nF}{V}{388}{$\approx 379$}{$\approx 2.3$}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
@@ -79,5 +79,7 @@ The decay is not exactly exponential because the diode voltage is not constant, 
 $R_L$ damps the oscillation. With D1 the current rises to about 119\,mA (63\,\% reached after about 0.1\,ms) and the drain is
 clamped at about 12.9\,V. After turn-off the current falls to zero in about 0.3\,ms; it reaches zero in a finite time because the
 diode keeps a voltage of about 0.7\,V across the inductor.
-\todo{Read $\tau_{\mathrm{off}}$ with the cursor (time to fall to 44\,mA after $t=1$\,ms) and add run 2 (without D1, $C_{DS}=1$\,nF).}
+The time for the current to fall to 37\,\% (44\,mA) after $t = 1$\,ms is about 90\,$\mu$s, a little shorter than $L/R_L = 100\,\mu$s because
+the 0.7\,V diode drop adds to the decay. In run 2 (D1 replaced by $C_{DS} = 1$\,nF) $V(d)$ rings and peaks at about 379\,V just after
+turn-off, close to the lossless estimate of 388\,V.
 \end{solution}

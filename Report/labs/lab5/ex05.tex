@@ -64,14 +64,15 @@ $V_D = 12 - 1.697\cdot2 = 8.61$\,V, $V_S = 1.70$\,V, $V_{DS} = 6.91\,\mathrm{V} 
 \cmprow{$I_{DSS}$}{mA}{9.00}{$\approx 9$}{$\approx 0$}
 \cmprow{$V_P$}{V}{$-3.00$}{$\approx -3.0$}{$\approx 0$}
 \cmprow{$I_D$ at $V_{GS}=+1$\,V}{mA}{16.0}{$\approx 16$}{$\approx 0$}
-\cmprow{$I_{DQ}$ (self-bias)}{mA}{1.70}{}{}
-\cmprow{$V_{GSQ}$ (self-bias)}{V}{$-1.70$}{}{}
-\cmprow{$V_{DS}$ (self-bias)}{V}{6.91}{}{}
+\cmprow{$I_{DQ}$ (self-bias)}{mA}{1.70}{$\approx 1.70$}{$\approx 0$}
+\cmprow{$V_{GSQ}$ (self-bias)}{V}{$-1.70$}{$\approx -1.70$}{$\approx 0$}
+\cmprow{$V_{DS}$ (self-bias)}{V}{6.91}{$\approx 6.91$}{$\approx 0$}
 \end{comparison}
 \answerspace{3}
 \begin{solution}
 The level-1 model with \texttt{Lambda=0} reproduces the square law exactly; check that $L$ and $W$ are equal on the
 schematic, otherwise $I_D$ is scaled by $W/L$. In part (a) the curve leaves zero at about $-3$\,V and passes about 9\,mA at
 $V_{GS}=0$ and 16\,mA at $+1$\,V (read on the grid of the plot).
-\todo{Part (b): add the operating point of M2 (\texttt{Id(M2)}, $V_{GS}$, $V_{DS}$) to the figure and fill in the last three rows.}
+For part (b), the \texttt{.op} analysis gives $I_D(\mathrm{M2}) = 1.70$\,mA, $V_G = 0$, $V_S = 1.70$\,V (so $V_{GS} = -1.70$\,V) and
+$V_D = 8.61$\,V ($V_{DS} = 6.91$\,V), which confirms the choice of the root $I_D = 1.70$\,mA.
 \end{solution}

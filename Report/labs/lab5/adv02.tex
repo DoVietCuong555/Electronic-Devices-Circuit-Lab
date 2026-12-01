@@ -63,5 +63,10 @@ $31\,\mathrm{mW}/0.40\,\mu\mathrm{J} \approx 78$\,kHz. Switching times and energ
 the switching loss ($\approx 40$\,mW) already exceeds the conduction loss at 10\,kHz.
 Turn-off is slower because the gate discharges from only $V_{\mathrm{pl}}$ towards 0\,V (small current $V_{\mathrm{pl}}/R_G$), while at
 turn-on it is charged by the larger difference $10\,\mathrm{V}-V_{\mathrm{pl}}$.
-\todo{Compare these estimates with the \texttt{.meas} results after the run.}
+A reference run (level-1 models as above) gives, for $R_G = 10$, 100 and 1000\,$\Omega$: $E_{\mathrm{off}} \approx 0.014$, 0.23 and
+2.4\,$\mu$J; $E_{\mathrm{on}} \approx 0.22$, 0.32 and 1.4\,$\mu$J; $P_{\mathrm{avg}} \approx 32$, 35 and 68\,mW. The Miller plateau is at
+about 3.5\,V (turn-on) and 3.4\,V (turn-off), close to $V_{\mathrm{pl}} = 3.41$\,V. At $R_G = 100\,\Omega$ the measured $E_{\mathrm{off}}$
+(0.23\,$\mu$J) is close to the estimate. $E_{\mathrm{on}}$ (0.32\,$\mu$J) is larger than the 0.12\,$\mu$J estimate because the
+3\,$\mu$s \texttt{.meas} window also contains about 0.19\,$\mu$J of conduction loss ($0.5\,\mathrm{A}\times0.126\,\mathrm{V}\times3\,\mu\mathrm{s}$);
+without it the two agree. The loss grows roughly in proportion to $R_G$ for $R_G \ge 100\,\Omega$.
 \end{solution}
