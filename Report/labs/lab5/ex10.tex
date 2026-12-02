@@ -59,13 +59,12 @@ During each 1\,$\mu$s edge the input crosses this range and a large current flow
 \simfig{ex10_sim}{Input, motor voltage and motor current of Exercise 5.10}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 5.10}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 5.10}
 \cmprow{$I_M$ ($V_{IN}=-5$\,V)}{mA}{$+247$}{$\approx +247$}{$\approx 0$}
 \cmprow{$I_M$ ($V_{IN}=+5$\,V)}{mA}{$-247$}{$\approx -247$}{$\approx 0$}
 \cmprow{$\tau$}{$\mu$s}{99}{$\approx 100$}{$\approx 1$}
 \cmprow{Shoot-through peak $I(V_{DD})$}{A}{2.25}{$\approx 2.4$}{$\approx 5$}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The steady currents should agree within rounding. The shoot-through peak is estimated by the saturation current at $V_{IN}=0$, $I \approx \tfrac{K_P}{2}(5-2)^2 = 2.25$\,A; students should
 also report it from the plot and explain its origin. The motor current settles at about $\pm247$\,mA with a time constant of about

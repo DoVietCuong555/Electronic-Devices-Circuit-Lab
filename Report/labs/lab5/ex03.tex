@@ -41,7 +41,7 @@ $V_{DS} = 9\,\mathrm{V} > V_{GS}-V_P = 1\,\mathrm{V}$: saturation region.
 \end{solution}
 
 \subsubsection*{Simulation}
-Run an operating-point analysis and read the values on the schematic (place the cursor on a node or a wire) or in the \textit{SPICE Error Log}.
+Run an operating-point analysis and read the values on the schematic (place the cursor on a node or a wire) or in the \textit{SPICE Output Log}.
 \begin{spice}
 .model JN NJF(Vto=-2 Beta=1m Lambda=0)
 .op
@@ -49,14 +49,13 @@ Run an operating-point analysis and read the values on the schematic (place the 
 \simfig{ex03_sim}{Operating point of Exercise 5.3}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 5.3}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 5.3}
 \cmprow{$I_{DQ}$}{mA}{1.00}{1.00001}{0.001}
 \cmprow{$V_{GSQ}$}{V}{$-1.00$}{$-1.00000$}{0.0003}
 \cmprow{$V_S$}{V}{1.00}{1.00001}{0.001}
 \cmprow{$V_D$}{V}{10.00}{9.99999}{0.0001}
 \cmprow{$V_{DS}$}{V}{9.00}{8.99998}{0.0002}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The simulation agrees with the theory to better than 0.01\,\%. The gate current is only $-1.1\times10^{-11}$\,A, so
 $V_G = 7.49\,\mu$V $\approx 0$, which confirms that $V_{GS} = -I_D R_S$.

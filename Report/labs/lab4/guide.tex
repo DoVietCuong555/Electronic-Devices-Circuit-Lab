@@ -8,16 +8,16 @@ components, voltage sources, wiring, and ground) are only recalled briefly.
 
 \subsection{Step 1: Placing an ideal op-amp and loading its library}
 \begin{enumerate}[itemsep=2pt]
-  \item Press \textit{P} (or choose \textit{Edit $\rightarrow$ Component}) to open the component library.
+  \item Press \texttt{P} (or choose \textit{Edit $\rightarrow$ Component}) to open the component library.
   \item Type \texttt{opamp} in the search box \circnum{1} (or open the \texttt{[Opamps]} folder) and select the 3-terminal ideal
         operational amplifier symbol \texttt{opamp} \circnum{2}. Check the pin order in the symbol preview \circnum{3}: top pin = \texttt{In-}
         (inverting input), bottom pin = \texttt{In+} (non-inverting input), right pin = \texttt{Out} (output).
 \end{enumerate}
 \guidefig{step01_opamp}{Selecting the ideal operational amplifier in the component library: \texttt{opamp} selected in the list, with the symbol preview showing the pin order (\texttt{In-}, \texttt{In+}, \texttt{Out})}
 \begin{enumerate}[resume,itemsep=2pt]
-  \item Click to place the symbol on the sheet (use \textit{Ctrl+E} to mirror vertically if you prefer \texttt{In+} on top).
+  \item Click to place the symbol on the sheet (use \texttt{Ctrl+E} to mirror vertically if you prefer \texttt{In+} on top).
         Because this macromodel has no $\pm V_{CC}$ supply pins, do not add external power rails to it.
-  \item Press \textit{.} (the period key) or click \textit{SPICE Directive}, enter \texttt{.lib opamp.sub}, press \textit{OK},
+  \item Press \texttt{.} (the period key) or click \textit{SPICE Directive}, enter \texttt{.lib opamp.sub}, press \textit{OK},
         and place it on the schematic. Without this directive, LTspice reports an \textit{Unknown subcircuit} error.
 \end{enumerate}
 
@@ -30,11 +30,11 @@ No rail clipping: & Because no $\pm V_{CC}$ rails exist, \texttt{V(out)} never s
 
 \subsection{Step 2: AC analysis and Bode plots}
 \begin{enumerate}[itemsep=2pt]
-  \item Name the input and output nodes with \textit{N} (\textit{Place Netname}) as \texttt{in} and \texttt{out} \circnum{1}.
+  \item Name the input and output nodes with \texttt{N} (\textit{Place Netname}) as \texttt{in} and \texttt{out} \circnum{1}.
   \item Right-click the input source \texttt{V1}, click \textit{Advanced}, leave \textit{Functions} set to \textit{(none)},
         and enter \texttt{1} in \textit{AC Amplitude} under \textit{Small signal AC analysis (.AC)} (shown on the sheet as \texttt{AC 1}) \circnum{2}.
   \item Add the AC sweep directive \texttt{.ac dec 100 10 100k} \circnum{3} (100 points per decade from $10\,\mathrm{Hz}$ to $100\,\mathrm{kHz}$)
-        alongside \texttt{.lib opamp.sub} and run (\textit{Alt+R}).
+        alongside \texttt{.lib opamp.sub} and run (\texttt{Alt+R}).
   \item Click the \texttt{out} wire to plot \texttt{V(out)} \circnum{4}. LTspice draws the magnitude in dB as a solid curve (left y-axis)
         and the phase in degrees as a dashed curve (right y-axis) against a logarithmic frequency axis.
 \end{enumerate}
@@ -42,7 +42,7 @@ No rail clipping: & Because no $\pm V_{CC}$ rails exist, \texttt{V(out)} never s
 \begin{enumerate}[resume,itemsep=2pt]
   \item If a linear sweep such as \texttt{.ac lin 200 1 50k} is used instead, right-click the horizontal frequency axis
         and check \textit{Logarithmic} to obtain a standard Bode plot.
-  \item Click the \texttt{V(out)} label at the top of the plot (or press \textit{C}) to attach a cursor and read exact
+  \item Click the \texttt{V(out)} label at the top of the plot (or press \texttt{C}) to attach a cursor and read exact
         gain (dB) and phase values at any frequency.
 \end{enumerate}
 
@@ -51,7 +51,7 @@ No rail clipping: & Because no $\pm V_{CC}$ rails exist, \texttt{V(out)} never s
   \item Right-click \texttt{V1}, click \textit{Advanced}, clear \textit{AC Amplitude}, choose \textit{SINE}, and enter
         \texttt{DC offset = 0}, \texttt{Amplitude = 1}, \texttt{Freq = 100} (shown on the sheet as \texttt{SINE(0 1 100)}) \circnum{1}.
   \item Replace the \texttt{.ac} line with \texttt{.tran 0 30m 0 10u} \circnum{2} (three periods of a $100\,\mathrm{Hz}$ sine wave with
-        a $10\,\mu\mathrm{s}$ maximum time step) and run (\textit{Alt+R}).
+        a $10\,\mu\mathrm{s}$ maximum time step) and run (\texttt{Alt+R}).
   \item Click the \texttt{in} wire and then the \texttt{out} wire on the schematic so that both \texttt{V(in)} and
         \texttt{V(out)} \circnum{3} appear together in the same plot pane for direct amplitude and phase comparison.
 \end{enumerate}
@@ -67,11 +67,11 @@ automatically during an AC sweep.
 .meas AC fc_3dB    WHEN mag(V(out))=7.071
 \end{spice}
         Here $7.071\,\mathrm{V} \approx 10/\sqrt{2}$ corresponds to the $-3\,\mathrm{dB}$ voltage level below the $10\,\mathrm{V/V}$ passband gain.
-  \item Run the simulation (\textit{Alt+R}) and press \textit{Ctrl+L} (or choose \textit{View $\rightarrow$ SPICE Output Log})
+  \item Run the simulation (\texttt{Alt+R}) and press \texttt{Ctrl+L} (or choose \textit{View $\rightarrow$ SPICE Output Log})
         to open the log window \circnum{1} and read the evaluated results \circnum{2} (\texttt{gain\_pass} $\approx 20\,\mathrm{dB}$ at $10\,\mathrm{Hz}$
         and \texttt{fc\_3db} $\approx 1589\,\mathrm{Hz}$).
 \end{enumerate}
-\guidefig{step04_meas}{Measuring passband gain and $-3\,\mathrm{dB}$ cut-off frequency: evaluated results \texttt{gain\_pass} and \texttt{fc\_3db} of the \texttt{.meas AC} directives in the SPICE Output Log (\textit{Ctrl+L})}
+\guidefig{step04_meas}{Measuring passband gain and $-3\,\mathrm{dB}$ cut-off frequency: evaluated results \texttt{gain\_pass} and \texttt{fc\_3db} of the \texttt{.meas AC} directives in the SPICE Output Log (\texttt{Ctrl+L})}
 
 \begin{tipbox}
 \begin{itemize}[leftmargin=*,itemsep=1pt]
@@ -79,7 +79,7 @@ automatically during an AC sweep.
         in linear circuits can exceed typical $\pm 15\,\mathrm{V}$ hardware limits without clipping. Always check whether a
         real op-amp would saturate when comparing with theory.
   \item \textbf{DC operating point (\texttt{.op}):} For DC-coupled op-amp circuits, running \texttt{.op} and hovering over
-        nodes shows node voltages directly on the status bar; use \textit{Ctrl+L} to inspect all node voltages at once.
+        nodes shows node voltages directly on the status bar; use \texttt{Ctrl+L} to inspect all node voltages at once.
   \item \textbf{SPICE unit prefixes:} Use \texttt{Meg} for $10^6$ (e.g.\ \texttt{1Meg}) and \texttt{u} or \texttt{n} for
         micro/nano; in SPICE, \texttt{M} or \texttt{m} always means milli ($10^{-3}$).
 \end{itemize}

@@ -27,13 +27,12 @@ Build the diode OR-ing circuit with both sources connected, assign net label \te
 \simfig{ex05_sim}{Simulation result of Exercise 2.5}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.5}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 2.5}
 \cmprow{$I_{D3}$}{mA}{0.0}{$-2.52\times 10^{-6}$}{--}
 \cmprow{$I_{D4}$}{mA}{8.3}{8.315}{0.18}
 \cmprow{$I_L$}{mA}{8.3}{8.315}{0.18}
 \cmprow{$V_L$}{V}{8.3}{8.315}{0.18}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 In LTspice, the forward drop of \texttt{1N4148} at $\approx 8.3\text{ mA}$ differs slightly from the fixed $0.7\text{ V}$ approximation, causing a small shift in $V_L$ and $I_L$. Additionally, reverse-biased $D_3$ conducts a tiny reverse leakage current (nA range) instead of exact zero.
 \end{solution}

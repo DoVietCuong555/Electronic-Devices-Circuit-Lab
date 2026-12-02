@@ -28,11 +28,10 @@ Build the $\Delta$--Y transformed circuit in LTspice using the calculated Y-bran
 \simfig{ex06_sim}{Simulation result of Exercise 1.6}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 1.6}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 1.6}
 \cmprow{$R_{ab}$}{$\Omega$}{40.0}{39.9997}{0.0008}
 \cmprow{$i$}{A}{2.5}{2.50002}{0.0008}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The simulated current $i$ and derived equivalent resistance $R_{ab} = V_1 / i$ closely match the theoretical values. The negligible $0.0008\%$ deviation is solely due to rounding the $\Delta$--Y transformed resistances ($40/9 \approx 4.444\ \Omega$, $80/9 \approx 8.889\ \Omega$, and $100/27 \approx 3.704\ \Omega$) to three decimal places in LTspice.
 \end{solution}

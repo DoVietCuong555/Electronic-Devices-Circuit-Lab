@@ -53,7 +53,7 @@ The JFET operates in the saturation region.
 \simfig{ex04_sim}{Operating point of Exercise 5.4}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 5.4}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 5.4}
 \cmprow{$V_G$}{V}{4.80}{4.80001}{0.000}
 \cmprow{$I_{DQ}$}{mA}{1.67}{1.66911}{0.001}
 \cmprow{$V_{GSQ}$}{V}{$-0.71$}{$-0.70806$}{0.001}
@@ -61,7 +61,6 @@ The JFET operates in the saturation region.
 \cmprow{$V_D$}{V}{9.00}{8.99560}{0.000}
 \cmprow{$V_{DS}$}{V}{3.49}{3.48753}{0.000}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The simulation agrees with the theory to better than 0.01\,\% (errors computed with the unrounded theoretical values
 $I_D = 1.6691$\,mA, $V_{GS} = -0.7081$\,V). The gate current is only $4.9\times10^{-12}$\,A, so the divider is not loaded

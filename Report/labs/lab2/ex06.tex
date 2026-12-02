@@ -29,12 +29,11 @@ Configure $V_1$ as \texttt{SINE(0 22 50)}, label the load node \texttt{out}, and
 \simfig{ex06_sim}{Simulation result of Exercise 2.6}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.6}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 2.6}
 \cmprow{$v_{R1(\min)}$}{V}{0.00}{$-7.56\times 10^{-5}$}{--}
 \cmprow{$v_{R1(\max)}$}{V}{21.22}{21.265}{0.21}
 \cmprow{$T$}{ms}{20.0}{20.0}{0}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The simulated period matches $20\text{ ms}$ identically. The slight difference in $v_{R1(\max)}$ occurs because the actual forward voltage drop of the \texttt{1N4148} at peak current ($\approx 21\text{ mA}$) differs slightly from the fixed $V_F = 0.78\text{ V}$ approximation, while $v_{R1(\min)}$ is slightly negative (in the $\mu\text{V}$ range) due to diode reverse leakage and junction capacitance.
 \end{solution}

@@ -43,7 +43,7 @@ Build the bridge circuit with $V_1$ set to \texttt{\{VS\}} and net labels \textt
 \simfig{ex03_sim}{Simulation result of Exercise 2.3}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.3}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 2.3}
 \cmprow{$V_1$ ($V_S=8\text{ V}$)}{V}{6.04}{5.970}{1.16}
 \cmprow{$V_2$ ($V_S=8\text{ V}$)}{V}{5.34}{5.445}{1.97}
 \cmprow{$I_{R1}$ ($V_S=8\text{ V}$)}{mA}{0.980}{1.015}{3.58}
@@ -57,7 +57,6 @@ Build the bridge circuit with $V_1$ set to \texttt{\{VS\}} and net labels \textt
 \cmprow{$I_{R3}$ ($V_S=12\text{ V}$)}{mA}{0.945}{0.922}{2.39}
 \cmprow{$I_{R4}$ ($V_S=12\text{ V}$)}{mA}{1.370}{1.385}{1.10}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 Because the diode current $I_{D3}$ is relatively small ($0.27\text{--}0.46\text{ mA}$), the actual forward voltage drop of the \texttt{1N4148} in LTspice ($V_F = V_1 - V_2 \approx 0.525\text{ V}$ at $V_S = 8\text{ V}$ and $0.550\text{ V}$ at $V_S = 12\text{ V}$) is lower than the assumed $0.7\text{ V}$, causing minor shifts in $V_1$, $V_2$, and the branch currents.
 \end{solution}

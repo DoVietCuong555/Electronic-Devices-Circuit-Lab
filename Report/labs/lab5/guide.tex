@@ -7,7 +7,7 @@ switch of Exercise~5.8 is the example for the transient analysis (Step~5). All s
 
 \subsection{Step 1: Placing JFET and MOSFET symbols}
 \begin{enumerate}[itemsep=2pt]
-  \item Press \textit{P} (or choose \textit{Edit $\rightarrow$ Component}) to open the component library.
+  \item Press \texttt{P} (or choose \textit{Edit $\rightarrow$ Component}) to open the component library.
   \item Type the symbol name in the search box and place it:
         \begin{itemize}[itemsep=1pt]
           \item \texttt{njf} -- n-channel JFET (Exercises 5.1--5.4);
@@ -17,7 +17,7 @@ switch of Exercise~5.8 is the example for the transient analysis (Step~5). All s
 \end{enumerate}
 \guidefig{step01_fet_symbols}{Selecting FET symbols in the component library: (1)~search box, (2)~\texttt{njf} (n-channel JFET), (3)~\texttt{nmos4} (n-channel MOSFET), (4)~\texttt{pmos4} (p-channel MOSFET), (5)~preview of the selected symbol}
 \begin{enumerate}[resume,itemsep=2pt]
-  \item Press \textit{Ctrl+R} to rotate and \textit{Ctrl+E} to mirror before clicking to place.
+  \item Press \texttt{Ctrl+R} to rotate and \texttt{Ctrl+E} to mirror before clicking to place.
   \item For \texttt{nmos4}/\texttt{pmos4}, wire the bulk pin to the source unless the exercise says otherwise.
 \end{enumerate}
 
@@ -25,7 +25,7 @@ switch of Exercise~5.8 is the example for the transient analysis (Step~5). All s
 The devices of this lab are not taken from the LTspice library: each one is defined by a \texttt{.model} line, so that its
 parameters are known exactly.
 \begin{enumerate}[itemsep=2pt]
-  \item Press \textit{.} (the period key) or click the \textit{SPICE Directive} button on the toolbar. In the dialog keep \textit{SPICE directive} selected, type the model line, press \textit{OK} and click on the sheet to place it, e.g.
+  \item Press \texttt{.} (the period key) or click the \textit{SPICE Directive} button on the toolbar. In the dialog keep \textit{SPICE directive} selected, type the model line, press \textit{OK} and click on the sheet to place it, e.g.
 \begin{spice}[title=Models used in Lab 5]
 .model JN  NJF(Vto=-2 Beta=1m Lambda=0)
 .model DM  NMOS(Level=1 Vto=-3 Kp=2m Lambda=0)
@@ -36,7 +36,7 @@ parameters are known exactly.
 \end{enumerate}
 \guidefig{step02_model}{Entering a \texttt{.model} line in the \textit{Edit Text on the Schematic} dialog: (1)~\textit{SPICE directive} selected, (2)~the model line, (3)~\textit{OK}}
 \begin{enumerate}[resume,itemsep=2pt]
-  \item \textit{Ctrl+right-click} the transistor to open the \textit{Component Attribute Editor}, select the \textit{Value} row,
+  \item \texttt{Ctrl+right-click} the transistor to open the \textit{Component Attribute Editor}, select the \textit{Value} row,
         replace \texttt{NJF} by the model name (e.g.\ \texttt{JN}) and press \textit{OK}.
 \end{enumerate}
 \guidefig{step02b_value}{Component Attribute Editor of a JFET (Ctrl+right-click on the transistor): (1)~the \textit{Value} row holds the model name, (2)~\textit{OK}}
@@ -55,14 +55,14 @@ Both: & \texttt{Lambda=0} removes channel-length modulation (flat curves in satu
 
 \subsection{Step 3: Operating point of a bias circuit}
 \begin{enumerate}[itemsep=2pt]
-  \item Add the directive \texttt{.op} and run (the \textit{Run} button with the Play symbol $\blacktriangleright$, or \textit{Alt+R}). A window \textit{Operating Point}
+  \item Add the directive \texttt{.op} and run (the \textit{Run} button with the Play symbol $\blacktriangleright$, or \texttt{Alt+R}). A window \textit{Operating Point}
         opens and lists every node voltage and device current.
 \end{enumerate}
 \guidefig{step03_op}{Operating point of the JFET self-bias circuit (Exercise 5.3): (1)~\texttt{.op} directive, (2)~node voltages (\texttt{n001} = $V_{DD}$, \texttt{n002} = drain, \texttt{n003} = gate, \texttt{n004} = source), (3)~drain current \texttt{Id(J1)}, (4)~node voltages shown on the schematic}
 \begin{enumerate}[resume,itemsep=2pt]
   \item Move the mouse over a node: the node voltage appears in the status bar. Move it over a component to read its current.
   \item To show values on the schematic, right-click a node and choose \textit{Place .op Data Label}.
-  \item The complete list of node voltages and device currents is in the SPICE Error Log (\textit{Ctrl+L}).
+  \item The complete list of node voltages and device currents is in the SPICE Output Log (\texttt{Ctrl+L}).
 \end{enumerate}
 
 \subsection{Step 4: Characteristic curves with \texttt{.dc} and nested \texttt{.dc}}
@@ -70,22 +70,22 @@ Both: & \texttt{Lambda=0} removes channel-length modulation (flat curves in satu
   \item \textbf{Transfer curve} (one source): \texttt{.dc V3 -3 0 0.01} sweeps the gate source $V_3$ from $-3$\,V to $0$\,V in 10\,mV steps.
   \item \textbf{Output curves} (two sources): \texttt{.dc V2 0 10 0.05 V3 -2 0 0.5}. The first source ($V_2$, drain) is the inner
         sweep and forms the x-axis; the second source ($V_3$, gate) is the outer sweep and gives one curve per value.
-  \item After the run the plot is empty: nothing is drawn until you select a trace. Click the drain pin of the transistor (the cursor becomes a current probe) or press \textit{A} (\textit{Add Trace}) to plot \texttt{Id(J1)} or \texttt{Id(M1)}.
-  \item Click the trace name (e.g.\ \texttt{Id(J1)}) at the top of the plot, or press \textit{C}, to attach a cursor. A window lists the cursor position (\textit{Horz}, \textit{Vert}); move the cursor with the arrow keys to read exact values.
+  \item After the run the plot is empty: nothing is drawn until you select a trace. Click the drain pin of the transistor (the cursor becomes a current probe) or press \texttt{A} (\textit{Add Trace}) to plot \texttt{Id(J1)} or \texttt{Id(M1)}.
+  \item Click the trace name (e.g.\ \texttt{Id(J1)}) at the top of the plot, or press \texttt{C}, to attach a cursor. A window lists the cursor position (\textit{Horz}, \textit{Vert}); move the cursor with the arrow keys to read exact values.
 \end{enumerate}
 \guidefig{step04_dc_sweep}{Transfer characteristic of the JFET from the sweep \texttt{.dc V3 -3 0 0.01} (Exercise 5.1), read with two cursors: (1)~$I_{DSS}$ at $V_{GS}=0$, (2)~$I_D$ at $V_{GS}=-1$\,V}
 
 \subsection{Step 5: Pulse source and transient analysis}
 \begin{enumerate}[itemsep=2pt]
-  \item Place a \texttt{voltage} source (\textit{V}), right-click it, press \textit{Advanced} and choose \textit{PULSE}.
+  \item Place a \texttt{voltage} source (\texttt{V}), right-click it, press \textit{Advanced} and choose \textit{PULSE}.
   \item Fill in the fields: $V_{\mathrm{initial}}$, $V_{\mathrm{on}}$, $T_{\mathrm{delay}}$, $T_{\mathrm{rise}}$, $T_{\mathrm{fall}}$,
         $T_{\mathrm{on}}$, $T_{\mathrm{period}}$. Example of Exercise 5.8: \texttt{PULSE(0 5 0 10n 10n 0.5m 1m)}, a 0/5\,V square wave of period 1\,ms.
-  \item Name the nodes you want to plot with \textit{N} (\textit{Place Netname}), e.g.\ \texttt{in}, \texttt{g} and \texttt{d}.
-  \item Add the transient command \texttt{.tran 0 3m 0 1u} (stop time 3\,ms, maximum time step 1\,$\mu$s) and run (\textit{Alt+R}).
-  \item The plot is empty until you select a trace: press \textit{A} (\textit{Add Trace}) and enter \texttt{V(in)}, or click a wire on the schematic.
+  \item Name the nodes you want to plot with \texttt{N} (\textit{Place Netname}), e.g.\ \texttt{in}, \texttt{g} and \texttt{d}.
+  \item Add the transient command \texttt{.tran 0 3m 0 1u} (stop time 3\,ms, maximum time step 1\,$\mu$s) and run (\texttt{Alt+R}).
+  \item The plot is empty until you select a trace: press \texttt{A} (\textit{Add Trace}) and enter \texttt{V(in)}, or click a wire on the schematic.
         Currents are plotted by clicking component pins. To plot $V_{DS}$ of a transistor whose source is not grounded,
         drag from the drain to the source (differential probe).
-  \item To give each signal its own pane, press \textit{P} (\textit{Add Pane Above}) and move the trace into the new pane.
+  \item To give each signal its own pane, press \texttt{P} (\textit{Add Pane Above}) and move the trace into the new pane.
 \end{enumerate}
 \guidefig{step05_tran}{Transient analysis of the MOSFET switch (Exercise 5.8): (1)~input \texttt{V(in)}, (2)~gate \texttt{V(g)}, (3)~drain \texttt{V(d)}, one pane per trace}
 
@@ -93,9 +93,9 @@ Both: & \texttt{Lambda=0} removes channel-length modulation (flat curves in satu
 \begin{enumerate}[itemsep=2pt]
   \item Replace a source or component value by a parameter in braces, e.g.\ the gate source value \texttt{\{VG\}}, and give the parameter a default value with the directive \texttt{.param VG=5}.
   \item Sweep it with \texttt{.step param VG list 3 4 5 6 8 10} and keep \texttt{.op}. LTspice solves the circuit once for each value and, because the run is an operating point, the plot window uses the parameter as the x-axis (3 to 10).
-  \item Press \textit{A} (\textit{Add Trace}) and type an expression, e.g.\ \texttt{V(d)/Id(M1)} for $R_{DS(\mathrm{on})}$; add \texttt{V(d)*Id(M1)} in a second pane (\textit{P}) for the conduction loss.
-  \item Click a trace name (or press \textit{C}) to attach cursors and read the values at $V_G$ = 3, 4, 5, 6, 8, 10\,V.
-  \item A \texttt{.meas} line such as \texttt{.meas OP Rds FIND V(d)/Id(M1)} is evaluated only for the first step; it appears in the SPICE Output Log (\textit{Ctrl+L}) as \texttt{rds: \ldots=2.314\ldots at 3}. Use it as a quick check, and use the plotted traces for all values.
+  \item Press \texttt{A} (\textit{Add Trace}) and type an expression, e.g.\ \texttt{V(d)/Id(M1)} for $R_{DS(\mathrm{on})}$; add \texttt{V(d)*Id(M1)} in a second pane (\texttt{P}) for the conduction loss.
+  \item Click a trace name (or press \texttt{C}) to attach cursors and read the values at $V_G$ = 3, 4, 5, 6, 8, 10\,V.
+  \item A \texttt{.meas} line such as \texttt{.meas OP Rds FIND V(d)/Id(M1)} is evaluated only for the first step; it appears in the SPICE Output Log (\texttt{Ctrl+L}) as \texttt{rds: \ldots=2.314\ldots at 3}. Use it as a quick check, and use the plotted traces for all values.
 \end{enumerate}
 \guidefig{step06_step_meas}{Stepped operating point of the MOSFET switch (Advanced Exercise 5.A1): (1)~$R_{DS(\mathrm{on})}$ trace \texttt{V(d)/Id(M1)}, (2)~conduction loss trace \texttt{V(d)*Id(M1)}, (3)~two cursors at $V_G=4$\,V and $5$\,V, (4)~cursor window (14.55\,mW and 9.60\,mW)}
 

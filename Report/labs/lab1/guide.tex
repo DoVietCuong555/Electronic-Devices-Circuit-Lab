@@ -5,30 +5,46 @@ This guide is written for students using LTspice for the first time. It walks th
 \subsection{Step 1: Starting LTspice and creating a schematic}
 \begin{enumerate}[itemsep=2pt]
   \item Start LTspice and open the \textit{File} menu \circnum{1}.
-  \item Click \textit{New Schematic} \circnum{2} (or press \textit{Ctrl+N}). An empty drawing sheet opens.
+  \item Click \textit{New Schematic} \circnum{2} (or press \texttt{Ctrl+N}). An empty drawing sheet opens.
   \item Save the sheet at once with \textit{File $\rightarrow$ Save As} into the folder of the lab, for example \texttt{Lab1/Ex01.asc}. LTspice writes its result files (\texttt{.net}, \texttt{.raw}, \texttt{.log}) next to the schematic, so each lab should have its own folder. The lower part of the \textit{File} menu lists recently opened schematics for quick access.
 \end{enumerate}
-\guidefig{step01_start}{Creating a new schematic: (1)~\textit{File} menu, (2)~\textit{New Schematic} (\textit{Ctrl+N}).}
+\guidefig{step01_start}{Creating a new schematic: (1)~\textit{File} menu, (2)~\textit{New Schematic} (\texttt{Ctrl+N}).}
 
 \subsection{Step 2: Placing components and wires}
 \begin{enumerate}[itemsep=2pt]
-  \item Place the parts with the keyboard shortcuts below, or press \textit{P} to open the \textit{Component} dialog and search for a symbol by name. For Exercise~1.1 you need the DC sources $V_1$ \circnum{1} and $V_2$ \circnum{4} (symbol \texttt{voltage}), the resistors $R_1$ \circnum{2} and $R_2$ \circnum{5} (\textit{R}) and the VCVS $E_1$ \circnum{3} (symbol \texttt{e}, see Step~4).
-  \item Before clicking to place a symbol, press \textit{Ctrl+R} to rotate it and \textit{Ctrl+E} to mirror it. Check the \texttt{+} sign of each source: $V_2$ is placed upside down so that its \texttt{+} terminal is at the bottom, as in the exercise figure. Press \textit{Esc} to leave the current mode.
-  \item Press \textit{W} and click from pin to pin to draw wires. A wire that ends on another wire makes a junction, shown as a small blue square.
-  \item Press \textit{G} and place the ground symbol \circnum{6}. \textbf{Every schematic needs a ground}: it is node \texttt{0}, the reference for all voltages.
+  \item Place the parts with the keyboard shortcuts below, or press \texttt{P} to open the \textit{Component} dialog and search for a symbol by name. For Exercise~1.1 you need the DC sources $V_1$ \circnum{1} and $V_2$ \circnum{4} (symbol \texttt{voltage}), the resistors $R_1$ \circnum{2} and $R_2$ \circnum{5} (\texttt{R}) and the VCVS $E_1$ \circnum{3} (symbol \texttt{e}, see Step~4).
+  \item Before clicking to place a symbol, press \texttt{Ctrl+R} to rotate it and \texttt{Ctrl+E} to mirror it. Check the \texttt{+} sign of each source: $V_2$ is placed upside down so that its \texttt{+} terminal is at the bottom, as in the exercise figure. Press \texttt{Esc} to leave the current mode.
+  \item Press \texttt{W} and click from pin to pin to draw wires. A wire that ends on another wire makes a junction, shown as a small blue square.
+  \item Press \texttt{G} and place the ground symbol \circnum{6}. \textbf{Every schematic needs a ground}: it is node \texttt{0}, the reference for all voltages.
   \item Add the analysis directive \texttt{.op} \circnum{7} (Step~5).
-  \item Optionally press \textit{N} to give important nodes a name (net label). Unnamed nodes get automatic names such as \texttt{n001}, which are harder to find in the results.
+  \item Optionally press \texttt{N} to give important nodes a name (net label). Unnamed nodes get automatic names such as \texttt{n001}, which are harder to find in the results.
 \end{enumerate}
-\begin{notebox}{Most-used shortcuts}
-\begin{tabular}{l l @{\hspace{2em}} l l}
-\textit{R} & resistor & \textit{W} & wire \\
-\textit{C} & capacitor & \textit{G} & ground \\
-\textit{L} & inductor & \textit{N} & net label \\
-\textit{D} & diode & \textit{.} & SPICE directive \\
-\textit{P} & component dialog & \textit{Ctrl+R / Ctrl+E} & rotate / mirror \\
-\textit{M} & move & \textit{Del} & delete
-\end{tabular}
-\end{notebox}
+\medskip
+\noindent\begin{minipage}[t]{0.485\linewidth}
+\begin{keycard}{Placing parts}
+\keyrow{\keycap{R}}{resistor}
+\keyrow{\keycap{C}}{capacitor}
+\keyrow{\keycap{L}}{inductor}
+\keyrow{\keycap{D}}{diode}
+\keyrow{\keycap{V}}{voltage source}
+\keyrow{\keycap{I}}{current source}
+\keyrow{\keycap{P}}{component dialog}
+\keyrow{\keycap{Esc}}{leave the current mode}
+\end{keycard}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\begin{keycard}{Wiring and editing}
+\keyrow{\keycap{W}}{wire}
+\keyrow{\keycap{G}}{ground}
+\keyrow{\keycap{N}}{net name}
+\keyrow{\keycap{.}}{SPICE directive}
+\keyrow{\keycap{Ctrl}\,+\,\keycap{R}}{rotate}
+\keyrow{\keycap{Ctrl}\,+\,\keycap{E}}{mirror}
+\keyrow{\keycap{M}}{move}
+\keyrow{\keycap{Del}}{delete}
+\end{keycard}
+\end{minipage}
+\par\medskip
 \guidefig{step02_place}{Complete schematic of Exercise~1.1: (1)~$V_1$, (2)~$R_1$, (3)~VCVS $E_1$, (4)~$V_2$, (5)~$R_2$, (6)~ground, (7)~\texttt{.op} directive.}
 
 \subsection{Step 3: Editing component values}
@@ -62,7 +78,7 @@ LTspice has four linear dependent sources. Each one has two output pins and is p
 \end{tabular}
 \end{notebox}
 \begin{enumerate}[itemsep=2pt]
-  \item Press \textit{P}, type \texttt{e} in the \textit{Search} box \circnum{1} and select the entry \texttt{e} in the list \circnum{2}. The preview \circnum{3} shows the symbol: the large circle is the output, and the two small pins on the left (\texttt{+} and \texttt{-}) are the control input. Click \textit{Place} \circnum{4}.
+  \item Press \texttt{P}, type \texttt{e} in the \textit{Search} box \circnum{1} and select the entry \texttt{e} in the list \circnum{2}. The preview \circnum{3} shows the symbol: the large circle is the output, and the two small pins on the left (\texttt{+} and \texttt{-}) are the control input. Click \textit{Place} \circnum{4}.
   \item Connect the control pins across $R_2$ with the polarity of $v_o$, and the output pins in the loop as in the exercise figure. Right-click $E_1$ and set its value to the gain \texttt{2}.
   \item For \texttt{f} and \texttt{h}, the value is the \textbf{name of a voltage source} followed by the gain. The controlling current is the current through that source, positive when it flows into its \texttt{+} terminal. If the branch to be sensed has no voltage source, insert a \texttt{0}~V source in series as an ammeter.
 \end{enumerate}
@@ -71,8 +87,8 @@ LTspice has four linear dependent sources. Each one has two output pins and is p
 \subsection{Step 5: Running a DC operating point analysis}
 \begin{enumerate}[itemsep=2pt]
   \item Open \textit{Simulate $\rightarrow$ Configure Analysis} and choose the \textit{DC op pnt} tab \circnum{1}. The command line \circnum{2} shows \texttt{.op}. Click \textit{OK} \circnum{3} and click on the sheet to place the directive.
-  \item The same directive can be typed directly: press \textit{.} (period), keep \textit{SPICE directive} selected, type \texttt{.op} and place it.
-  \item Click the \textit{Run} button (green triangle in the toolbar) or press \textit{Alt+R}.
+  \item The same directive can be typed directly: press \texttt{.} (period), keep \textit{SPICE directive} selected, type \texttt{.op} and place it.
+  \item Click the \textit{Run} button (green triangle in the toolbar) or press \texttt{Alt+R}.
 \end{enumerate}
 \guidefig{step05_op}{\textit{Configure Analysis} dialog: (1)~\textit{DC op pnt} tab, (2)~generated command \texttt{.op}, (3)~\textit{OK}.}
 
@@ -89,15 +105,15 @@ LTspice has four linear dependent sources. Each one has two output pins and is p
 \subsection{Step 7: Automating measurements with \texttt{.meas}}
 Instead of copying numbers from the result window, \texttt{.meas} directives compute them and print them in the SPICE Output Log.
 \begin{enumerate}[itemsep=2pt]
-  \item Add, for example, the following directives next to \texttt{.op} \circnum{1}. Press \textit{.} to open the directive editor and \textit{Ctrl+M} to start a new line inside it:
+  \item Add, for example, the following directives next to \texttt{.op} \circnum{1}. Press \texttt{.} to open the directive editor and \texttt{Ctrl+M} to start a new line inside it:
 \begin{spice}[title=Measurements for Exercise 1.1]
 .meas OP IR1 FIND I(R1)
 .meas OP PR1 PARAM IR1*IR1*4
 \end{spice}
         \texttt{FIND} reads one quantity from the simulation, and \texttt{PARAM} computes a new value from earlier measurements (here the power absorbed by $R_1 = 4\,\Omega$).
-  \item Run again and open the log with \textit{View $\rightarrow$ SPICE Output Log} (\textit{Ctrl+L}) to read the results \circnum{2}: \texttt{ir1} is the current through $R_1$ and \texttt{pr1} the power it absorbs.
+  \item Run again and open the log with \textit{View $\rightarrow$ SPICE Output Log} (\texttt{Ctrl+L}) to read the results \circnum{2}: \texttt{ir1} is the current through $R_1$ and \texttt{pr1} the power it absorbs.
 \end{enumerate}
-\guidefig{step07_meas}{Automated measurements: (1)~\texttt{.op} and \texttt{.meas} directives on the schematic, (2)~results \texttt{ir1} and \texttt{pr1} in the SPICE Output Log (\textit{Ctrl+L}).}
+\guidefig{step07_meas}{Automated measurements: (1)~\texttt{.op} and \texttt{.meas} directives on the schematic, (2)~results \texttt{ir1} and \texttt{pr1} in the SPICE Output Log (\texttt{Ctrl+L}).}
 
 \begin{tipbox}
 \begin{itemize}[leftmargin=*,itemsep=1pt]

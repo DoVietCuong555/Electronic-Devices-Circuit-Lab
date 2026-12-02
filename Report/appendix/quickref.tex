@@ -1,32 +1,87 @@
 % =====================================================================
 %  LTspice QUICK REFERENCE (bản rút gọn tiếng Anh của Bảng ánh xạ)
-%  Phụ trách: Đỗ Việt Cường – 2510280. Bản đầy đủ: Manage/Project3_BangAnhXa_CongViec.md
+%  Phụ trách: Đỗ Việt Cường – 2510280. Bản đầy đủ (tiếng Việt): report/sec03_mapping.tex
 %  Mọi dòng phải kiểm trên LTspice \ltspiceVersion trước khi nộp.
 % =====================================================================
+This appendix lists the PSpice for TI operations used in the original lab manual and their LTspice \ltspiceVersion{} equivalents. Keyboard shortcuts are shown in \texttt{typewriter} font. Angle brackets $\langle\,\rangle$ mark values you must fill in.
+
 \renewcommand{\arraystretch}{1.3}
-\begin{longtable}{>{\raggedright}p{0.27\linewidth} >{\raggedright}p{0.33\linewidth} p{0.32\linewidth}}
-\caption{PSpice for TI to LTspice quick reference}\\
+% Màu cho từng nhóm (tiêu đề nhóm đậm hơn, các dòng trong nhóm nhạt)
+\definecolor{qrA}{RGB}{31,119,180}   % xanh dương
+\definecolor{qrB}{RGB}{44,160,44}    % xanh lá
+\definecolor{qrC}{RGB}{255,127,14}   % cam
+\definecolor{qrD}{RGB}{148,103,189}  % tím
+\definecolor{qrE}{RGB}{23,190,207}   % xanh ngọc
+\definecolor{qrF}{RGB}{214,39,40}    % đỏ
+\newcommand{\qrgroup}[2]{\multicolumn{3}{l}{\cellcolor{#1!28}\color{#1!60!black}\textbf{#2}} \\}
+\newcommand{\qrrow}[1]{\rowcolor{#1!7}}
+\begin{longtable}{>{\raggedright}p{0.25\linewidth} >{\raggedright}p{0.38\linewidth} >{\raggedright\arraybackslash}p{0.29\linewidth}}
+\caption{PSpice for TI to LTspice quick reference}\label{tab:quickref}\\
 \toprule
 \textbf{PSpice for TI} & \textbf{LTspice} & \textbf{Note} \\ \midrule
 \endfirsthead
 \toprule
 \textbf{PSpice for TI} & \textbf{LTspice} & \textbf{Note} \\ \midrule
 \endhead
-Project + Simulation Profile & Schematic \texttt{.asc} + SPICE directive & Directive is text on the schematic \\
-Bias Point & \texttt{.op} & Hover or place \texttt{.op} data labels \\
-DC Sweep & \texttt{.dc V1 0 5 10m} & \\
-Nested DC Sweep & \texttt{.dc V1 ... V2 ...} & First source = x-axis \\
-Parametric Sweep & \texttt{.step param R 1k 10k 1k} & Use \texttt{\{R\}} as value \\
-Time Domain (Transient) & \texttt{.tran 0 Tstop 0 Tmax} & Mind the max time step \\
-AC Sweep & \texttt{.ac dec N fstart fstop} & Source needs \texttt{AC 1} \\
-Add Trace / Cursor & Click node or part; click trace label & \\
-Measurement & \texttt{.meas} & Results in SPICE Error Log \\
-Copy to Clipboard & File $\rightarrow$ Export data as text & \\
-VCVS / CCCS / VCCS / CCVS & \texttt{E} / \texttt{F} / \texttt{G} / \texttt{H} & \\
-ABM & Behavioural source \texttt{B} & \\
-VSIN / VPULSE & SINE(...) / PULSE(...) & \\
-Dbreak & \texttt{D} with default \texttt{.model} & \\
-External model & \texttt{.lib file.lib} / \texttt{.include} & Relative path \\
-\todo{add rows} & & \\
+\midrule \multicolumn{3}{r}{\small\itshape (continued on next page)} \\
+\endfoot
 \bottomrule
+\endlastfoot
+%
+\qrgroup{qrA}{Project and schematic}
+\qrrow{qrA}Project + Simulation Profile & Schematic file \texttt{.asc} + SPICE directive & No project concept: one circuit per \texttt{.asc} file. \\
+\qrrow{qrA}Edit Simulation Profile & \textit{Configure Analysis} (\texttt{A}) & Right-click a directive to edit it. \\
+\qrrow{qrA}Run / Stop & \textit{Run/Pause Simulation} (\texttt{Alt+R}) / \textit{Stop Simulation} (\texttt{Alt+S}) & \\
+\qrrow{qrA}Output File & \textit{View SPICE Output Log} (\texttt{Ctrl+L}) & Holds \texttt{.meas} and \texttt{.four} results and errors. \\
+\qrrow{qrA}Place Part / Wire / Ground & \textit{Place Component} (\texttt{P}) / \textit{Draw Wire} (\texttt{W}) / \textit{Place Ground} (\texttt{G}) & Direct keys: \texttt{V}, \texttt{I}, \texttt{R}, \texttt{C}, \texttt{L}, \texttt{D}. \\
+\qrrow{qrA}Net Alias & \textit{Place Netname} (\texttt{N}) & Named nodes make probing and \texttt{.meas} easier. \\
+\qrrow{qrA}Rotate / Mirror & \texttt{Ctrl+R} / \texttt{Ctrl+E} & Move: \texttt{M}; Stretch: \texttt{S}. \\
+\qrrow{qrA}Zoom / Delete / Undo & \texttt{Z}, \texttt{Shift+Z}, fit: \texttt{Space} / \texttt{Del} / \texttt{Ctrl+Z}, redo: \texttt{Ctrl+Shift+Z} & Duplicate: \texttt{Ctrl+C}; grid: \texttt{Ctrl+G}. \\
+\qrrow{qrA}Place Text & \textit{Place Comment Text} (\texttt{T}) & Commands need \textit{Place SPICE Directive} (\texttt{.}); \texttt{Shift}+click toggles comment/directive. \\
+%
+\qrgroup{qrB}{Sources and parts}
+\qrrow{qrB}R, C, L & \texttt{res}, \texttt{cap}, \texttt{ind} & \texttt{meg} = mega; \texttt{M} and \texttt{m} both mean milli. \\
+\qrrow{qrB}VSIN / VPULSE & \texttt{voltage} $\rightarrow$ \textit{Advanced} $\rightarrow$ \texttt{SINE(Voff Vamp Freq)} / \texttt{PULSE(V1 V2 Td Tr Tf Ton Tper)} & One source part for all waveforms. \\
+\qrrow{qrB}VAC & \texttt{voltage} $\rightarrow$ \textit{Advanced} $\rightarrow$ \textit{AC Amplitude} = 1 & Required for \texttt{.ac}. \\
+\qrrow{qrB}VCVS / CCCS / VCCS / CCVS & \texttt{E} / \texttt{F} / \texttt{G} / \texttt{H} & \texttt{F}, \texttt{H} sense the current through a voltage source. \\
+\qrrow{qrB}ABM & Behavioural source \texttt{B} (\texttt{bv}, \texttt{bi}), e.g.\ \texttt{V=2*V(a)} & \\
+\qrrow{qrB}Transformer & Two \texttt{ind} parts + \texttt{K1 L1 L2 1} & Turns ratio $n=\sqrt{L_1/L_2}$. \\
+\qrrow{qrB}Switch (Sw\_tClose / Sw\_tOpen) & \texttt{sw} + \texttt{.model SW1 SW(Ron=.. Roff=.. Vt=..)} & Controlled by a voltage, e.g.\ a \texttt{PULSE} source. \\
+%
+\qrgroup{qrC}{Device models}
+\qrrow{qrC}Dbreak, TI models & \texttt{D} $\rightarrow$ right-click $\rightarrow$ \textit{Pick New Diode}, or \texttt{.lib} / \texttt{.include} & Encrypted TI PSpice models usually do not run. \\
+\qrrow{qrC}D1N4148, Q2N3904, Q2N3906 & \texttt{1N4148}, \texttt{2N3904}, \texttt{2N3906} & No \texttt{D}/\texttt{Q} prefix in LTspice names. \\
+\qrrow{qrC}Edit PSpice Model & \texttt{.model} directive, e.g.\ \texttt{.model DZ5V1 D(BV=5.1)} & Used for Zener, LED, JFET, D-MOSFET. \\
+\qrrow{qrC}Depletion MOSFET & \texttt{nmos} + \texttt{.model DM NMOS(VTO=..)}, $V_{TO}<0$ & Not in the standard library. \\
+\qrrow{qrC}LM358 & \texttt{opamp} + \texttt{.lib opamp.sub}, or an ADI op-amp & \texttt{opamp.sub} does not saturate. \\
+\qrrow{qrC}LM2596 & \texttt{LT1076-5} (\textit{PowerProducts}) & See Lab~2 Ex10. \\
+\qrrow{qrC}External model, new part & \texttt{.lib file.lib}; open the file, right-click \texttt{.subckt} $\rightarrow$ \textit{Create Symbol} & Use a relative path (\texttt{lib/}). \\
+%
+\qrgroup{qrD}{Analyses}
+\qrrow{qrD}Bias Point + Bias Display & \texttt{.op}; hover, or right-click $\rightarrow$ \textit{Place .op Data Label} & Results also open in a text window. \\
+\qrrow{qrD}DC Sweep & \texttt{.dc} $\langle$source$\rangle$ $\langle$start$\rangle$ $\langle$stop$\rangle$ $\langle$step$\rangle$ & e.g.\ \texttt{.dc V1 0 5 10m} \\
+\qrrow{qrD}Nested DC Sweep & \texttt{.dc V1 0 10 0.1 V2 0 5 1} & First source is the x-axis. \\
+\qrrow{qrD}Parametric Sweep & \texttt{.step param R 1k 10k 1k} or \texttt{.step param R list 1k 2k 5k} & Set the part value to \texttt{\{R\}}. \\
+\qrrow{qrD}Time Domain (Transient) & \texttt{.tran 0} $\langle T_{stop}\rangle$ \texttt{0} $\langle T_{max}\rangle$ & Keep $T_{max}$ small for rectifiers and switching circuits. \\
+\qrrow{qrD}AC Sweep & \texttt{.ac dec} $\langle$points/decade$\rangle$ $\langle f_{start}\rangle$ $\langle f_{stop}\rangle$ & Source needs \texttt{AC 1}. \\
+\qrrow{qrD}Temperature & \texttt{.temp 0 27 75} or \texttt{.step temp -25 100 25} & Default is 27\,°C. \\
+\qrrow{qrD}Initial Condition & \texttt{.ic V(out)=0} & \\
+\qrrow{qrD}Monte Carlo & \texttt{\{mc(1k,0.05)\}} + \texttt{.step param run 1 50 1} & \\
+\qrrow{qrD}Fourier & \texttt{.four 1k V(out)} with \texttt{.tran} & THD appears in the SPICE Output Log. \\
+%
+\qrgroup{qrE}{Results and measurement}
+\qrrow{qrE}Voltage / Current Marker & Click a wire (voltage) or a part (current) & Click-drag between two nodes for a differential voltage. \\
+\qrrow{qrE}Add Trace (expression) & \textit{Add Trace} (\texttt{A}) in the waveform window, e.g.\ \texttt{V(out)/V(in)} & New pane: \texttt{P} (above), \texttt{B} (below). \\
+\qrrow{qrE}Cursor & Left-click a trace name, or \textit{Place trace cursor} (\texttt{C}) & Clear: \texttt{Shift+C} or \texttt{Esc}; autorange y: \texttt{Ctrl+Y}. \\
+\qrrow{qrE}Average, RMS / Power & \texttt{Ctrl}+click trace name / \texttt{Alt}+click part & \\
+\qrrow{qrE}Measurement & \texttt{.meas DC Id FIND I(D1) AT=1}; \texttt{.meas TRAN Vr PP V(out)}; \texttt{.meas AC f3dB WHEN mag(V(out))=0.707} & Results in the SPICE Output Log. \\
+\qrrow{qrE}Error vs.\ theory & \texttt{.meas err PARAM (Id-1m)/1m*100} & Percent error computed by LTspice. \\
+\qrrow{qrE}Copy to Clipboard (data) & Waveform window: \textit{File} $\rightarrow$ \textit{Export data as text} & Tab-separated \texttt{.txt}. \\
+\qrrow{qrE}Save plot settings & Waveform window: \texttt{Ctrl+S} (\texttt{.plt}); open: \texttt{O} & Reloaded automatically on the next run. \\
+%
+\qrgroup{qrF}{Common errors}
+\qrrow{qrF}Floating node & \textit{Singular matrix} & Add ground; give every node a DC path. \\
+\qrrow{qrF}Convergence problem & \textit{Gmin/Source stepping failed} & Check circuit and models; add \texttt{.ic} or \texttt{.options}. \\
+\qrrow{qrF}Time step too small & \textit{Time step too small} & Reduce $T_{max}$; use non-zero rise/fall times. \\
+\qrrow{qrF}Model not found & \textit{Unknown model / subcircuit} & Check the model name and \texttt{.lib} path. \\
 \end{longtable}

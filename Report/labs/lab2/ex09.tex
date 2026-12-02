@@ -55,7 +55,7 @@ K1 L1 L2 1
 \simfig{ex09_sim_4}{Simulation result of Exercise 2.9 Step 4}
 \simfig{ex09_sim_5}{Simulation result of Exercise 2.9 Step 5}
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.9}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 2.9}
 \cmprow{Step 1: $V_{\max}$ (no $C_1$)}{V}{20.60}{20.534}{0.32}
 \cmprow{Step 2: $V_{dc}$ ($10\ \mu\text{F}$)}{V}{15.79}{16.111}{2.03}
 \cmprow{Step 2: $V_{r(\text{p-p})}$ ($10\ \mu\text{F}$)}{V}{9.62}{9.585}{0.36}
@@ -65,7 +65,6 @@ K1 L1 L2 1
 \cmprow{Step 4: $V_{r(\text{p-p})}$ ($V_Z = 22\text{ V}$)}{V}{0.303}{0.265}{12.54}
 \cmprow{Step 5: $V_{dc}$ ($V_Z = 20\text{ V}$)}{V}{20.00}{19.915}{0.43}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 In Step~3, the large charging current spikes into the $680\ \mu\text{F}$ capacitor increase the forward voltage drop across two series \texttt{1N4148} diodes above $1.4\text{ V}$, lowering $V_{dc}$ from $20.45\text{ V}$ to $20.05\text{ V}$. Meanwhile, the small-ripple formula $V_{r(\text{p-p})} \approx \frac{V_{\max}}{2 f R_1 C_1} = 0.303\text{ V}$ overestimates the simulated ripple ($0.265\text{ V}$) because it ignores the finite diode conduction interval. In Step~4, \texttt{DZ22} produces virtually identical readings ($V_{dc} = 20.050\text{ V}$, $V_{r(\text{p-p})} = 0.265\text{ V}$) since $V_{\max} < 22\text{ V}$. In Step~5, \texttt{DZ20} clamps $V_{dc}$ down to $19.915\text{ V}$, while its soft reverse breakdown knee draws extra discharge current from $C_1$ just after each peak, slightly raising $V_{r(\text{p-p})}$ to $0.300\text{ V}$.
 \end{solution}

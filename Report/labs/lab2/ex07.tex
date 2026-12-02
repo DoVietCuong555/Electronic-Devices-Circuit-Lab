@@ -38,13 +38,12 @@ K1 L1 L2 1
 \simfig{ex07_sim}{Simulation result of Exercise 2.7}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.7}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 2.7}
 \cmprow{$V_{AB(\max)}$}{V}{22.00}{22.00}{0.00}
 \cmprow{$V_{CD(\max)}$}{V}{20.60}{20.534}{0.32}
 \cmprow{$T_{AB}$}{ms}{20.0}{20.0}{0}
 \cmprow{$T_{CD}$}{ms}{10.0}{10.0}{0}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The secondary voltage $V_{AB(\max)}$ matches $22\text{ V}$ closely because $K_1 = 1$ models ideal magnetic coupling. Any minor discrepancy in $V_{CD(\max)}$ comes from the actual forward drop of two series \texttt{1N4148} diodes at $\approx 20\text{ mA}$ being slightly higher than $2 \times 0.7 = 1.4\text{ V}$.
 \end{solution}

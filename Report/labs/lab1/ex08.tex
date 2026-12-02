@@ -27,12 +27,11 @@ Construct the redrawn circuit in LTspice using resistors for $p_2$ and $p_3$, a 
 \simfig{ex08_sim}{Simulation result of Exercise 1.8}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 1.8}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 1.8}
 \cmprow{$I_{R2}$}{A}{10.0}{10.0}{0}
 \cmprow{$I_{R3}$}{A}{14.0}{14.0}{0}
 \cmprow{$I_{V4}$}{A}{4.0}{4.0}{0}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 All simulated currents and node voltages ($V_A = 30\text{ V}$, $V_B = 20\text{ V}$, $V_C = 12\text{ V}$) match the theoretical calculations with $0\%$ error because all components are ideal linear elements and $R_3$ was entered using the exact expression \texttt{\{10/7\}}.
 \end{solution}

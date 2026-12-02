@@ -53,13 +53,12 @@ practically the same. In the OFF state $V_{GS} = 0$, $I_D = 0$ and $V_{DS} = V_{
 \simfig{ex08_sim}{Input, gate and drain waveforms of Exercise 5.8}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 5.8}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 5.8}
 \cmprow{$V_{GS}$ (ON)}{V}{4.55}{$\approx 4.5$}{$\approx 1$}
 \cmprow{$I_L$ (ON)}{mA}{119}{$\approx 119$}{$\approx 0$}
 \cmprow{$V_{DS}$ (ON)}{V}{0.095}{$\approx 0.095$}{$\approx 0$}
 \cmprow{$V_{DS}$ (OFF)}{V}{12.0}{12.0}{0.0}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 Agreement is expected; the level-1 model has no gate capacitance by default, so the edges are as fast as the input.
 The ON current (about 119\,mA, just below the 120\,mA grid line) and the OFF voltage of 12\,V agree with the theory;

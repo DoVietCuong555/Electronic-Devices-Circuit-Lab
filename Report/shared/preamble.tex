@@ -32,6 +32,7 @@
 \usepackage[most]{tcolorbox}
 \usepackage{needspace}
 \usepackage{tocloft}
+\newif\ifvncover \vncoverfalse   % bìa tiếng Việt có thành viên: chỉ report.tex bật
 % Mục lục 3 cấp: Lab N  >  N.k phần lớn  >  mục nhỏ / từng bài tập
 \renewcommand{\cftchappresnum}{Lab~}
 \setlength{\cftchapnumwidth}{3.6em}
@@ -88,15 +89,37 @@
 % \installfig{tệp}{chú thích}    -> images/install/tệp.png
 \newcommand{\guidefig}[2]{\figslot{\labdir/images/guide/#1.png}{width=0.85\linewidth,height=0.36\textheight,keepaspectratio}{#2}{4.5cm}}
 \newcommand{\circuitfig}[2]{\figslot{\labdir/images/circuit/#1.png}{width=0.75\linewidth,height=0.32\textheight,keepaspectratio}{#2}{5cm}}
-% Bản SV (manual): ô trống nét đứt để sinh viên tự chèn ảnh mô phỏng của mình
+% Bản SV (manual): ô trống nét đứt để sinh viên tự chèn ảnh mô phỏng của mình.
+% Ô tự giãn đến cuối trang khi phần còn lại của trang quá ít để chứa bảng so sánh
+% (tránh để trống nửa trang khi bảng + Remarks bị đẩy sang trang sau).
+\newlength{\simh}\newdimen\simrem\newdimen\simneed
+\newcounter{simidx}
+\makeatletter
+% Khoá của bài hiện tại (dùng để tra chiều cao bảng so sánh đo ở lần biên dịch trước)
+\newcommand{\cmpkey}{\thechapter-\arabic{exercise}-\arabic{advexercise}}
+\newcommand{\simautoheight}[1]{%
+  \par\setlength{\simh}{#1}\stepcounter{simidx}%
+  \@ifundefined{cmpH@\cmpkey}{}{%
+  \@ifundefined{cmpN@\cmpkey}{}{%
+  \ifnum\value{simidx}=\csname cmpN@\cmpkey\endcsname\relax   % chỉ ô ảnh cuối, ngay trước bảng
+  \ifdim\pagegoal<\maxdimen
+    \simneed=\csname cmpH@\cmpkey\endcsname\relax \advance\simneed by 1.6cm  % bảng + tiêu đề mục
+    \simrem=\pagegoal \advance\simrem by -\pagetotal \advance\simrem by -2.4cm % trừ chú thích hình
+    \ifdim\simrem>\simh
+      \advance\simrem by -\simh
+      \ifdim\simrem<\simneed \setlength{\simh}{\dimexpr\simh+\simrem-0.3cm\relax}\fi
+    \fi
+  \fi\fi}}}
+\makeatother
 % Bản lời giải (solutions): hiện ảnh mô phỏng mẫu trong images/sim
 \newcommand{\simfig}[3][6cm]{%
   \ifsolution
     \figslot{\labdir/images/sim/#2.png}{width=0.94\linewidth,height=0.42\textheight,keepaspectratio}{#3}{#1}%
   \else
+    \simautoheight{#1}%
     \begin{figure}[H]
       \centering
-      \begin{tcolorbox}[enhanced,center,width=0.94\linewidth,height=#1,valign=center,halign=center,
+      \begin{tcolorbox}[enhanced,center,width=0.94\linewidth,height=\simh,valign=center,halign=center,
           colback=white,colframe=white,boxrule=0pt,arc=1.5mm,
           overlay={\draw[dashed,gray!75,line width=0.9pt,rounded corners=2pt] (frame.south west) rectangle (frame.north east);}]
         \textbf{\color{gray!70!black}INSERT YOUR SIMULATION SCREENSHOT HERE}\\[3pt]
@@ -127,19 +150,21 @@
 % \exercise{Tiêu đề}{Keep|Adjust|Replace}{Bài gốc}
 \newcommand{\exercise}[3]{%
   \ifnum\value{exercise}>0 \clearpage\else\bigskip\fi   % bài 1 nằm ngay dưới mục N.3
-  \refstepcounter{exercise}%
+  \refstepcounter{exercise}\setcounter{simidx}{0}%
   \subsection*{Exercise \thechapter.\arabic{exercise}: #1}%
   \addcontentsline{toc}{subsection}{\protect\numberline{Ex~\thechapter.\arabic{exercise}}#1}%
-  \noindent\statusbadge{#2}\hfill{\small\itshape Original: #3 \quad|\quad LTspice file: \texttt{Lab\thechapter/Ex\twodigit{exercise}.asc}}\par\medskip}
+  \ifsolution   % nhãn trạng thái, bài gốc, tên file: chỉ in trong bản lời giải
+    \noindent\statusbadge{#2}\hfill{\small\itshape Original: #3 \quad|\quad LTspice file: \texttt{Lab\thechapter/Ex\twodigit{exercise}.asc}}\par\medskip
+  \fi}
 
 % \advexercise{Tiêu đề}{Kỹ thuật chính (.step, .meas, .temp, Monte Carlo, .four ...)}
 \newcommand{\advexercise}[2]{%
   \ifnum\value{advexercise}>0 \clearpage\else\bigskip\fi
-  \refstepcounter{advexercise}%
+  \refstepcounter{advexercise}\setcounter{simidx}{0}%
   \subsection*{Advanced Exercise \thechapter.A\arabic{advexercise}: #1}%
   \addcontentsline{toc}{subsection}{\protect\numberline{Adv~\thechapter.A\arabic{advexercise}}#1}%
   \noindent\tcbox[on line,colback=violet!70!black,colframe=violet!70!black,coltext=white,boxsep=1pt,left=4pt,right=4pt,top=1pt,bottom=1pt,arc=1mm]{\small\bfseries Advanced}%
-  \hfill{\small\itshape Technique: #2 \quad|\quad LTspice file: \texttt{Lab\thechapter/Adv\twodigit{advexercise}.asc}}\par\medskip}
+  \hfill{\small\itshape Technique: #2\ifsolution\ \quad|\quad LTspice file: \texttt{Lab\thechapter/Adv\twodigit{advexercise}.asc}\fi}\par\medskip}
 
 % Lý do thay đổi (chỉ in trong bản lời giải)
 \newcommand{\statusreason}[1]{\ifsolution\begin{tcolorbox}[colback=orange!6,colframe=orange!70!black,boxrule=0.6pt,arc=1mm,left=6pt,right=6pt,top=3pt,bottom=3pt,fonttitle=\bfseries\small,title=Reason for status (instructor only)]\small #1\end{tcolorbox}\fi}
@@ -156,11 +181,40 @@
 \newcommand{\dotline}[1]{\noindent #1\dotfill\par\vspace{0.8em}}
 \newcommand{\dotlines}[1]{\foreach \i in {1,...,#1}{\noindent\dotfill\par\vspace{1em}}}
 
-% \answerspace{n}: n dòng chấm để sinh viên điền (ẩn trong bản lời giải)
-\newcommand{\answerspace}[1]{\ifsolution\else\dotlines{#1}\fi}
+% \answerspace{n}: n dòng chấm để sinh viên điền (ẩn trong bản lời giải).
+% Mỗi dòng ghi vào .aux trang mà nó thực sự nằm. Ở lần biên dịch sau, nếu khối dòng chấm
+% bị tách và phần tràn sang trang mới <= 6 dòng thì bớt đúng số dòng đó, để cả khối nằm
+% gọn ở trang trước (không còn mẩu dòng chấm lẻ ở đầu trang mới). Cần biên dịch 2-3 lượt.
+\newcounter{ansblock}\newcounter{anslines}
+\makeatletter
+\def\ansmark#1#2{%
+  \@ifundefined{ansF@#1}{\expandafter\xdef\csname ansF@#1\endcsname{#2}%
+    \expandafter\xdef\csname ansL@#1\endcsname{#2}\expandafter\xdef\csname ansC@#1\endcsname{0}}{}%
+  \ifnum#2>\csname ansL@#1\endcsname\relax
+    \expandafter\xdef\csname ansL@#1\endcsname{#2}\expandafter\xdef\csname ansC@#1\endcsname{0}\fi
+  \expandafter\xdef\csname ansC@#1\endcsname{\the\numexpr\csname ansC@#1\endcsname+1\relax}}
+\def\ansused#1#2{\expandafter\xdef\csname ansU@#1\endcsname{#2}}
+\newcommand{\answerspace}[1]{\ifsolution\else\par
+  \stepcounter{ansblock}\edef\anskey{\arabic{ansblock}}%
+  \setcounter{anslines}{#1}%
+  \@ifundefined{ansU@\anskey}{}{\setcounter{anslines}{\csname ansU@\anskey\endcsname}}%
+  \@ifundefined{ansF@\anskey}{}{%
+    \ifnum\csname ansL@\anskey\endcsname>\csname ansF@\anskey\endcsname\relax
+      \ifnum\csname ansC@\anskey\endcsname<7
+        \ifnum\csname ansC@\anskey\endcsname<\value{anslines}%
+          \addtocounter{anslines}{-\csname ansC@\anskey\endcsname}\fi\fi\fi}%
+  \immediate\write\@auxout{\string\ansused{\anskey}{\arabic{anslines}}}%
+  \count@=0
+  \loop\ifnum\count@<\value{anslines}%
+    \advance\count@ by 1
+    \noindent\dotfill\par
+    \edef\ans@w{\write\@auxout{\string\ansmark{\anskey}{\noexpand\the\c@page}}}\ans@w
+    \vspace{1em}%
+  \repeat\fi}
+\makeatother
 
 % \ans{giá trị}: bản SV in ô trống, bản lời giải in giá trị
-\newcommand{\fillcell}{\rule{0pt}{1.4em}\rule{1.3cm}{0pt}}   % ô trống để sinh viên điền
+\newcommand{\fillcell}{\rule{0pt}{1.6em}\dotfill}   % ô trống: đường chấm kín bề rộng ô để sinh viên điền
 \newcommand{\ans}[1]{\ifsolution #1\else\fillcell\fi}
 
 % Môi trường lời giải: chỉ xuất hiện khi \solutiontrue
@@ -172,19 +226,52 @@
   \excludecomment{solution}
 \fi
 
-% Bảng so sánh lý thuyết -- mô phỏng
-%   \begin{comparison}{chú thích} \cmprow{Đại lượng}{Đơn vị}{LT}{MP}{Sai số} ... \end{comparison}
-\newenvironment{comparison}[1]{%
-  \def\cmpcaption{#1}%
-  \begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}%
-  \begin{tabular}{l c c c c}\toprule
-  \textbf{Quantity} & \textbf{Unit} & \textbf{Theory} & \textbf{Simulation} & \textbf{Error (\%)}\\\midrule}
-  {\bottomrule\end{tabular}\caption{\cmpcaption}\end{table}}
+% Bảng so sánh lý thuyết -- mô phỏng (rộng bằng lề trang)
+%   \begin{comparison}[n]{chú thích} \cmprow{Đại lượng}{Đơn vị}{LT}{MP}{Sai số} ... \end{comparison}
+%   [n] (tuỳ chọn): số dòng "Remarks" cho sinh viên ghi nhận xét ngay dưới bảng (chỉ in ở bản SV).
+%   Bảng, chú thích và phần Remarks nằm chung một khối nên không bị tách sang trang khác.
+\definecolor{cmphead}{HTML}{1F5FAD}
+\newcounter{cmplines}
+\newsavebox{\cmpbox}
+\makeatletter
+\newenvironment{comparison}[2][0]{%
+  \def\cmpcaption{#2}\setcounter{cmplines}{#1}%
+  \begin{table}[H]\centering
+  \setbox\cmpbox=\vbox\bgroup\hsize\linewidth\centering\renewcommand{\arraystretch}{1.35}%
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\centering\arraybackslash}p{\dimexpr0.10\linewidth-2\tabcolsep} *{3}{>{\centering\arraybackslash}p{\dimexpr0.21\linewidth-2\tabcolsep}}@{}}\toprule
+  \rowcolor{cmphead!10}\textbf{Quantity} & \textbf{Unit} & \textbf{Theory} & \textbf{Simulation} & \textbf{Error (\%)}\\\midrule}
+  {\bottomrule\end{tabular}\caption{\cmpcaption}%
+  \ifsolution\else\ifnum\value{cmplines}>0
+    \par\vspace{0.4em}{\raggedright\noindent\textbf{\color{cmphead}Remarks}\ \small\itshape(answer the questions of the exercise, compare theory and simulation, explain the deviations)\par}\vspace{0.6em}%
+    \dotlines{\value{cmplines}}%
+  \fi\fi
+  \egroup
+  \immediate\write\@auxout{\string\expandafter\string\gdef\string\csname\space cmpH@\cmpkey\string\endcsname{\the\dimexpr\ht\cmpbox+\dp\cmpbox\relax}\string\expandafter\string\gdef\string\csname\space cmpN@\cmpkey\string\endcsname{\arabic{simidx}}}%
+  \box\cmpbox
+  \end{table}}
+\makeatother
 \newcommand{\cmprow}[5]{#1 & #2 & \ans{#3} & \ans{#4} & \ans{#5}\\}
 
 % Ô ghi nhận xét
-\newtcolorbox{notebox}[2][]{enhanced,breakable,colback=gray!7,colframe=gray!65!black,fonttitle=\bfseries,
-  title={#2},boxrule=0.8pt,arc=1.5mm,left=8pt,right=8pt,top=6pt,bottom=6pt,#1}
+\definecolor{noteaccent}{HTML}{B8650A}
+\definecolor{notebg}{HTML}{FFF8EE}
+\newtcolorbox{notebox}[2][]{enhanced,breakable,colback=notebg,colframe=noteaccent!35,boxrule=0.5pt,arc=1.5mm,
+  borderline west={3.2pt}{0pt}{noteaccent},
+  title={\raisebox{-0.1ex}{$\bigstar$}\ #2},fonttitle=\sffamily\bfseries\footnotesize,coltitle=white,
+  attach boxed title to top left={xshift=10pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=noteaccent,colframe=noteaccent,boxrule=0pt,arc=1mm,left=5pt,right=6pt,top=1.5pt,bottom=1.5pt},
+  top=\dimexpr\tcboxedtitleheight/2+5pt\relax,bottom=6pt,left=10pt,right=8pt,before skip=10pt,after skip=8pt,#1}
+
+% Phím bấm dạng keycap: \keycap{R}, \keycap{Ctrl}+\keycap{R}
+\newcommand{\keycap}[1]{\tikz[baseline=(k.base)]{%
+  \node[draw=spiceaccent!55,fill=white,rounded corners=2pt,line width=0.5pt,inner xsep=3.5pt,inner ysep=2pt,
+        minimum width=1.6em,minimum height=1.35em,font=\sffamily\bfseries\small,text=spiceaccent!80!black](k){\strut #1};
+  \draw[spiceaccent!55,line width=1.2pt,line cap=round] ([xshift=2pt,yshift=-0.6pt]k.south west)--([xshift=-2pt,yshift=-0.6pt]k.south east);}}
+% Thẻ nhóm phím tắt: \begin{keycard}{Tiêu đề} \keyrow{\keycap{R}}{resistor} ... \end{keycard}
+\newtcolorbox{keycard}[1]{enhanced,colback=spicebg,colframe=spiceaccent!35,boxrule=0.5pt,arc=1.5mm,
+  title={#1},fonttitle=\sffamily\bfseries\small,coltitle=white,colbacktitle=spiceaccent,
+  left=8pt,right=6pt,top=5pt,bottom=5pt,height fill=false}
+\newcommand{\keyrow}[2]{\noindent\makebox[5.8em][l]{#1}\ #2\par\vspace{3pt}}
 
 % Mẹo LTspice
 \newtcolorbox{tipbox}{enhanced,breakable,colback=green!4,colframe=green!45!black,fonttitle=\bfseries,

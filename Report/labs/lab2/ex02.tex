@@ -27,14 +27,13 @@ Connect $V_1$, three \texttt{1N4148} diodes, and $R_1$ in series to ground. Labe
 \simfig{ex02_sim}{Simulation result of Exercise 2.2}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.2}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 2.2}
 \cmprow{$V_{D1}$}{V}{0.7223}{0.6826}{5.49}
 \cmprow{$V_{D2}$}{V}{0.7223}{0.6826}{5.49}
 \cmprow{$V_{D3}$}{V}{0.7223}{0.6826}{5.49}
 \cmprow{$V_{R1}$}{V}{7.8331}{7.9521}{1.52}
 \cmprow{$I_D$}{mA}{7.8331}{7.9521}{1.52}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 Small deviations occur because $V_F = 0.7223\text{ V}$ is a fixed constant approximation (originally matched to PSpice's \texttt{Dbreak}), whereas LTspice's \texttt{1N4148} computes the exact exponential voltage drop corresponding to the actual forward current $I_D$ via its SPICE parameters ($I_s$, $N$, $R_s$).
 \end{solution}

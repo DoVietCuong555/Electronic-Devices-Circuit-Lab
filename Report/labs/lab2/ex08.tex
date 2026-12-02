@@ -43,7 +43,7 @@ Place a \texttt{zener} symbol for $D_2$ (cathode at \texttt{out}), rename its mo
 \simfig{ex08_sim}{Simulation result of Exercise 2.8}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.8}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 2.8}
 \cmprow{$I_{R_S}$ ($8\text{ V}$)}{mA}{15.00}{14.89}{0.72}
 \cmprow{$I_L$ ($8\text{ V}$)}{mA}{3.333}{3.348}{0.43}
 \cmprow{$I_Z$ ($8\text{ V}$)}{mA}{11.67}{11.54}{1.05}
@@ -57,7 +57,6 @@ Place a \texttt{zener} symbol for $D_2$ (cathode at \texttt{out}), rename its mo
 \cmprow{$P_{R_S}$ ($12\text{ V}$)}{mW}{245.0}{241.7}{1.35}
 \cmprow{$P_Z$ ($12\text{ V}$)}{mW}{158.3}{158.5}{0.09}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The ideal Zener model assumes a perfectly constant $V_Z = 5.0\text{ V}$, whereas the SPICE diode breakdown curve has a small nonzero dynamic slope around \texttt{BV = 5} and \texttt{IBV = 5m}, causing $V_L$ to increase slightly above $5.0\text{ V}$ at higher Zener current ($V_{CC} = 12\text{ V}$).
 \end{solution}

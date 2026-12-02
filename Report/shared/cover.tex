@@ -1,4 +1,6 @@
-% Trang bìa dùng chung. Mỗi file gốc định nghĩa trước khi \input:
+% Trang bìa dùng chung. Mặc định: bìa tiếng Anh, chỉ có tên giảng viên (manual, solutions,
+%   install guide). report.tex đặt \vncovertrue -> bìa tiếng Việt có thành viên nhóm.
+% Mỗi file gốc định nghĩa trước khi \input:
 %   \coverKind   (vd. BÀI TẬP LỚN -- DỰ ÁN 3)
 %   \coverTitle  (tiêu đề lớn)
 %   \coverSub    (tiêu đề phụ, in nghiêng)
@@ -10,9 +12,15 @@
   \end{tikzpicture}
   \vspace{0.25cm}
   \begin{center}
-    \textbf{ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH}\\[0.05cm]
-    \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\[0.05cm]
-    \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+    \ifvncover
+      \textbf{ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH}\\[0.05cm]
+      \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\[0.05cm]
+      \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+    \else
+      \textbf{VIETNAM NATIONAL UNIVERSITY -- HO CHI MINH CITY}\\[0.05cm]
+      \textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY}\\[0.05cm]
+      \textbf{FACULTY OF COMPUTER SCIENCE AND ENGINEERING}
+    \fi
   \end{center}
   \vspace{0.45cm}
   \begin{center}
@@ -21,8 +29,12 @@
   \vspace{0.45cm}
   \begin{center}
     \begin{tabular}{c}
-      \textbf{{\Large \MakeUppercase{\courseName}\ (\courseCode)}} \\[0.1cm]
-      \textit{\courseNameEN}                                    \\
+      \ifvncover
+        \textbf{{\Large \MakeUppercase{\courseName}\ (\courseCode)}} \\[0.1cm]
+        \textit{\courseNameEN}                                    \\
+      \else
+        \textbf{{\Large \MakeUppercase{\courseNameEN}\ (\courseCode)}} \\[0.1cm]
+      \fi
       \hline
       \\
       \textbf{{\large \coverKind}}                               \\[0.3cm]
@@ -34,18 +46,28 @@
 
     \vspace{1cm}
     \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{r l l}
-      \textbf{GVHD:} & \multicolumn{2}{l}{\lecturer}                 \\
-      \textbf{Lớp:}  & \multicolumn{2}{l}{\className\ -- \semester}  \\[0.3cm]
-      \textbf{SVTH:} & \textit{Họ và tên} & \textit{MSSV}           \\
-                     & \memA              & \idA                    \\
-                     & \memB              & \idB                    \\
-                     & \memC              & \idC                    \\
-    \end{tabular}
+    \ifvncover
+      \begin{tabular}{r l l}
+        \textbf{GVHD:} & \multicolumn{2}{l}{\lecturer}                 \\
+        \textbf{Lớp:}  & \multicolumn{2}{l}{\className\ -- \semester}  \\[0.3cm]
+        \textbf{SVTH:} & \textit{Họ và tên} & \textit{MSSV}           \\
+                       & \memA              & \idA                    \\
+                       & \memB              & \idB                    \\
+                       & \memC              & \idC                    \\
+      \end{tabular}
+    \else
+      \begin{tabular}{r l}
+        \textbf{Lecturer:} & \lecturerEN \\
+      \end{tabular}
+    \fi
   \end{center}
   \vfill
   \begin{center}
-    \textbf{TP. HỒ CHÍ MINH, \coverDate}
+    \ifvncover
+      \textbf{TP. HỒ CHÍ MINH, \coverDate}
+    \else
+      \textbf{HO CHI MINH CITY, \coverDateEN}
+    \fi
   \end{center}
   \vspace{1.2cm}
 \end{titlepage}

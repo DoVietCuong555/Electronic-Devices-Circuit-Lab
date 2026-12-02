@@ -2,7 +2,7 @@
 \advexercise{BJT Differential Amplifier with Current Mirror Tail}{\texttt{.op}, \texttt{.ac}, \texttt{.meas}}
 
 \task{Construct the BJT differential amplifier biased by a current-mirror tail
-source shown in \texttt{Lab3/Adv01.asc} ($V_{CC} = +12\,\mathrm{V}$,
+source shown in \texttt{Lab3/\allowbreak Adv01.asc} ($V_{CC} = +12\,\mathrm{V}$,
 $V_{EE} = -12\,\mathrm{V}$, $R_{\text{ref}} = 23.3\,\mathrm{k}\Omega$,
 $R_{C1} = R_{C2} = 5\,\mathrm{k}\Omega$, and matched \texttt{QLAB} transistors):
 \begin{enumerate}[itemsep=2pt]
@@ -111,7 +111,7 @@ the single-ended common-mode gain and $\mathrm{CMRR}$ are:
 measurement outputs for Lab~3 Advanced Exercise~01.}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs.\ simulation, Advanced Exercise 3.A1}
+\begin{comparison}[4]{Theory vs.\ simulation, Advanced Exercise 3.A1}
 \cmprow{Mirror Reference Current $I_{C3}$}{mA}{0.977}{0.977}{0.00}
 \cmprow{Mirrored Tail Current $I_{C4}$}{mA}{1.079}{1.080}{0.09}
 \cmprow{Quiescent Collector Current $I_{C1}, I_{C2}$}{mA}{0.534}{0.535}{0.19}
@@ -121,7 +121,6 @@ measurement outputs for Lab~3 Advanced Exercise~01.}
 \cmprow{Single-Ended Common-Mode Gain $A_{cm,\text{single}}$}{dB}{-32.31}{-32.41}{0.31}
 \cmprow{Common-Mode Rejection Ratio $\mathrm{CMRR}$}{dB}{66.36}{66.46}{0.15}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 \begin{itemize}
   \item \textbf{Role of the active current mirror:} Replacing a passive emitter

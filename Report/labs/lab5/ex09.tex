@@ -65,14 +65,13 @@ Without D1 the current can only charge $C_{DS}$:
 \simfig{ex09_sim}{Load current and drain voltage of Exercise 5.9 with and without the flyback diode}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 5.9 (with D1)}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 5.9 (with D1)}
 \cmprow{$I_{\mathrm{on}}$}{mA}{119}{$\approx 119$}{$\approx 0$}
 \cmprow{$\tau_{\mathrm{on}}$}{$\mu$s}{99}{$\approx 100$}{$\approx 1$}
 \cmprow{$\tau_{\mathrm{off}}$}{$\mu$s}{100}{$\approx 90$}{$\approx 10$}
 \cmprow{$V_{DS(\mathrm{peak})}$ with D1}{V}{12.7}{$\approx 12.9$}{$\approx 1.6$}
 \cmprow{$V_{DS(\mathrm{peak})}$ without D1, $C_{DS}=1$\,nF}{V}{388}{$\approx 379$}{$\approx 2.3$}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The decay is not exactly exponential because the diode voltage is not constant, and the peak $V_{DS}$ depends on the
 \texttt{1N4148} model at about 120\,mA. Without D1 the simulated peak is lower than the lossless estimate because

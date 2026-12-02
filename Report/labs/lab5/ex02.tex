@@ -42,7 +42,7 @@ For $V_{DS} < V_{DS(\mathrm{sat})}$ the device is in the ohmic region; above it 
 \begin{enumerate}[itemsep=2pt]
   \item Replace the sweep of Exercise 5.1 by the nested sweep below: $V_2$ is the inner (primary) sweep, $V_3$ the outer one.
   \item Plot \texttt{Id(J1)}; LTspice draws one curve per value of $V_3$. Because of $R_1$, the drain voltage is
-        $V_{DS} = V_2 - R_1 I_D$, not $V_2$: label the drain wire \texttt{d} (\textit{F4}, \textit{Label Net}) and change the x-axis to \texttt{V(d)}
+        $V_{DS} = V_2 - R_1 I_D$, not $V_2$: label the drain wire \texttt{d} (\texttt{N}, \textit{Place Netname}) and change the x-axis to \texttt{V(d)}
         (right-click the x-axis label) so that the axis shows $V_{DS}$.
   \item Read $I_D$ at $V_{DS} = 5$\,V on each curve and the knee of the $V_{GS}=0$ curve.
 \end{enumerate}
@@ -53,14 +53,13 @@ For $V_{DS} < V_{DS(\mathrm{sat})}$ the device is in the ohmic region; above it 
 \simfig{ex02_sim}{Output characteristics $I_D(V_{DS})$ of Exercise 5.2}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 5.2}
+\begin{comparison}[4]{Theory vs. simulation, Exercise 5.2}
 \cmprow{$I_D$ ($V_{GS}=0$, $V_{DS}=5$\,V)}{mA}{4.00}{4.00}{0.0}
 \cmprow{$I_D$ ($V_{GS}=-0.5$\,V)}{mA}{2.25}{2.25}{0.0}
 \cmprow{$I_D$ ($V_{GS}=-1$\,V)}{mA}{1.00}{1.00}{0.0}
 \cmprow{$I_D$ ($V_{GS}=-1.5$\,V)}{mA}{0.25}{0.25}{0.0}
 \cmprow{$V_{DS(\mathrm{sat})}$ ($V_{GS}=0$)}{V}{2.0}{$\approx 2.0$}{$\approx 0$}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 The saturation currents read on the plateaus (4.0, 2.25, 1.0 and 0.25\,mA) match Shockley's equation, and the
 curves for $V_{GS} = -2$, $-2.5$ and $-3$\,V stay at zero, which confirms $V_P = -2$\,V. The knees of the curves lie at

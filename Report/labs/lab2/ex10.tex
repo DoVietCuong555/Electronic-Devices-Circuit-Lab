@@ -35,12 +35,11 @@ K1 L1 L2 1
 \simfig{ex10_sim_3}{Simulation result of Exercise 2.10 Step 3}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 2.10}
+\begin{comparison}[6]{Theory vs. simulation, Exercise 2.10}
 \cmprow{$V_o$ (avg)}{V}{5.00}{5.000}{0.00}
 \cmprow{$I_L$}{mA}{5.00}{5.000}{0.00}
 \cmprow{$V_{r(\text{p-p})}$}{mV}{$< 50$}{1.33}{--}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
 In the final stage, the \texttt{LT1076-5} regulates the steady-state output to $V_o = 4.9999\text{ V}$ ($I_L = 5.000\text{ mA}$), matching the $5.00\text{ V}$ target with less than $0.002\%$ error. Combining $L_3 = 33\ \mu\text{H}$, the \texttt{1N5819} catch diode, and $C_2 = 220\ \mu\text{F}$ reduces the output ripple from $\approx 1.4\text{ V}$ (Stage~1 without inductor) down to $1.33\text{ mV}$, while the \texttt{DZ5V1} Zener clamps the startup overshoot from $\approx 9.5\text{ V}$ (Stage~2) down to $\approx 5.25\text{ V}$ without loading the regulated $5.0\text{ V}$ rail.
 \end{solution}

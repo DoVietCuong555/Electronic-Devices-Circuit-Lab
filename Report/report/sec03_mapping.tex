@@ -1,16 +1,93 @@
 \section{Ánh xạ PSpice for TI $\rightarrow$ LTspice}
-\hint{Hoàn thiện Bảng 2 của Phần A theo phiên bản LTspice thực tế, bổ sung các thao tác nhóm phát hiện thêm. (Phụ trách: \memA)}
+
+Bảng~\ref{tab:mapping} hoàn thiện Bảng~2 của đề theo LTspice \ltspiceVersion{} (Windows 10/11 x64), có bổ sung các thao tác nhóm gặp khi xây dựng lại 6 bài lab. Các thao tác được chia thành 9 nhóm theo thứ tự sinh viên gặp khi làm bài: từ tạo file, vẽ mạch, chọn linh kiện và mô hình, đến chạy phân tích, đọc kết quả, đo đạc, xuất dữ liệu và xử lý lỗi. Cột \textbf{Lab} ghi các lab của tài liệu mới có dùng thao tác đó. Bản rút gọn tiếng Anh được đặt ở Appendix~B của Lab Manual (\textit{LTspice Quick Reference}).
+
 \renewcommand{\arraystretch}{1.3}
-\begin{longtable}{>{\raggedright}p{0.05\linewidth} >{\raggedright}p{0.25\linewidth} >{\raggedright}p{0.3\linewidth} p{0.28\linewidth}}
-\caption{Bảng ánh xạ thao tác PSpice for TI $\rightarrow$ LTspice}\\
+\newcommand{\mapgroup}[1]{\multicolumn{5}{l}{\cellcolor{gray!15}\textbf{#1}} \\}
+\begin{longtable}{>{\raggedright}p{0.035\linewidth} >{\raggedright}p{0.18\linewidth} >{\raggedright}p{0.29\linewidth} >{\raggedright}p{0.285\linewidth} >{\raggedright\arraybackslash}p{0.06\linewidth}}
+\caption{Bảng ánh xạ thao tác PSpice for TI $\rightarrow$ LTspice}\label{tab:mapping}\\
 \toprule
-\textbf{\#} & \textbf{PSpice for TI} & \textbf{LTspice} & \textbf{Ghi chú} \\ \midrule
+\textbf{\#} & \textbf{PSpice for TI} & \textbf{LTspice} & \textbf{Ghi chú} & \textbf{Lab} \\ \midrule
 \endfirsthead
 \toprule
-\textbf{\#} & \textbf{PSpice for TI} & \textbf{LTspice} & \textbf{Ghi chú} \\ \midrule
+\textbf{\#} & \textbf{PSpice for TI} & \textbf{LTspice} & \textbf{Ghi chú} & \textbf{Lab} \\ \midrule
 \endhead
-1 & \todo{} & & \\
-2 & & & \\
-3 & & & \\
+\midrule \multicolumn{5}{r}{\small\itshape (tiếp trang sau)} \\
+\endfoot
 \bottomrule
+\endlastfoot
+%
+\mapgroup{A. Project, file và chạy mô phỏng}
+1 & Project + Simulation Profile & File schematic \texttt{.asc} + lệnh mô phỏng (SPICE directive) & Không có khái niệm project: mỗi mạch là một file \texttt{.asc}. Lệnh mô phỏng đặt trực tiếp trên schematic dưới dạng text (phím \texttt{.}, dấu chấm). & 1--5 \\
+2 & Edit Simulation Profile & Hộp thoại \textit{Configure Analysis} (phím \texttt{A}) & Chọn tab kiểu phân tích, LTspice sinh lệnh để đặt lên schematic. Muốn sửa lệnh: chuột phải lên dòng lệnh. & 1--5 \\
+3 & Run & \textit{Run/Pause Simulation} (\texttt{Alt+R}); dừng: \textit{Stop Simulation} (\texttt{Alt+S}) & Kết quả lưu ở \texttt{.raw}, nhật ký ở \texttt{.log}, cùng thư mục với \texttt{.asc}. & 1--5 \\
+4 & Output File & \textit{View SPICE Output Log} (\texttt{Ctrl+L}) & Chứa kết quả \texttt{.meas}, \texttt{.four}, cảnh báo và thông báo lỗi. & 1--5 \\
+%
+\mapgroup{B. Vẽ schematic}
+5 & Place Part (\texttt{P}) & \textit{Place Component} (\texttt{P}); phím riêng: \texttt{V} (nguồn áp), \texttt{I} (nguồn dòng), \texttt{R}, \texttt{C}, \texttt{L}, \texttt{D} & Cùng phím \texttt{P} như PSpice. Ô tìm kiếm trong cửa sổ chọn linh kiện tìm theo tên. & 1--5 \\
+6 & Place Wire (\texttt{W}) & \textit{Draw Wire} (\texttt{W}) & Nhấp một lần để bắt đầu, nhấp lần nữa để kết thúc đoạn dây; giữ \texttt{Ctrl} để vẽ dây xiên. & 1--5 \\
+7 & Place Ground (\texttt{0}/\texttt{GND}) & \textit{Ground} (\texttt{G}) & Ký hiệu GND chính là node 0. Mạch không có GND sẽ báo lỗi. & 1--5 \\
+8 & Net Alias & \textit{Place Netname} (\texttt{N}) & Đặt tên node (vd. \texttt{out}) để probe và viết \texttt{.meas} gọn hơn. & 1--5 \\
+9 & Rotate / Mirror & \texttt{Ctrl+R} / \texttt{Ctrl+E} khi đang đặt hoặc di chuyển linh kiện & Di chuyển: \textit{Move} (\texttt{M}); kéo giữ dây nối: \textit{Stretch} (\texttt{S}). & 1--5 \\
+10 & Place Text & \textit{Place Comment Text} (\texttt{T}) & Comment không được mô phỏng. Lệnh phải đặt bằng \textit{Place SPICE Directive} (\texttt{.}); \texttt{Shift}+bấm chuột trái lên dòng chữ để chuyển qua lại giữa comment và directive. & 1--5 \\
+11 & Zoom, Delete, Undo & \textit{Zoom Area} (\texttt{Z}), \textit{Zoom Out} (\texttt{Shift+Z}), \textit{Zoom to Fit} (\texttt{Space}); xoá: \texttt{Backspace}/\texttt{Del}; nhân bản: \texttt{Ctrl+C}; \textit{Undo}/\textit{Redo}: \texttt{Ctrl+Z}/\texttt{Ctrl+Shift+Z} & Bật/tắt lưới: \texttt{Ctrl+G}. Sửa nhanh giá trị hoặc chữ: \texttt{Ctrl}+bấm chuột phải. & 1--5 \\
+%
+\mapgroup{C. Linh kiện và nguồn}
+12 & R, C, L & \texttt{res}, \texttt{cap}, \texttt{ind}; sửa giá trị bằng chuột phải lên linh kiện & Hậu tố \texttt{meg} là mega; \texttt{M} và \texttt{m} đều là milli. & 1--5 \\
+13 & VDC, IDC & \texttt{voltage}, \texttt{current} & Chiều dương của dòng \texttt{I(V1)} đi vào cực $+$ của nguồn. & 1--5 \\
+14 & VSIN, VPULSE & Lấy linh kiện \texttt{voltage}, chuột phải chọn \textit{Advanced} $\rightarrow$ hàm \textit{SINE} hoặc \textit{PULSE} & Khác PSpice có sẵn linh kiện riêng. Cú pháp: \texttt{SINE(Voff Vamp Freq)}, \texttt{PULSE(V1 V2 Td Tr Tf Ton Tper)}. & 2--5 \\
+15 & VAC & Nguồn \texttt{voltage} $\rightarrow$ \textit{Advanced} $\rightarrow$ \textit{Small signal AC analysis}: \textit{AC Amplitude} = 1 & Biên độ AC nằm chung trong nguồn V; một nguồn có thể vừa có \texttt{SINE} vừa có \texttt{AC 1}. & 3, 4 \\
+16 & VCVS / CCCS / VCCS / CCVS & Nguồn phụ thuộc \texttt{E} (VCVS), \texttt{F} (CCCS), \texttt{G} (VCCS), \texttt{H} (CCVS) & Nhấn \texttt{P} để mở cửa sổ chọn linh kiện. Với \texttt{F}, \texttt{H}: dòng điều khiển là dòng qua một nguồn áp (có thể đặt nguồn 0\,V làm điểm đo). & 1 \\
+17 & ABM (nguồn hành vi) & Nguồn hành vi \texttt{B} (\textit{Arbitrary Behavioral Source}): \texttt{bv}, \texttt{bi} & Vd. \texttt{B1 out 0 V=2*V(a)}; dùng mô phỏng phần thu quang của optocoupler. & 3, 4 \\
+18 & Biến áp & Hai cuộn \texttt{ind} + lệnh ghép \texttt{K1 L1 L2 1} & Tỉ số vòng $n = \sqrt{L_1/L_2}$; chú ý chấm cực tính trên ký hiệu cuộn dây. & 2 \\
+19 & Công tắc (Sw\_tClose, Sw\_tOpen) & \texttt{sw} + \texttt{.model SW1 SW(Ron=\dots{} Roff=\dots{} Vt=\dots)} & Điều khiển bằng nguồn áp (vd. \texttt{PULSE}) thay cho thời điểm đóng/mở cố định. & 5 \\
+%
+\mapgroup{D. Mô hình linh kiện}
+20 & Dbreak, mô hình TI & Linh kiện \texttt{D}, chuột phải chọn \textit{Pick New Diode} để dùng mô hình có sẵn; hoặc dùng lệnh \texttt{.include} / \texttt{.lib} & Mô hình PSpice mã hoá của TI thường không tương thích, nên thay bằng linh kiện của Analog Devices/Linear Technology. & 2 \\
+21 & D1N4148, Q2N3904, Q2N3906 & \textit{Pick New \dots} $\rightarrow$ \texttt{1N4148}, \texttt{2N3904}, \texttt{2N3906} & Tên mô hình trong LTspice không có tiền tố \texttt{D}, \texttt{Q} như PSpice. & 2, 3 \\
+22 & Mô hình tự khai báo (Edit PSpice Model) & Lệnh \texttt{.model} trên schematic, vd. \texttt{.model DZ5V1 D(BV=5.1)} & Nhóm dùng cho Zener, LED, BJT, JFET và MOSFET khi thư viện không có mô hình phù hợp. & 2, 3, 5 \\
+23 & MOSFET kênh có sẵn & \texttt{nmos} + \texttt{.model DM NMOS(VTO=\dots)} với $V_{TO} < 0$ & Thư viện LTspice hầu như không có MOSFET kênh có sẵn nên phải tự khai báo. & 5 \\
+24 & Op-amp LM358 (TI) & Linh kiện \texttt{opamp} (thư mục \textit{Opamps}) + \texttt{.lib opamp.sub}, hoặc op-amp của ADI trong thư viện & \texttt{opamp.sub} là mô hình tuyến tính, không bão hoà; Schmitt trigger dùng \texttt{.subckt} hành vi có bão hoà (Lab~4 Ex10). Xem câu [4]. & 4 \\
+25 & LM2596\_\allowbreak 5P0\_\allowbreak TRANS & IC buck \texttt{LT1076-5} (thư viện \textit{PowerProducts}) & Mô hình TI mã hoá không chạy được; bài thay thế Lab~2 Ex10. Xem câu [5]. & 2 \\
+26 & Optocoupler & LED + nguồn \texttt{B} + BJT thu quang (\texttt{.model} tự khai báo) & Mô hình tương đương cho Lab~3 Ex10. & 3 \\
+27 & Nhập mô hình ngoài, tạo part & \texttt{.lib file.lib} hoặc \texttt{.include}; tạo symbol: mở file \texttt{.lib}, chuột phải dòng \texttt{.subckt} $\rightarrow$ \textit{Create Symbol} & Dùng đường dẫn tương đối, để file trong thư mục \texttt{lib/} của bộ \texttt{.asc}. & 4 \\
+%
+\mapgroup{E. Kiểu phân tích}
+28 & Bias Point, Enable Voltage/Current Bias Display & Lệnh \texttt{.op}; di chuột lên dây/linh kiện, hoặc chuột phải chọn \textit{Place .op Data Label} & Sau khi chạy, LTspice mở cửa sổ văn bản liệt kê điện áp các node và dòng qua các nhánh. & 1--5 \\
+29 & DC Sweep & \texttt{.dc} $\langle$\textit{nguồn}$\rangle$ $\langle$\textit{bắt đầu}$\rangle$ $\langle$\textit{kết thúc}$\rangle$ $\langle$\textit{bước}$\rangle$ & Cấu hình qua hộp thoại \textit{Configure Analysis} (\texttt{A}), tab \textit{DC sweep}. & 2, 3, 5 \\
+30 & Nested DC Sweep & \texttt{.dc V1 \dots{} V2 \dots} (hai nguồn trong một lệnh) & Nguồn ghi trước là trục x. Dùng vẽ họ đặc tuyến I--V của JFET/BJT. & 3, 5 \\
+31 & Parametric Sweep & \texttt{.step param R list \dots} hoặc \texttt{.step param R 1k 10k 1k} & Đặt giá trị linh kiện là \texttt{\{R\}}. Có thể thêm \texttt{.param R=1k} làm giá trị mặc định khi tắt \texttt{.step}. & 1--5 \\
+32 & Time Domain (Transient) & \texttt{.tran 0} $\langle$\textit{thời gian dừng}$\rangle$ \texttt{0} $\langle$\textit{bước tối đa}$\rangle$ & Đặt bước thời gian tối đa (\textit{Maximum Timestep}) nhỏ với mạch chỉnh lưu, chuyển mạch để đồ thị mượt và đỉnh dòng đúng. Xem câu [7]. & 2--5 \\
+33 & AC Sweep & \texttt{.ac dec} $\langle$\textit{số điểm/decade}$\rangle$ $\langle f_{\text{đầu}}\rangle$ $\langle f_{\text{cuối}}\rangle$ & Nguồn áp/dòng phải có biên độ AC (\textit{AC Amplitude} = 1). & 3, 4 \\
+34 & Temperature Analysis & \texttt{.temp 0 27 75} hoặc \texttt{.step temp -25 100 25} & Nhiệt độ mặc định là 27\,°C. & 3, 4 \\
+35 & Initial Condition (IC1, IC2) & \texttt{.ic V(out)=0} & Đặt điều kiện đầu cho tụ hoặc node trong \texttt{.tran}. & 4, 5 \\
+36 & Monte Carlo & Giá trị \texttt{\{mc(1k,0.05)\}} + \texttt{.step param run 1 50 1} & Không có hộp thoại riêng; dùng cho bài nâng cao về sai số linh kiện. & -- \\
+37 & Fourier Analysis & \texttt{.four} $\langle$\textit{tần số}$\rangle$ \texttt{V(out)} (đi cùng \texttt{.tran}) & Kết quả, kể cả THD, nằm trong SPICE Output Log. & -- \\
+%
+\mapgroup{F. Hiển thị kết quả}
+38 & Trace $\rightarrow$ Add Trace, Voltage/Current Marker & Bấm chuột trái lên nút (đo áp) hoặc lên linh kiện (đo dòng) & Đồ thị hiện trong cửa sổ \textit{Waveform} ngay sau khi chạy. & 1--5 \\
+39 & Add Trace kèm biểu thức & \textit{Add Trace} (\texttt{A}) trong cửa sổ Waveform, nhập vd. \texttt{V(out)/V(in)} & Dùng cho hàm truyền, công suất, tỉ số dòng. & 2--5 \\
+40 & Differential Voltage Marker & Bấm và kéo đầu đo từ node này sang node kia & Đồ thị là hiệu điện thế giữa hai node. & 2 \\
+41 & Add Plot to Window & \textit{Add Pane Above} (\texttt{P}) / \textit{Add Pane Below} (\texttt{B}) trong cửa sổ Waveform & Tách áp và dòng ra hai khung để dễ đọc. & 2--5 \\
+42 & Cursor & Bấm chuột trái vào tên trace, hoặc \textit{Place trace cursor} (\texttt{C}); xoá hết cursor: \texttt{Shift+C} hoặc \texttt{Esc} & Phím mũi tên nhảy cursor sang điểm dữ liệu kế tiếp. Cửa sổ cursor hiện tọa độ và hiệu giữa hai cursor. & 1--5 \\
+43 & Average, RMS & \texttt{Ctrl} + bấm vào tên trace & Tính trên khoảng đang hiển thị của trục x. & 2 \\
+44 & Power Marker & \texttt{Alt} + bấm vào linh kiện & Vẽ công suất tức thời tiêu thụ trên linh kiện. & 1, 5 \\
+45 & Trục log, đổi biến trục x & Chuột phải lên trục cần chỉnh; co giãn trục y: \textit{Vertically Autorange} (\texttt{Ctrl+Y}) & Đồ thị \texttt{.ac} mặc định có trục tần số log. & 3, 4 \\
+%
+\mapgroup{G. Đo đạc tự động}
+46 & Đọc giá trị bằng cursor & \texttt{.meas DC Id FIND I(D1) AT=1} & Lệnh \texttt{.meas} (đặt bằng phím \texttt{.}) tự động đo và ghi vào SPICE Output Log để so sánh với lý thuyết. & 1--5 \\
+47 & Measurement Max, Min, Peak-to-Peak & \texttt{.meas TRAN Vr PP V(out) FROM=10m TO=20m}; tương tự \texttt{MAX}, \texttt{MIN}, \texttt{AVG}, \texttt{RMS} & Dùng tính độ gợn của mạch chỉnh lưu. & 2--5 \\
+48 & Đo thời điểm, tần số cắt & \texttt{.meas AC f3dB WHEN mag(V(out))=0.707} & Kiểu \texttt{WHEN} và \texttt{TRIG}/\texttt{TARG} dùng cho ngưỡng Schmitt trigger, thời gian chuyển mạch. & 3--5 \\
+49 & Tính sai số với lý thuyết & \texttt{.meas err PARAM (Id-1m)/1m*100} & Tính sai số \% ngay trong LTspice. Xem câu [8]. & 1--5 \\
+%
+\mapgroup{H. Xuất dữ liệu}
+50 & Copy to Clipboard (xuất dữ liệu) & \textit{File} $\rightarrow$ \textit{Export data as text\dots} từ cửa sổ đồ thị \textit{Waveform} & Xuất ra file \texttt{.txt} (phân cách bằng tab) để xử lý bằng Python/Excel. & 1--5 \\
+51 & Lưu cấu hình đồ thị & \textit{Save Plot Settings} (\texttt{Ctrl+S} khi đang ở cửa sổ Waveform); mở: \texttt{O}; nạp lại: \texttt{Ctrl+Space} & File \texttt{.plt} cùng tên với \texttt{.asc} được tự nạp lại lần chạy sau. & 1--5 \\
+%
+\mapgroup{I. Lỗi thường gặp (thông báo PSpice $\rightarrow$ thông báo LTspice $\rightarrow$ cách xử lý)}
+52 & Floating node / no DC path to ground & \textit{Singular matrix} & Thêm GND, bảo đảm mọi node có đường DC về đất (vd. tụ nối tiếp cần điện trở song song lớn). & 1--5 \\
+53 & Convergence problem & \textit{Analysis failed: Gmin/Source stepping failed} & Kiểm tra lại mạch và mô hình; giảm bước, thêm \texttt{.options} hoặc \texttt{.ic}. & 3, 5 \\
+54 & Time step too small & \textit{Time step too small} & Giảm bước thời gian tối đa, thêm thời gian sườn khác 0 cho nguồn \texttt{PULSE}. & 2, 5 \\
+55 & Model not found & \textit{Unknown model} / \textit{Unknown subcircuit} & Kiểm tra tên mô hình, lệnh \texttt{.lib} và đường dẫn tương đối. & 2, 4 \\
+56 & -- & Giá trị \texttt{1M} cho kết quả sai & \texttt{M} là milli; dùng \texttt{1meg} cho mega. & 1--5 \\
 \end{longtable}
