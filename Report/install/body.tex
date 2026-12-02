@@ -54,29 +54,30 @@ Linux & The Windows \texttt{LTspice64.msi} runs under \textbf{Wine} (version 9 o
 \end{table}
 
 % =====================================================================
+\newpage
 \section{Windows}\label{sec:win}
 The steps below are for Windows 10/11, 64-bit (x64).
 
-\subsection{Step W1: Copy the installation package to the computer}\label{st:W1}
+\subsection{Step 1: Copy the installation package to the computer}
 Copy the \textbf{whole package folder} (for example from a USB drive) to a folder on the computer, such as
 \texttt{C:\textbackslash Install}. Do not copy only the \texttt{.msi} file: the folder \texttt{lib} is also needed in Section~\ref{sec:lib}.
 
-\subsection{Step W2: Start the installer}\label{st:W2}
+\subsection{Step 2: Start the installer}
 Double-click \texttt{LTspice64.msi}. If Windows asks for permission to make changes, click \textit{Yes}
 (administrator rights are required). The \textit{LTspice Setup Wizard} opens. Click \textit{Next}.
 \installfig{install_1}{Welcome screen of the LTspice Setup Wizard}
 
-\subsection{Step W3: Choose the installation folder}
+\subsection{Step 3: Choose the installation folder}
 The wizard shows the folder where LTspice will be installed (in the figure below:
 \texttt{P:\textbackslash ADI\textbackslash LTspice\textbackslash}). Keep the proposed folder, or click
 \textit{Browse\ldots} to choose another one, then click \textit{Install}.
 \installfig{install_2}{Select Installation Folder}
 
-\subsection{Step W4: Wait for the installation to finish}
+\subsection{Step 4: Wait for the installation to finish}
 The installer copies the program and the LTspice libraries (component models and examples).
 No network connection is needed. Wait until the last page appears.
 
-\subsection{Step W5: Finish}\label{st:W5}
+\subsection{Step 5: Finish}
 The last page, \textit{Completing the LTspice Setup Wizard}, confirms that the installation is done.
 Tick \textit{Launch LTspice} if you want to start the program immediately, then click \textit{Finish}.
 \installfig{install_3}{Installation completed on a computer without Internet}
@@ -89,15 +90,15 @@ This is only a notice. The libraries \emph{are} installed from the package, so L
 To bring the libraries up to date without Internet, follow Section~\ref{sec:lib}.
 \end{notebox}
 
-\subsection{Step W6: Start LTspice and check the version}
+\subsection{Step 6: Start LTspice and check the version}
 \begin{enumerate}[itemsep=2pt]
-  \item Open LTspice from the Start menu (or tick \textit{Launch LTspice} in Step~W5).
+  \item Open LTspice from the Start menu (or tick \textit{Launch LTspice} in Step~5).
   \item Check that the program opens without asking for an Internet connection or a licence key.
   \item Open \textit{Help $\rightarrow$ About LTspice} and check that the version is \ltspiceVersion.
 \end{enumerate}
 \installfig{ltspice_version_crop}{Help $\rightarrow$ About LTspice showing version \ltspiceVersion}
 
-\subsection{Step W7: Run an example}\label{st:W7}
+\subsection{Step 7: Run an example}
 Choose \textit{File $\rightarrow$ Open} and open an example circuit from the folder
 \texttt{\%LOCALAPPDATA\%\textbackslash\allowbreak LTspice\textbackslash\allowbreak examples}
 (in the figure: \texttt{Clapp.asc}, a Clapp oscillator from the sub-folder \texttt{Educational}).
@@ -107,6 +108,7 @@ Then \textbf{close LTspice} and update the library (Section~\ref{sec:lib}).
 \installfig{win_example_clapp}{Example circuit Clapp.asc opened in LTspice on Windows}
 
 % =====================================================================
+\newpage
 \section{macOS}\label{sec:mac}
 The steps below are for macOS 14 (Sonoma) or later.
 
@@ -114,19 +116,19 @@ The steps below are for macOS 14 (Sonoma) or later.
 The macOS steps follow the instructions of Analog Devices and were not tested by the group.
 \end{notebox}
 
-\subsection{Step M1: Copy the installation package to the Mac}
+\subsection{Step 1: Copy the installation package to the Mac}
 Copy the \textbf{whole package folder} to the Mac (for example into \textit{Downloads}). It contains the installer
 \texttt{LTspice\_26.pkg} (about 369~MB) and the folder \texttt{lib}. No download is needed.
 
-\subsection{Step M2: Install LTspice}
+\subsection{Step 2: Install LTspice}
 Double-click \texttt{LTspice\_26.pkg} and follow the installer. Enter the password of an administrator account
 when macOS asks for it.
 
-\subsection{Step M3: Start LTspice and check the version}
+\subsection{Step 3: Start LTspice and check the version}
 Start LTspice from \textit{Applications} (or with Spotlight, \texttt{Cmd+Space}). Choose
 \textit{LTspice $\rightarrow$ About LTspice} and check that the version is \ltspiceVersion.
 
-\subsection{Step M4: Run an example}
+\subsection{Step 4: Run an example}
 Choose \textit{File $\rightarrow$ Open} and open an example circuit from the folder
 \texttt{\textasciitilde/\allowbreak Library/\allowbreak Application~Support/\allowbreak LTspice/\allowbreak examples}. Run it; the installation is successful when the
 simulation finishes without an error message and the waveform window opens.
@@ -138,11 +140,12 @@ analysis as a SPICE directive on the schematic (for example \texttt{.tran 1m}), 
 \end{tipbox}
 
 % =====================================================================
+\newpage
 \section{Linux (with Wine)}\label{sec:linux}
 The steps below were carried out by the group on \textbf{Ubuntu} with Wine~10.0 from the Ubuntu
 repositories. Other distributions work in the same way; only the command that installs Wine differs.
 
-\subsection{Step L1: Install Wine and check its version}\label{st:L1}
+\subsection{Step 1: Install Wine and check its version}
 LTspice~24 and later are delivered only as a 64-bit \texttt{.msi}. Wine older than version~9 cannot install
 such a file, so check the version after installing Wine:
 \begin{bash}
@@ -162,19 +165,19 @@ packages (a USB drive with the \texttt{.deb}/\texttt{.rpm} files and their depen
 the school) prepared on an online computer of the same distribution.
 \end{notebox}
 
-\subsection{Step L2: Open a terminal in the package folder}
+\subsection{Step 2: Open a terminal in the package folder}
 Copy the whole package folder to the computer (for example to \texttt{\$HOME/Install}). In the file manager, open the folder that contains
 \texttt{LTspice64.msi}, right-click an empty area and choose \textit{Open in Terminal}.
 \installfig{Step2}{Opening a terminal in the folder that contains LTspice64.msi}
 
-\subsection{Step L3: Install LTspice}
+\subsection{Step 3: Install LTspice}
 In the terminal, run:
 \begin{bash}
 export WINEPREFIX=$HOME/.ltspice
 wine msiexec /i LTspice64.msi
 \end{bash}
 The first line chooses a separate Wine environment (``prefix'') for LTspice, so it stays apart from other
-Windows programs; Wine creates it automatically. The same Setup Wizard as on Windows (Steps~W2--W5) opens. Follow it with
+Windows programs; Wine creates it automatically. The same Setup Wizard as on Windows (Steps~2--5 of Section~\ref{sec:win}) opens. Follow it with
 the default folder. On the last page:
 \begin{itemize}[itemsep=2pt]
   \item \textbf{with Internet}, click \textit{Update libraries};
@@ -187,7 +190,7 @@ Wine prints many lines beginning with \texttt{err:} in the terminal (for example
 \texttt{richedit}). They are messages of Wine itself and do not stop the installation; they can be ignored.
 \end{tipbox}
 
-\subsection{Step L4: Start LTspice and check the version}
+\subsection{Step 4: Start LTspice and check the version}
 Start LTspice from the applications menu (the installer creates a shortcut), or with the command:
 \begin{bash}
 export WINEPREFIX=$HOME/.ltspice
@@ -196,7 +199,7 @@ wine "$WINEPREFIX/drive_c/users/$USER/AppData/Local/Programs/ADI/LTspice/LTspice
 Open \textit{Help $\rightarrow$ About LTspice} and check that the version is \ltspiceVersion.
 \installfig{Step4}{LTspice \ltspiceVersion\ running on Ubuntu under Wine}
 
-\subsection{Step L5: Run an example}
+\subsection{Step 5: Run an example}
 Choose \textit{File $\rightarrow$ Open} and open an example circuit from the folder
 \texttt{examples} (in the figure: \texttt{LM741.asc} from \texttt{examples/Educational}). Click \textit{Run}
 (the green Play button $\blacktriangleright$ on the toolbar). The installation is successful when the simulation finishes without an error
@@ -219,9 +222,10 @@ WINEPREFIX=$HOME/.ltspice winetricks gdiplus riched20
 \end{itemize}
 
 % =====================================================================
+\newpage
 \section{Installing the Updated Library}\label{sec:lib}
 The installers fill the LTspice data folder with the library they contain, which \emph{may be out of date}
-(see the message at the end of Step~W5). The folder \texttt{lib} supplied in the package contains the
+(see the message at the end of Step~5 in Section~\ref{sec:win}). The folder \texttt{lib} supplied in the package contains the
 updated library. The procedure is \textbf{the same on Windows, macOS and Linux}; only the location of the
 LTspice data folder differs.
 
@@ -281,6 +285,7 @@ check that it opens without error, that \textit{About LTspice} still shows versi
 example circuit still runs.
 
 % =====================================================================
+\newpage
 \section{Updating Later (optional)}\label{sec:update}
 The same rules apply on Windows, macOS and Linux:
 \begin{itemize}[itemsep=2pt]
@@ -302,7 +307,7 @@ Error about DLL files during installation & Uninstall old LTspice versions from 
 Parts or examples are missing when LTspice starts & Check that Section~\ref{sec:lib} was done for \emph{this} user. Otherwise close LTspice, start it again; if the problem remains, uninstall and install again. \\
 Windows refuses to copy the \texttt{lib} folder or says a file is in use & Close LTspice completely (also in the system tray) and copy again. \\
 ``Unknown model'' or ``subcircuit not found'' when running a circuit & Do Section~\ref{sec:lib} (copy the whole folder \texttt{lib}), then close and start LTspice again. \\
-Linux: \texttt{msiexec} fails or LTspice does not install & Check \texttt{wine --version}; it must be 9 or newer (Step~L1). \\
+Linux: \texttt{msiexec} fails or LTspice does not install & Check \texttt{wine --version}; it must be 9 or newer (Step~1 of Section~\ref{sec:linux}). \\
 Linux: blank dialogs or missing text & Install \texttt{gdiplus} and \texttt{riched20} with \texttt{winetricks} (see the limits under Wine). \\
 Works for one Windows account but not for another & LTspice settings and libraries may be stored per user: start LTspice once in that account and repeat Section~\ref{sec:lib}. \\
 \bottomrule
