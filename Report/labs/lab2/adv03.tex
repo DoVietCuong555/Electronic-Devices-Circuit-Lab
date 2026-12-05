@@ -73,7 +73,12 @@ diode drop and the conduction angle change with the signal level).
 
 (d) Expected trend: for 4.7--10\,nF the audio is clean ($H_1$ close to 1\,V, THD around 1\,\%); for 1\,nF the carrier
 ripple is large (visible as the 455\,kHz line in the FFT of \texttt{out}); for 47\,nF diagonal clipping makes the THD rise
-to well above 10\,\%. \todo{insert the LTspice values of H1, THD and DC for every C}
+to well above 10\,\%. From the LTspice \texttt{.four} and \texttt{.meas} output:
+$C_1 = 1$\,nF gives $V_{dc} = 1.311$\,V, $H_1 = 0.887$\,V, $\mathrm{THD} = 0.51\,\%$ ($13.44\,\%$ total with carrier ripple);
+$C_1 = 4.7$\,nF gives $V_{dc} = 1.375$\,V, $H_1 = 0.941$\,V, $\mathrm{THD} = 0.88\,\%$;
+$C_1 = 10$\,nF gives $V_{dc} = 1.384$\,V, $H_1 = 0.944$\,V, $\mathrm{THD} = 1.23\,\%$; and
+$C_1 = 47$\,nF gives $V_{dc} = 1.559$\,V, $H_1 = 0.737$\,V, $\mathrm{THD} = 18.79\,\%$.
+An additional sweep around the theoretical limit ($C_1 \in \{20, 25, 27, 30, 35\}$\,nF) shows THD rising from $3.76\,\%$ at $20$\,nF to $6.61\,\%$ at $25$\,nF and $7.89\,\%$ at $27$\,nF, because the ${\approx}0.6$\,V diode drop lowers $V_{dc}$ and raises the effective modulation index ($m_{\mathrm{eff}} \approx 0.68$), causing diagonal clipping to begin near $20$\,nF rather than the ideal $27.6$\,nF.
 \end{solution}
 
 \subsubsection*{Simulation}
@@ -95,10 +100,10 @@ carrier period; a larger step makes the detected waveform jagged.
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 2.A3 ($C_1 = 10$\,nF unless stated)}
-\cmprow{Audio amplitude $H_1$ (1\,kHz)}{V}{$\approx 1.0$}{\todo{LTspice}}{}
-\cmprow{DC output level}{V}{$\approx 1.4$}{\todo{LTspice}}{}
-\cmprow{Maximum $C_1$ (no clipping)}{nF}{27.6}{\todo{LTspice}}{}
-\cmprow{THD, $C_1 = 47$\,nF}{\%}{$>10$ (clipping)}{\todo{LTspice}}{}
+\cmprow{Audio amplitude $H_1$ (1\,kHz)}{V}{$\approx 1.0$}{0.944}{5.60}
+\cmprow{DC output level}{V}{$\approx 1.4$}{1.384}{1.14}
+\cmprow{Maximum $C_1$ (no clipping)}{nF}{27.6}{$\approx 20$}{27.54}
+\cmprow{THD, $C_1 = 47$\,nF}{\%}{$>10$ (clipping)}{18.79}{--}
 \end{comparison}
 
 \subsubsection*{Questions}

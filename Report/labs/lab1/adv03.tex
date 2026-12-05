@@ -82,7 +82,12 @@ lowest level: $R_k$ at $-5\,\%$, $R_0$ at $+5\,\%$: $5\cdot2.28/(2.28+10.5) = 0.
 (table) lie inside their thresholds, the smallest margin being about $0.37$\,V (button 3 against 2.512\,V and button 4 against 2.512\,V).
 
 (d) The Monte Carlo spread is narrower than the worst-case band, because the extreme combination of all resistors is
-unlikely. No run crosses a threshold. \todo{insert the min/max of each button read from the LTspice .meas table}
+unlikely. No run crosses a threshold. Across the 100 Monte Carlo runs in LTspice, the measured ADC voltage ranges are
+button~1: $0.000$\,V ($0.48$--$0.52\,\mu$V),
+button~2: $0.902$--$1.036$\,V,
+button~3: $1.907$--$2.131$\,V,
+button~4: $2.898$--$3.109$\,V, and
+button~5: $3.906$--$4.045$\,V---all well inside their decision thresholds.
 
 (e) The first band to touch a threshold is button~3 (upper edge) against button~4 (lower edge), both near 2.51\,V.
 Solving numerically, the bands start to overlap at a tolerance of about 19.5\,\%. So 10\,\% resistors would still work,
@@ -91,14 +96,17 @@ Solving numerically, the bands start to overlap at a tolerance of about 19.5\,\%
 
 \subsubsection*{Simulation}
 Place the schematic, then add the directives below. Run, open the \emph{SPICE Error Log} (\keycap{Ctrl}+\keycap{L}),
-right-click and choose \emph{Plot .step'ed .meas data} to plot \texttt{Vadc} against the step number.
+right-click and choose \emph{Plot .step'ed .meas data} to plot \texttt{v1}--\texttt{v5} against \texttt{run}.
 \begin{spice}
 .param tol=0.05
 .step param BTN 0 5 1
 .step param run 1 100 1
 .op
-.meas OP Vadc FIND V(adc)
-.meas OP code PARAM round(Vadc/5*1023)
+.meas OP V1 FIND V(adc) AT=1
+.meas OP V2 FIND V(adc) AT=2
+.meas OP V3 FIND V(adc) AT=3
+.meas OP V4 FIND V(adc) AT=4
+.meas OP V5 FIND V(adc) AT=5
 \end{spice}
 \begin{tipbox}
 For the nominal levels set \texttt{tol=0} and delete the \texttt{.step param run} line: LTspice then runs only six
@@ -108,11 +116,11 @@ operating points, one per button.
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 1.A3 (tolerance 5\,\%)}
-\cmprow{$V_2$ nominal}{V}{0.968}{\todo{LTspice}}{}
-\cmprow{$V_3$ nominal}{V}{2.024}{\todo{LTspice}}{}
-\cmprow{$V_5$ nominal}{V}{3.980}{\todo{LTspice}}{}
-\cmprow{$V_3$ max (worst case / Monte Carlo)}{V}{2.145}{\todo{LTspice}}{}
-\cmprow{$V_4$ min (worst case / Monte Carlo)}{V}{2.879}{\todo{LTspice}}{}
+\cmprow{$V_2$ nominal}{V}{0.968}{0.968}{0.00}
+\cmprow{$V_3$ nominal}{V}{2.024}{2.024}{0.00}
+\cmprow{$V_5$ nominal}{V}{3.980}{3.979}{0.03}
+\cmprow{$V_3$ max (worst case / Monte Carlo)}{V}{2.145}{2.131}{0.65}
+\cmprow{$V_4$ min (worst case / Monte Carlo)}{V}{2.879}{2.898}{0.66}
 \end{comparison}
 
 \subsubsection*{Questions}
