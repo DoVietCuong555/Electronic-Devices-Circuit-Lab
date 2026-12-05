@@ -1,14 +1,69 @@
 \section{Introduction}
 
-\todo{Write 1--2 paragraphs introducing Lab 6 (adapted from Ch.7 -- 24 Hour Project for Midterm of the original manual).}
+The previous labs studied one kind of device at a time: resistive networks, diodes, bipolar transistors, operational
+amplifiers and field-effect transistors. Real products combine all of them. In this lab you design and simulate two
+complete mini projects with LTspice. Each project is built block by block, so that every block can be checked against
+a hand calculation before it is connected to the next one.
+
+\textbf{Mini Project A -- Temperature-controlled fan.} An NTC thermistor measures the temperature of a power supply or a
+3D-printer enclosure. When the temperature rises above about 45\,$^\circ$C a 12\,V fan is switched on; it is switched off
+again only below about 40\,$^\circ$C. The 5\,$^\circ$C hysteresis, made with an op-amp Schmitt trigger, prevents the fan
+from switching on and off continuously when the sensor signal is noisy.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,>=latex,
+  blk/.style={draw=blue!60!black,fill=blue!5,rounded corners=2pt,minimum height=0.95cm,align=center,inner xsep=4pt}]
+  \node[blk] (a) {Zener reference\\5.1\,V};
+  \node[blk,right=0.55cm of a] (b) {NTC divider\\$V_S(T)$};
+  \node[blk,right=0.55cm of b] (c) {Schmitt trigger\\LT1013};
+  \node[blk,right=0.55cm of c] (d) {MOSFET driver\\+ flyback diode};
+  \node[blk,right=0.55cm of d] (e) {12\,V fan\\LED indicator};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e} \draw[->,thick] (\u) -- (\v);
+  \node[below=1pt of a,font=\scriptsize\itshape] {Lab 2}; \node[below=1pt of b,font=\scriptsize\itshape] {Lab 1};
+  \node[below=1pt of c,font=\scriptsize\itshape] {Lab 4}; \node[below=1pt of d,font=\scriptsize\itshape] {Labs 2, 5};
+  \node[below=1pt of e,font=\scriptsize\itshape] {Lab 3};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Mini Project B -- Isolated voltage monitor.} A microcontroller must measure the 0--24\,V bus of a battery or a
+solar installation, but its ground must stay galvanically isolated from the bus (safety, ground loops, noise). The
+voltage is transferred by light through an optocoupler. Because the gain of an optocoupler is non-linear and drifts with
+temperature and age, an op-amp servo loop with a second, matched photodiode cancels these errors. The output is 0--4.93\,V
+for a 5\,V ADC.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,>=latex,
+  blk/.style={draw=blue!60!black,fill=blue!5,rounded corners=2pt,minimum height=0.95cm,align=center,inner xsep=4pt}]
+  \node[blk] (a) {0--24\,V bus\\divider + buffer};
+  \node[blk,right=0.55cm of a] (b) {Servo amplifier\\U1 + LED + PD1};
+  \node[blk,right=1.1cm of b] (c) {PD2 + trans-\\impedance amp U2};
+  \node[blk,right=0.55cm of c] (d) {0--4.93\,V\\to the ADC};
+  \draw[->,thick] (a) -- (b); \draw[->,thick,decorate,decoration={snake,amplitude=1.2pt,segment length=5pt}] (b) -- node[above,pos=0.25,font=\scriptsize]{light} (c);
+  \draw[->,thick] (c) -- (d);
+  \draw[dashed,red!70!black,thick] ($(b.east)!0.5!(c.west)+(0,0.9)$) -- ++(0,-1.8) node[below,font=\scriptsize,text=red!70!black]{isolation barrier};
+  \node[below=1pt of a,font=\scriptsize\itshape] {Labs 1, 4}; \node[below=1pt of b,font=\scriptsize\itshape] {Labs 2, 3, 4};
+  \node[below=1pt of c,font=\scriptsize\itshape] {Lab 4};
+\end{tikzpicture}
+\end{center}
+
+All op-amps in this lab are the real \texttt{LT1013} model of the LTspice library (single supply, five pins), so the
+outputs saturate at realistic levels. Sensors and the optocoupler are described with behavioural sources and
+user functions (\texttt{.func}), which you will learn to write in the LTspice Guide.
 
 \subsection{Objectives}
 After this lab, students will be able to:
 \begin{itemize}[itemsep=2pt]
-  \item Review resistive circuits, diodes, Zener diodes and BJTs before the midterm.
-  \item Combine several blocks into a complete circuit.
-  \item Choose the appropriate analysis for each problem.
+  \item Split a product into blocks, design every block by hand and verify it by simulation before connecting the blocks.
+  \item Design a non-inverting Schmitt trigger with a reference voltage for given switching temperatures.
+  \item Drive an inductive load with a MOSFET and protect it with a flyback diode; drive an LED with a saturated BJT.
+  \item Explain galvanic isolation and linearise an optocoupler with an op-amp servo loop.
+  \item Combine several analyses (\texttt{.dc}, \texttt{.tran}, \texttt{.ac}, \texttt{.four}, \texttt{.step}, \texttt{.meas}) to verify a complete system.
 \end{itemize}
 
-\subsection{Analysis types introduced}
-Review of \texttt{.op}, \texttt{.dc}, \texttt{.tran}, \texttt{.step}, \texttt{.meas}.
+\subsection{Analysis types used}
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{DC sweep} (\texttt{.dc}) of a source that represents a physical quantity (temperature in $^\circ$C as a voltage).
+  \item \textbf{Transient analysis} (\texttt{.tran}) with slow ramps and noise, and \textbf{XY plots} for hysteresis loops.
+  \item \textbf{AC analysis} (\texttt{.ac}) for the bandwidth of the isolation loop, \textbf{Fourier analysis} (\texttt{.four}) for ripple.
+  \item \textbf{Behavioural modelling} -- \texttt{B} sources, \texttt{.func}, \texttt{.param}, \texttt{.step} of model parameters.
+\end{itemize}

@@ -1,4 +1,59 @@
-\section{Tìm hiểu LTspice và cài đặt offline}
-\hint{Giới thiệu LTspice; nguồn tải, phiên bản; giải pháp cài đặt offline; các bước triển khai cho phòng máy; kết quả kiểm tra. Có ảnh chụp màn hình. (Phụ trách: \memC)}
-\begin{fillbox}\todo{Nội dung của nhóm -- tóm tắt từ install/body.tex}\end{fillbox}
-\installfig{report_install}{Quá trình cài đặt và kiểm tra}
+\section{Tìm hiểu LTspice và cài đặt offline}\label{sec:install}
+
+\subsection*{Giới thiệu LTspice}
+LTspice là trình mô phỏng SPICE miễn phí của Analog Devices (ADI), gồm trình vẽ schematic, bộ mô phỏng và cửa sổ xem dạng sóng. Phần mềm không giới hạn số nút mạch, không cần tài khoản hay mã kích hoạt. Thư viện kèm theo có mô hình cho phần lớn IC của ADI và Linear Technology cùng nhiều linh kiện rời phổ biến (diode, BJT, JFET, MOSFET).
+
+\begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{>{\raggedright}p{0.3\linewidth} X}
+\toprule
+\textbf{Mục} & \textbf{Thông tin} \\ \midrule
+Nguồn tải chính thức & \url{https://www.analog.com/ltspice} \\
+Phiên bản nhóm sử dụng & \ltspiceVersion{} (x64), kiểm tra qua \textit{Help $\rightarrow$ About LTspice} \\
+Bộ cài & \texttt{LTspice64.msi} (Windows, khoảng 138\,MB); \texttt{LTspice\_26.pkg} (macOS, khoảng 369\,MB) \\
+Hệ điều hành & Windows 10/11 x64 (bản gốc); macOS 14 trở lên (bản gốc); Linux: không có bản gốc, chạy bản Windows qua Wine $\geq$ 9 \\
+Quyền cần có & Quyền quản trị (administrator) để cài \\
+Internet & Không cần khi cài và khi sử dụng \\
+\bottomrule
+\end{tabularx}
+\caption{Thông tin bộ cài LTspice}
+\end{table}
+
+\subsection*{Giải pháp cài đặt offline}
+Gói cài đặt của nhóm (\texttt{Setup/LTspice\_Offline\_Package.zip}) gồm ba thành phần:
+\begin{enumerate}
+  \item \texttt{LTspice64.msi} -- bộ cài Windows, cũng dùng để cài trên Linux qua Wine;
+  \item \texttt{LTspice\_26.pkg} -- bộ cài macOS;
+  \item thư mục \texttt{lib} -- bản sao thư viện linh kiện đã cập nhật. \todo{Ghi cách nhóm lấy thư mục này, ví dụ: chép từ thư mục dữ liệu LTspice của một máy có Internet sau khi chạy Tools > Update Components, ngày cập nhật.}
+\end{enumerate}
+
+Bộ cài \texttt{.msi} đã chứa thư viện, ví dụ và tài liệu trợ giúp, nên máy không có Internet vẫn cài và chạy được. Khi không có mạng, trang cuối của trình cài báo thư viện \textit{có thể chưa phải bản mới nhất}. Thư mục \texttt{lib} trong gói dùng để đưa thư viện lên bản mới mà không cần Internet: chép đè vào thư mục dữ liệu LTspice của từng tài khoản người dùng (\texttt{\%LOCALAPPDATA\%\textbackslash LTspice} trên Windows, \texttt{\textasciitilde/Library/Application Support/LTspice} trên macOS, \texttt{\$WINEPREFIX/drive\_c/users/\$USER/AppData/Local/LTspice} trên Linux).
+
+\subsection*{Các bước triển khai cho phòng máy}
+Hướng dẫn chi tiết, có ảnh từng bước, nằm trong tài liệu \textit{LTspice Offline Installation} (sản phẩm 4). Tóm tắt:
+\begin{enumerate}
+  \item Chép nguyên thư mục gói cài (từ USB hoặc máy chủ nội bộ) vào máy.
+  \item Chạy \texttt{LTspice64.msi} với quyền quản trị, giữ thư mục cài mặc định. \todo{Bổ sung lệnh cài im lặng cho nhiều máy: \texttt{msiexec /i LTspice64.msi /qn} -- thử và ghi kết quả.}
+  \item Mở LTspice, kiểm tra phiên bản \ltspiceVersion{} và chạy một file mẫu trong thư mục \texttt{examples}.
+  \item Đóng LTspice, chép thư mục \texttt{lib} của gói vào thư mục dữ liệu LTspice của tài khoản, chọn ghi đè.
+  \item Chép thư mục \texttt{ltspice/} (các file \texttt{.asc} của 5 lab) vào máy, mở và chạy thử \texttt{Lab1/Ex01.asc}.
+\end{enumerate}
+Trên Linux, nhóm cài Wine 10.0 từ kho Ubuntu, tạo môi trường riêng \texttt{WINEPREFIX=\$HOME/.ltspice} rồi chạy \texttt{wine msiexec /i LTspice64.msi}. Giới hạn đã gặp: chạy chậm hơn, đôi khi cửa sổ không vẽ lại hoặc treo hộp thoại, phông chữ kém mịn; hộp thoại trống chữ cần cài thêm \texttt{gdiplus}, \texttt{riched20} bằng \texttt{winetricks} (cần Internet). Phần macOS được viết theo hướng dẫn của ADI, \textbf{nhóm chưa kiểm thử trên máy Mac thật}.
+
+\subsection*{Kiểm tra cài đặt và toàn vẹn bộ cài}
+Cài đặt được coi là thành công khi: (1) LTspice mở mà không đòi Internet hay mã bản quyền; (2) \textit{About LTspice} hiện đúng phiên bản \ltspiceVersion; (3) một file mẫu (nhóm dùng \texttt{Educational/Clapp.asc} trên Windows và \texttt{Educational/LM741.asc} trên Ubuntu) chạy xong không báo lỗi và mở được cửa sổ dạng sóng.
+
+Để phát hiện file hỏng khi sao chép qua USB, nhóm so mã băm SHA-256 của bộ cài với giá trị ghi lúc đóng gói:
+\begin{center}
+\begin{tabular}{l l}
+\toprule
+\textbf{File} & \textbf{SHA-256} \\ \midrule
+\texttt{LTspice64.msi} & \todo{điền mã băm} \\
+\texttt{LTspice\_26.pkg} & \todo{điền mã băm} \\
+\texttt{LTspice\_Offline\_Package.zip} & \todo{điền mã băm} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Lệnh kiểm tra: \texttt{certutil -hashfile LTspice64.msi SHA256} (Windows), \texttt{shasum -a 256 LTspice\_26.pkg} (macOS), \texttt{sha256sum LTspice64.msi} (Linux).
+
+\installfig{ltspice_version_crop}{Kiểm tra phiên bản LTspice \ltspiceVersion{} trên máy không có Internet}
+\installfig{win_example_clapp}{Chạy file mẫu \texttt{Clapp.asc} để kiểm tra cài đặt (Windows)}

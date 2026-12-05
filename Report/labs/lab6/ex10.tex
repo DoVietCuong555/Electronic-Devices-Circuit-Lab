@@ -1,33 +1,91 @@
-% Lab 6 -- Exercise 10  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: New (added)  |  Status: Replace
-\exercise{MOSFET Load Switch}{Replace}{New (added)}
-\statusreason{\todo{Explain why the original exercise cannot be reproduced in LTspice (or why it was added) and how the new exercise keeps an equivalent learning objective.}}
+% Lab 6 -- Exercise 10  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project B, complete system  |  Status: Replace (new)
+% Netlist (Lab6/Ex10.asc): VBUS b0 0 PULSE(24 12 10m 50u 50u 10m 30m) AC 1 ; VRIP bus b0 SINE(0 1 100)
+%   RA bus div 100k ; RB div 0 10k ; U0 LT1013 follower (div -> in) ; input side Ex08 ; output side Ex09 (VISO = 100 V)
+% ngspice cross-check: .four 100 V(ob,gb): DC 4.931 V, H1(100 Hz) = 0.203 V (-9.8 deg); .ac: G0 = 0.2055, f-3dB = 632 Hz;
+%   12 V level: 2.34 V average with ripple (2.466 V without ripple)
+\exercise{Complete Isolated Bus-Voltage Monitor}{Replace}{New -- Mini Project B, complete system}
+\statusreason{Final exercise of Mini Project~B: the blocks of Exercises~6.6, 6.8 and 6.9 are connected into one product and
+characterised in the time and frequency domains.}
 
-\task{\todo{Problem statement: what is given and what must be found (see New (added)).}}
+\task{Connect the divider and buffer (Exercise~6.6) to the isolation amplifier (Exercises~6.8--6.9). Side B floats at 100\,V.
+The bus is 24\,V with 1\,V of 100\,Hz ripple and drops to 12\,V between 10 and 20\,ms.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item Calculate the overall gain $V_{OUT}/V_{BUS}$ and the output for 24\,V and 12\,V.
+  \item Calculate the bandwidth of the input servo loop (see the Key Knowledge box) and the expected 100\,Hz ripple at the output.
+  \item Run the \texttt{.ac} block (bandwidth), then the \texttt{.tran} block (waveforms and \texttt{.four} of the output).
+\end{enumerate}}
+
+\begin{knowledge}{Bandwidth of the servo loop}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item A small change $\Delta V_{O1}$ of U1's output changes the LED current by $-\Delta V_{O1}/(R_3+r_d)$ and the photocurrent by
+        the \emph{incremental} CTR, $\mathrm{CTR}_{inc} = dI_{PD}/dI_F = 0.92\,I_{PD}/I_F$ for this model.
+  \item U1 with $C_1$ is an integrator, so the loop behaves as a first-order low-pass filter with
+        \[ f_{-3\,\text{dB}} \approx \frac{\mathrm{CTR}_{inc}}{2\pi\,C_1\,(R_3+r_d)} . \]
+        A smaller $C_1$ gives more bandwidth but less stability margin.
+  \item Ripple at the output: $V_{r,out} = V_{r,bus}\cdot G\,/\sqrt{1+(f/f_{-3\,\text{dB}})^2}$. \texttt{.four 100 V(ob,gb)} gives the DC value
+        and the 100\,Hz component directly.
+\end{itemize}
+\further{\href{https://www.broadcom.com/products/optocouplers/industrial-plastic/specific-function/high-linearity-analog/hcnr201}{Broadcom HCNR201 data sheet}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex10}{Circuit of Exercise 6.10}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex10}{Circuit of Exercise 6.10: complete isolated bus-voltage monitor}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \texttt{VBUS}: \texttt{PULSE(24 12 10m 50u 50u 10m 30m) AC 1}, \texttt{VRIP}: \texttt{SINE(0 1 100)} in series.
+  \item $R_A = 100$\,k$\Omega$, $R_B = 10$\,k$\Omega$, U0 follower; isolation amplifier as in Exercises~6.8--6.9; $V_{ISO} = 100$\,V.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
-\answerspace{8}
+\answerspace{10}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+(a) $G = \frac{10}{110}\cdot\frac{226}{100}\cdot K_3 = 0.0909\cdot2.26 = 0.2055$. 24\,V $\rightarrow$ 4.931\,V; 12\,V $\rightarrow$ 2.466\,V.
+
+(b) At 24\,V: $I_F = 4.96$\,mA, $I_{PD} = 21.8\,\mu$A, $\mathrm{CTR}_{inc} = 0.92\cdot21.8\,\mu/4.96\,\text{m} = 4.05\cdot10^{-3}$,
+$r_d \approx N V_T/I_F + R_S = 0.039/4.96\,\text{m} + 2 = 10\,\Omega$:
+$f_{-3\,\text{dB}} = 4.05\cdot10^{-3}/(2\pi\cdot1\,\text{nF}\cdot1010\,\Omega) = 638$\,Hz.
+Ripple: $1\,\text{V}\cdot0.2055/\sqrt{1+(100/638)^2} = 0.203$\,V amplitude at 100\,Hz, phase $-\arctan(100/638) = -8.9^\circ$.
+Response time to the bus step: $\tau = 1/(2\pi\cdot638) = 0.25$\,ms, 10--90\,\% rise time $2.2\tau \approx 0.55$\,ms.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.model LEDIR D(Is=1e-20 N=1.5 Rs=2 Cjo=20p)
+.param K1=0.005 TCK=-0.003 TA=25 AG=1 K3=1
+.func Ipd(i)=K1*AG*(1+TCK*(TA-25))*i*pwr((abs(i)+1u)/1m,-0.08)
+.param VISO=100
+.tran 0 40m 0 2u
+.options plotwinsize=0
+.four 100 V(ob,gb)
+.meas TRAN Vout24 AVG V(ob,gb) FROM 0 TO 10m
+.meas TRAN Vout12 AVG V(ob,gb) FROM 10m TO 20m
+; second block (switch with right-click -> Comment / SPICE directive):
+; .ac dec 50 1 100k
+; .meas AC G0 FIND mag(V(ob,gb)) AT=1
+; .meas AC f3dB WHEN mag(V(ob,gb))=G0/sqrt(2) FALL=1
 \end{spice}
-\simfig{ex10_sim}{Simulation result of Exercise 6.10}
+\simfig{ex10_sim}{Bus voltage and isolated output in the time domain, and frequency response of the monitor (Exercise 6.10)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.10}
-\cmprow{$I_D$}{mA}{}{}{}
-\cmprow{$V_{DS}$}{V}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.10}
+\cmprow{Overall gain $G$ (\texttt{.ac}, 1\,Hz)}{V/V}{0.2055}{\todo{LTspice}}{}
+\cmprow{$-3$\,dB bandwidth}{Hz}{638}{\todo{LTspice}}{}
+\cmprow{DC output at 24\,V (\texttt{.four})}{V}{4.931}{\todo{LTspice}}{}
+\cmprow{100\,Hz ripple at the output (\texttt{.four} $H_1$)}{V}{0.203}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item The ADC samples the output 10 times per second. Is the bandwidth of 0.6\,kHz too large or too small? What could be changed?
+  \item Which single component would you replace by a precision part to improve the overall accuracy most?
+\end{enumerate}
+\answerspace{5}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{enumerate}[itemsep=2pt]
+  \item Too large: the 100\,Hz ripple passes almost unattenuated and would alias in a 10\,Hz sampled ADC. Increase $C_2$
+        (e.g. 100\,nF gives $f_c = 7$\,Hz) or add an RC filter before the ADC.
+  \item The gain is set by $R_A$, $R_B$, $R_1$, $R_2$ and $K_3$. The resistors are easily bought with 0.1\,\% tolerance, so the
+        photodiode matching $K_3$ (about $\pm5$\,\% in a real HCNR201) dominates; it is usually trimmed once with a
+        potentiometer in series with $R_2$.
+\end{enumerate}
 \end{solution}

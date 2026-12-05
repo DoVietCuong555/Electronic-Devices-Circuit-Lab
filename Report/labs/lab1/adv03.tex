@@ -1,0 +1,137 @@
+% Lab 1 -- Advanced Exercise 3  |  Đỗ Việt Cường – 2510280
+% Netlist (LTspice file Lab1/Adv03.asc):
+%   VCC vcc 0 5 ; R0 vcc adc {mc(10k,tol)}
+%   RSW1 adc 0 {if(BTN==1,1m,1G)}                       (button 1 shorts adc to ground)
+%   Rk adc bk {mc(Rk,tol)} ; RSWk bk 0 {if(BTN==k,1m,1G)}  k = 2..5, Rk = 2.4k, 6.8k, 15k, 39k
+% ngspice cross-check (tol = 0): V(adc) = 5.000, 0.000, 0.968, 2.024, 3.000, 3.979 V for BTN = 0..5
+\advexercise{Analog Keypad on a Single ADC Pin}{\texttt{.step param}, \texttt{if()}, Monte Carlo \texttt{mc()}, \texttt{.meas}}
+
+\subsubsection*{Objective}
+Many products read several push-buttons through \emph{one} analog wire: the steering-wheel buttons of a car, the
+keypad of an Arduino LCD shield, the remote control of a pair of earphones. Each button connects a different resistor
+to a voltage divider, so every button produces its own voltage, which the microcontroller's ADC converts to a number.
+In this exercise you design such a keypad with standard E24 resistors and use a Monte Carlo analysis to prove that
+the five buttons can still be told apart when the resistors have a real tolerance.
+
+\photofig{keypad_shield.jpg}{A real analog keypad: an LCD shield whose five buttons share one ADC pin}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Resistive keypads, ADC codes and tolerance analysis}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Divider keypad.} A pull-up $R_0$ goes from $V_{CC}$ to the ADC pin. Pressing button $k$ connects
+        $R_k$ from the ADC pin to ground, so
+        \[ V_k = V_{CC}\,\frac{R_k}{R_0+R_k}\qquad\Longleftrightarrow\qquad R_k = R_0\,\frac{V_k}{V_{CC}-V_k}. \]
+        With no button pressed the pin sits at $V_{CC}$.
+  \item \textbf{ADC code.} An $n$-bit ADC with reference $V_{\mathrm{ref}}$ returns
+        $\text{code} = \operatorname{round}\!\left(\frac{V}{V_{\mathrm{ref}}}(2^n-1)\right)$ (0 \ldots 1023 for 10 bits).
+        The firmware decides which button is pressed by comparing the code with \emph{decision thresholds}, placed
+        half-way between neighbouring nominal levels.
+  \item \textbf{Worst-case analysis} pushes every resistor to the end of its tolerance band in the most unfavourable
+        direction (e.g. $R_k$ high and $R_0$ low gives the highest $V_k$). It is a guaranteed bound, but pessimistic.
+  \item \textbf{Monte Carlo analysis} repeats the simulation many times with every resistor drawn at random inside its
+        tolerance band. In LTspice, \texttt{\{mc(10k,0.05)\}} returns a uniformly distributed value between
+        9.5\,k$\Omega$ and 10.5\,k$\Omega$, re-drawn at every step of \texttt{.step param run 1 100 1}.
+  \item \texttt{if(cond,a,b)} inside a value returns \texttt{a} when the condition is true. Here it models a push-button:
+        1\,m$\Omega$ when pressed, 1\,G$\Omega$ when released.
+\end{itemize}
+\further{\href{https://www.analog.com/en/resources/technical-articles/how-to-model-statistical-tolerance-analysis.html}{ADI: Statistical tolerance analysis in LTspice} \textbullet\ \href{https://www.analog.com/en/resources/technical-articles/random-numbers-in-ltspice.html}{ADI: Random numbers and mc() in LTspice} \textbullet\ \href{https://www.analog.com/en/resources/technical-articles/ltspice-worst-case-circuit-analysis-with-minimal-simulations-runs.html}{ADI: Worst-case analysis in LTspice} \textbullet\ \href{https://en.wikipedia.org/wiki/Monte_Carlo_method}{Monte Carlo method}}
+\end{knowledge}
+
+\subsubsection*{Task}
+\task{The keypad uses $V_{CC} = 5$\,V, a pull-up $R_0 = 10$\,k$\Omega$ and five buttons. Button 1 shorts the ADC pin to
+ground. The target levels of buttons 2--5 are 1, 2, 3 and 4\,V.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item Calculate the exact resistances $R_2$--$R_5$ for the target levels, then choose the nearest E24 values.
+  \item With the E24 values, calculate the nominal level, the 10-bit ADC code and the decision thresholds.
+  \item For a tolerance of 5\,\% on every resistor, calculate the worst-case minimum and maximum voltage of each button.
+  \item Simulate the keypad with \texttt{.step param BTN 0 5 1} (BTN = 0 means no button pressed) and a 100-run
+        Monte Carlo analysis. Check that the spread of every button stays between its two thresholds.
+  \item Find the largest tolerance for which the worst-case levels still do not cross a threshold.
+\end{enumerate}}
+\circuitfig{adv03}{Circuit of Advanced Exercise 1.A3: five-button analog keypad on one ADC input}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $V_{CC} = 5$\,V, $R_0 = $ \texttt{\{mc(10k,tol)\}}, $R_2$--$R_5$ = \texttt{\{mc(2.4k,tol)\}}, \texttt{\{mc(6.8k,tol)\}},
+        \texttt{\{mc(15k,tol)\}}, \texttt{\{mc(39k,tol)\}} (E24 values chosen in part (a)).
+  \item Buttons: $R_{SWk} = $ \texttt{\{if(BTN==k,1m,1G)\}}, $k = 1\ldots5$.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c c >{\centering}p{1.6cm} >{\centering}p{1.6cm} >{\centering}p{1.9cm} >{\centering}p{1.3cm} >{\centering\arraybackslash}p{2.7cm}@{}}\toprule
+Button & Target (V) & $R_k$ exact & $R_k$ (E24) & $V_k$ nominal (V) & ADC code & $V_{\min}$ / $V_{\max}$ at 5\,\% (V)\\\midrule
+1 & 0 & 0 & 0 & \ans{0} & \ans{0} & \ans{0 / 0}\\
+2 & 1 & \ans{2.5\,k$\Omega$} & \ans{2.4\,k$\Omega$} & \ans{0.968} & \ans{198} & \ans{0.892 / 1.048}\\
+3 & 2 & \ans{6.67\,k$\Omega$} & \ans{6.8\,k$\Omega$} & \ans{2.024} & \ans{414} & \ans{1.904 / 2.145}\\
+4 & 3 & \ans{15\,k$\Omega$} & \ans{15\,k$\Omega$} & \ans{3.000} & \ans{614} & \ans{2.879 / 3.119}\\
+5 & 4 & \ans{40\,k$\Omega$} & \ans{39\,k$\Omega$} & \ans{3.980} & \ans{814} & \ans{3.896 / 4.058}\\
+none & 5 & -- & -- & 5.000 & 1023 & --\\\bottomrule
+\end{tabular}
+\end{center}
+\answerspace{6}
+\begin{solution}
+(a) $R_k = R_0\,V_k/(5-V_k)$: $R_2 = 10\text{k}\cdot1/4 = 2.5$\,k$\Omega$ (E24: 2.4\,k$\Omega$),
+$R_3 = 10\text{k}\cdot2/3 = 6.67$\,k$\Omega$ (6.8\,k$\Omega$), $R_4 = 10\text{k}\cdot3/2 = 15$\,k$\Omega$ (15\,k$\Omega$),
+$R_5 = 10\text{k}\cdot4/1 = 40$\,k$\Omega$ (39\,k$\Omega$).
+
+(b) Nominal levels $V_k = 5R_k/(10\text{k}+R_k)$: 0, 0.968, 2.024, 3.000, 3.980 and 5.000\,V (codes 0, 198, 414, 614, 814, 1023).
+Decision thresholds (mid-points): 0.484, 1.496, 2.512, 3.490 and 4.490\,V.
+
+(c) Highest level: $R_k$ at $+5\,\%$, $R_0$ at $-5\,\%$, e.g. button 2: $5\cdot2.52/(2.52+9.5) = 1.048$\,V;
+lowest level: $R_k$ at $-5\,\%$, $R_0$ at $+5\,\%$: $5\cdot2.28/(2.28+10.5) = 0.892$\,V. All worst-case bands
+(table) lie inside their thresholds, the smallest margin being about $0.37$\,V (button 3 against 2.512\,V and button 4 against 2.512\,V).
+
+(d) The Monte Carlo spread is narrower than the worst-case band, because the extreme combination of all resistors is
+unlikely. No run crosses a threshold. \todo{insert the min/max of each button read from the LTspice .meas table}
+
+(e) The first band to touch a threshold is button~3 (upper edge) against button~4 (lower edge), both near 2.51\,V.
+Solving numerically, the bands start to overlap at a tolerance of about 19.5\,\%. So 10\,\% resistors would still work,
+20\,\% resistors would not.
+\end{solution}
+
+\subsubsection*{Simulation}
+Place the schematic, then add the directives below. Run, open the \emph{SPICE Error Log} (\keycap{Ctrl}+\keycap{L}),
+right-click and choose \emph{Plot .step'ed .meas data} to plot \texttt{Vadc} against the step number.
+\begin{spice}
+.param tol=0.05
+.step param BTN 0 5 1
+.step param run 1 100 1
+.op
+.meas OP Vadc FIND V(adc)
+.meas OP code PARAM round(Vadc/5*1023)
+\end{spice}
+\begin{tipbox}
+For the nominal levels set \texttt{tol=0} and delete the \texttt{.step param run} line: LTspice then runs only six
+operating points, one per button.
+\end{tipbox}
+\simfig{adv03_sim}{Monte Carlo spread of the ADC voltage for each button (Advanced Exercise 1.A3)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 1.A3 (tolerance 5\,\%)}
+\cmprow{$V_2$ nominal}{V}{0.968}{\todo{LTspice}}{}
+\cmprow{$V_3$ nominal}{V}{2.024}{\todo{LTspice}}{}
+\cmprow{$V_5$ nominal}{V}{3.980}{\todo{LTspice}}{}
+\cmprow{$V_3$ max (worst case / Monte Carlo)}{V}{2.145}{\todo{LTspice}}{}
+\cmprow{$V_4$ min (worst case / Monte Carlo)}{V}{2.879}{\todo{LTspice}}{}
+\end{comparison}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item Why is the Monte Carlo spread always inside the worst-case band? Is a Monte Carlo run of 100 samples a proof
+        that no keypad will ever fail?
+  \item What voltage does the ADC read when buttons 4 and 5 are pressed together? Which button does the firmware report?
+  \item Why is it better to place the target levels evenly over 0--5\,V than to group them near $V_{CC}$?
+\end{enumerate}
+\answerspace{6}
+\begin{solution}
+\begin{enumerate}[itemsep=2pt]
+  \item Worst case uses the single most unfavourable combination; random samples almost never hit all extremes at
+        once, so their spread is smaller. Monte Carlo only estimates a probability: with 100 samples a rare failing
+        combination can be missed, so a design is \emph{guaranteed} only by the worst-case calculation.
+  \item $R_4\parallel R_5 = 15\text{k}\parallel39\text{k} = 10.83$\,k$\Omega$, $V = 5\cdot10.83/20.83 = 2.60$\,V (code 532), which is
+        above the 2.512\,V threshold and below 3.49\,V: the firmware reports button~4. Two pressed buttons always read as
+        the lower one or as a wrong one; real keypads therefore accept only one button at a time.
+  \item Evenly spaced levels give the same, largest possible distance between neighbours, so every button has the
+        same margin against tolerance, noise and ADC error.
+\end{enumerate}
+\end{solution}

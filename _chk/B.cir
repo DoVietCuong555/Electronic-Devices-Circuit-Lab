@@ -1,0 +1,10 @@
+* Lab2 guide - circuit B (Steps 5-7)
+V1 in 0 SINE(0 10 50)
+D1 in out 1N4148
+R1 out 0 1k
+.model 1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100 IBV=100u)
+.tran 0 40m 0 10u
+.meas TRAN Vmax MAX V(out) FROM 20m TO 40m
+.meas TRAN Vdc  AVG V(out) FROM 20m TO 40m
+.meas TRAN Vrpp PP  V(out) FROM 20m TO 40m
+.end

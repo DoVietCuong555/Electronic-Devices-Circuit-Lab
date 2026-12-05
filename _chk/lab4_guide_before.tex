@@ -1,0 +1,86 @@
+\section{LTspice Guide}
+
+This guide shows the LTspice operations needed in Lab~4. A first-order inverting active low-pass filter
+($R_1 = 1\,\mathrm{k}\Omega$, $R_2 = 10\,\mathrm{k}\Omega$, $C_1 = 10\,\mathrm{nF}$) serves as the working example for
+the AC frequency sweep (Step~2), transient waveform analysis (Step~3), and automated \texttt{.meas} commands (Step~4).
+All screenshots are taken from LTspice \ltspiceVersion. Basic operations introduced in Labs~1--3 (placing passive
+components, voltage sources, wiring, and ground) are only recalled briefly.
+
+\subsection{Step 1: Placing an ideal op-amp and loading its library}
+\begin{enumerate}[itemsep=2pt]
+  \item Press \textit{P} (or choose \textit{Edit $\rightarrow$ Component}) to open the component library.
+  \item Type \texttt{opamp} in the search box (or open the \texttt{[Opamps]} folder) and select the 3-terminal ideal
+        operational amplifier symbol \texttt{opamp}. Check the pin order in the symbol preview: top pin = \texttt{In-}
+        (inverting input), bottom pin = \texttt{In+} (non-inverting input), right pin = \texttt{Out} (output).
+\end{enumerate}
+\guidefig{step01_opamp}{Selecting the ideal operational amplifier in the component library: \texttt{opamp} selected in the list, with the symbol preview showing the pin order (\texttt{In-}, \texttt{In+}, \texttt{Out})}
+\begin{enumerate}[resume,itemsep=2pt]
+  \item Click to place the symbol on the sheet (use \textit{Ctrl+E} to mirror vertically if you prefer \texttt{In+} on top).
+        Because this macromodel has no $\pm V_{CC}$ supply pins, do not add external power rails to it.
+  \item Press \textit{.} (the period key) or click \textit{SPICE Directive}, enter \texttt{.lib opamp.sub}, press \textit{OK},
+        and place it on the schematic. Without this directive, LTspice reports an \textit{Unknown subcircuit} error.
+\end{enumerate}
+
+\begin{notebox}{Ideal op-amp macromodel vs.\ real supply limits}
+\begin{tabular}{l l}
+Model file: & \texttt{.lib opamp.sub} defines a single-pole ideal op-amp ($A_{OL} = 10^5$, $\mathrm{GBW} = 10\,\mathrm{MHz}$).\\
+No rail clipping: & Because no $\pm V_{CC}$ rails exist, \texttt{V(out)} never saturates and can exceed $\pm 15\,\mathrm{V}$.
+\end{tabular}
+\end{notebox}
+
+\subsection{Step 2: AC analysis and Bode plots}
+\begin{enumerate}[itemsep=2pt]
+  \item Name the input and output nodes with \textit{N} (\textit{Place Netname}) as \texttt{in} and \texttt{out}.
+  \item Right-click the input source \texttt{V1}, click \textit{Advanced}, leave \textit{Functions} set to \textit{(none)},
+        and enter \texttt{1} in \textit{AC Amplitude} under \textit{Small signal AC analysis (.AC)} (shown on the sheet as \texttt{AC 1}).
+  \item Add the AC sweep directive \texttt{.ac dec 100 10 100k} (100 points per decade from $10\,\mathrm{Hz}$ to $100\,\mathrm{kHz}$)
+        alongside \texttt{.lib opamp.sub} and run (\textit{Alt+R}).
+  \item Click the \texttt{out} wire to plot \texttt{V(out)}. LTspice draws the magnitude in dB as a solid curve (left y-axis)
+        and the phase in degrees as a dashed curve (right y-axis) against a logarithmic frequency axis.
+\end{enumerate}
+\guidefig{step02_ac}{AC frequency response (Bode plot) of the inverting low-pass filter: source \texttt{AC 1} and \texttt{.ac dec 100 10 100k} directive on the schematic; magnitude (dB, solid) and phase (deg, dashed) against a logarithmic frequency axis}
+\begin{enumerate}[resume,itemsep=2pt]
+  \item If a linear sweep such as \texttt{.ac lin 200 1 50k} is used instead, right-click the horizontal frequency axis
+        and check \textit{Logarithmic} to obtain a standard Bode plot.
+  \item Click the \texttt{V(out)} label at the top of the plot (or press \textit{C}) to attach a cursor and read exact
+        gain (dB) and phase values at any frequency.
+\end{enumerate}
+
+\subsection{Step 3: Sinusoidal source and transient analysis}
+\begin{enumerate}[itemsep=2pt]
+  \item Right-click \texttt{V1}, click \textit{Advanced}, clear \textit{AC Amplitude}, choose \textit{SINE}, and enter
+        \texttt{DC offset = 0}, \texttt{Amplitude = 1}, \texttt{Freq = 100} (shown on the sheet as \texttt{SINE(0 1 100)}).
+  \item Replace the \texttt{.ac} line with \texttt{.tran 0 30m 0 10u} (three periods of a $100\,\mathrm{Hz}$ sine wave with
+        a $10\,\mu\mathrm{s}$ maximum time step) and run (\textit{Alt+R}).
+  \item Click the \texttt{in} wire and then the \texttt{out} wire on the schematic so that both \texttt{V(in)} and
+        \texttt{V(out)} appear together in the same plot pane for direct amplitude and phase comparison.
+\end{enumerate}
+\guidefig{step03_tran}{Transient simulation of the inverting filter at $100\,\mathrm{Hz}$: \texttt{SINE(0 1 100)} source and \texttt{.tran 0 30m 0 10u} directive on the schematic; \texttt{V(in)} and the inverted, $10\times$ amplified \texttt{V(out)} in one pane}
+
+\subsection{Step 4: Measuring gain and cut-off frequency with \texttt{.meas}}
+Instead of reading values manually with cursors, \texttt{.meas AC} directives evaluate gain and cut-off frequencies
+automatically during an AC sweep.
+\begin{enumerate}[itemsep=2pt]
+  \item Restore \texttt{V1} to \texttt{AC 1} and \texttt{.ac dec 100 10 100k}, then add the measurement directives:
+\begin{spice}[title=Automated AC measurements]
+.meas AC Gain_pass FIND mag(V(out)) AT=10
+.meas AC fc_3dB    WHEN mag(V(out))=7.071
+\end{spice}
+        Here $7.071\,\mathrm{V} \approx 10/\sqrt{2}$ corresponds to the $-3\,\mathrm{dB}$ voltage level below the $10\,\mathrm{V/V}$ passband gain.
+  \item Run the simulation (\textit{Alt+R}) and press \textit{Ctrl+L} (or choose \textit{View $\rightarrow$ SPICE Output Log})
+        to open the log window and read the evaluated results (\texttt{gain\_pass} $\approx 20\,\mathrm{dB}$ at $10\,\mathrm{Hz}$
+        and \texttt{fc\_3db} $\approx 1589\,\mathrm{Hz}$).
+\end{enumerate}
+\guidefig{step04_meas}{Measuring passband gain and $-3\,\mathrm{dB}$ cut-off frequency: evaluated results \texttt{gain\_pass} and \texttt{fc\_3db} of the \texttt{.meas AC} directives in the SPICE Output Log (\textit{Ctrl+L})}
+
+\begin{tipbox}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Ideal op-amp output swing:} Since \texttt{Opamps\textbackslash opamp} has no supply rails, simulated outputs
+        in linear circuits can exceed typical $\pm 15\,\mathrm{V}$ hardware limits without clipping. Always check whether a
+        real op-amp would saturate when comparing with theory.
+  \item \textbf{DC operating point (\texttt{.op}):} For DC-coupled op-amp circuits, running \texttt{.op} and hovering over
+        nodes shows node voltages directly on the status bar; use \textit{Ctrl+L} to inspect all node voltages at once.
+  \item \textbf{SPICE unit prefixes:} Use \texttt{Meg} for $10^6$ (e.g.\ \texttt{1Meg}) and \texttt{u} or \texttt{n} for
+        micro/nano; in SPICE, \texttt{M} or \texttt{m} always means milli ($10^{-3}$).
+\end{itemize}
+\end{tipbox}

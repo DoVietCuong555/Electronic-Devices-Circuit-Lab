@@ -1,32 +1,71 @@
-% Lab 6 -- Exercise 1  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.1  |  Status: Keep
-\exercise{Equivalent Resistance}{Keep}{Ch.7 Ex.1}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 6 -- Exercise 1  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project A, block 1  |  Status: Replace (new)
+% Netlist (Lab6/Ex01.asc): VCC v12 0 12 ; RZ v12 vref 1k ; DZ 0 vref DZ5V1 (cathode at vref)
+%   BNTC vref vs I=V(vref,vs)/Rntc(V(temp)) ; RB vs 0 10k ; VTEMP temp 0 25
+% ngspice cross-check: Vref(25C) = 5.107 V, Vs = 2.554 / 3.338 / 3.559 V at 25 / 40 / 45 C
+\exercise{Temperature Sensor: Zener Reference and NTC Divider}{Replace}{New -- Mini Project A, block 1}
+\statusreason{Chapter~7 of the original manual contains no exercises. Following the instructor's request, Lab~6 is rebuilt
+as two student-proposed mini projects. This exercise is the first block of Project~A (temperature-controlled fan).}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.1).}}
+\task{An NTC thermistor ($R_{25} = 10$\,k$\Omega$, $B = 3950$\,K) and a fixed resistor $R_B = 10$\,k$\Omega$ form a divider
+that is supplied from a 5.1\,V Zener reference, so the sensor voltage $V_S$ does not depend on the 12\,V supply.
+Calculate $V_{REF}$, the NTC resistance and $V_S$ at 25, 40 and 45\,$^\circ$C, and the sensitivity $dV_S/dT$ near 45\,$^\circ$C.
+Verify with a DC sweep of the temperature.}
+
+\photofig{ntc_thermistor.jpg}{NTC thermistors as used in chargers and power supplies}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{NTC thermistors and the B-parameter model}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item An NTC (negative temperature coefficient) thermistor is a ceramic resistor whose resistance \emph{falls} strongly
+        with temperature. It is the cheapest temperature sensor and is found in chargers, 3D printers and air conditioners.
+  \item Its resistance is described by the B-parameter equation ($T$ in kelvin, $T_{25} = 298.15$\,K):
+        \[ R(T) = R_{25}\,\exp\!\left[B\left(\frac{1}{T}-\frac{1}{T_{25}}\right)\right]. \]
+  \item Placed at the \emph{top} of a divider, the NTC makes $V_S = V_{REF}\,R_B/(R_B+R(T))$ \emph{rise} with temperature.
+        With $R_B = R(T_0)$ the divider is most sensitive around $T_0$.
+  \item A Zener reference removes the dependence on the supply: $V_{REF} \approx V_Z$ as long as the Zener current stays
+        well above its knee (Lab~2, Exercise~2.8).
+  \item In LTspice the NTC is a behavioural current source \texttt{I=V(vref,vs)/Rntc(V(temp))} and \texttt{VTEMP} is the
+        temperature in $^\circ$C (see Step~3 of the Guide).
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Thermistor}{Thermistor and the B-parameter equation}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex01}{Circuit of Exercise 6.1}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex01}{Circuit of Exercise 6.1: Zener reference and NTC temperature sensor}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $V_{CC} = 12$\,V, $R_Z = 1$\,k$\Omega$, DZ: \texttt{.model DZ5V1 D(BV=5.1 IBV=5m)}.
+  \item NTC: \texttt{.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))}, $R_B = 10$\,k$\Omega$, \texttt{VTEMP} = temperature in $^\circ$C.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
-\answerspace{8}
+\answerspace{9}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Zener current $\approx (12-5.1)/1\,\text{k} - V_{REF}/(R_B+R_{NTC}) \approx 6.9 - 0.26 = 6.6$\,mA $>$ 5\,mA, so $V_{REF} \approx 5.1$\,V.
+\[ R(40^\circ\text{C}) = 10\text{k}\cdot e^{3950(1/313.15-1/298.15)} = 5.30\,\text{k}\Omega,\qquad
+   R(45^\circ\text{C}) = 10\text{k}\cdot e^{3950(1/318.15-1/298.15)} = 4.35\,\text{k}\Omega \]
+$V_S(25) = 5.1\cdot10/20 = 2.55$\,V, $V_S(40) = 5.1\cdot10/15.30 = 3.33$\,V, $V_S(45) = 5.1\cdot10/14.35 = 3.55$\,V.
+Sensitivity between 40 and 45\,$^\circ$C: $(3.55-3.33)/5 \approx 44$\,mV/$^\circ$C.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
+Sweep the temperature source from 0 to 100\,$^\circ$C and plot \texttt{V(vs)} and \texttt{V(vref)}.
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))
+.model DZ5V1 D(BV=5.1 IBV=5m)
+.dc VTEMP 0 100 0.5
+.meas DC Vref25 FIND V(vref) AT=25
+.meas DC Vs25 FIND V(vs) AT=25
+.meas DC Vs40 FIND V(vs) AT=40
+.meas DC Vs45 FIND V(vs) AT=45
+.meas DC R45 FIND V(vref,vs)/I(BNTC) AT=45
 \end{spice}
-\simfig{ex01_sim}{Simulation result of Exercise 6.1}
+\simfig{ex01_sim}{Sensor voltage $V_S$ and reference $V_{REF}$ versus temperature (Exercise 6.1)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.1}
-\cmprow{$R_{eq}$}{k$\Omega$}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.1}
+\cmprow{$V_{REF}$ at 25\,$^\circ$C}{V}{5.10}{\todo{LTspice}}{}
+\cmprow{$V_S$ at 25\,$^\circ$C}{V}{2.55}{\todo{LTspice}}{}
+\cmprow{$V_S$ at 40\,$^\circ$C}{V}{3.33}{\todo{LTspice}}{}
+\cmprow{$V_S$ at 45\,$^\circ$C}{V}{3.55}{\todo{LTspice}}{}
+\cmprow{$R_{NTC}$ at 45\,$^\circ$C}{k$\Omega$}{4.35}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
-\begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
-\end{solution}

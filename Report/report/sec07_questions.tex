@@ -1,47 +1,218 @@
-\section{Trả lời câu hỏi}
-\hint{Trả lời các câu [1]--[9] ở mục 9.1 Phần A.}
+\section{Trả lời câu hỏi}\label{sec:questions}
 
-\subsection*{Câu [1]}
+%======================================================================
+\subsection*{Câu [1] -- So sánh PSpice for TI và LTspice}
 \addcontentsline{toc}{subsection}{Câu [1]}
-\hint{So sánh PSpice for TI và LTspice (giấy phép, hệ điều hành, thư viện, kiểu phân tích, khai báo mô phỏng, xuất dữ liệu, nhập mô hình ngoài); ưu và nhược điểm khi chuyển đổi. (Phụ trách: \memA)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
 
-\subsection*{Câu [2]}
+\begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{0.17\linewidth} >{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Tiêu chí} & \textbf{PSpice for TI} & \textbf{LTspice} \\ \midrule
+Giấy phép, đăng ký & Miễn phí; phải có tài khoản myTI để tải và kích hoạt & Miễn phí; không cần tài khoản hay mã kích hoạt \\
+Hệ điều hành & Chỉ Windows & Windows và macOS (bản gốc); Linux qua Wine \\
+Thư viện mô hình & Mô hình IC của TI (nhiều mô hình được mã hoá) và linh kiện mẫu \texttt{break} (\texttt{Dbreak}, \texttt{Qbreak}, \texttt{Mbreak}\dots) & Mô hình IC của ADI/Linear Technology và linh kiện rời phổ biến (1N4148, 2N3904\dots); không có linh kiện \texttt{break} \\
+Kiểu phân tích & Bias Point, DC Sweep, AC Sweep, Time Domain; quét tham số, nhiệt độ qua tuỳ chọn của profile & \texttt{.op}, \texttt{.dc} (lồng hai nguồn), \texttt{.ac}, \texttt{.tran}, \texttt{.noise}, \texttt{.tf}, \texttt{.four}; \texttt{.step} cho tham số, nhiệt độ, Monte Carlo (hàm \texttt{mc()}) \\
+Khai báo mô phỏng & \textit{Simulation Profile} theo từng project, cấu hình qua hộp thoại & Lệnh SPICE đặt trực tiếp trên schematic dưới dạng text (\texttt{.tran}, \texttt{.step}\dots); hộp thoại \textit{Configure Analysis} chỉ sinh lệnh \\
+Đo đạc & Cursor, hàm Measurement trong cửa sổ Probe & Cursor; lệnh \texttt{.meas} ghi kết quả số vào SPICE Output Log \\
+Xuất dữ liệu & Copy to Clipboard, xuất file từ Probe & \textit{File $\rightarrow$ Export data as text}; file \texttt{.raw}, \texttt{.log} \\
+Nhập mô hình ngoài & Đọc được mô hình PSpice, kể cả mô hình mã hoá của TI; có công cụ tạo part & \texttt{.lib}/\texttt{.include} file \texttt{.lib}, \texttt{.subckt}; tạo symbol tự động; \textbf{không đọc được mô hình PSpice mã hoá} \\
+\bottomrule
+\end{tabularx}
+\caption{So sánh PSpice for TI và LTspice}
+\end{table}
+
+\noindent\textbf{Ưu điểm khi chuyển sang LTspice:}
+\begin{itemize}
+  \item Cài offline đơn giản, không cần tài khoản: phù hợp phòng máy không có Internet và sinh viên dùng máy riêng (kể cả macOS).
+  \item Lệnh mô phỏng hiện ngay trên schematic, sinh viên thấy rõ cú pháp SPICE (\texttt{.tran 0 40m 0 10u}) thay vì ẩn trong hộp thoại; file \texttt{.asc} là văn bản thuần, dễ quản lý bằng Git.
+  \item \texttt{.step} và \texttt{.meas} cho phép tự động so sánh lý thuyết -- mô phỏng (câu~[8]).
+  \item Mô phỏng nhanh, không giới hạn số nút.
+\end{itemize}
+\noindent\textbf{Nhược điểm:}
+\begin{itemize}
+  \item Không dùng được mô hình PSpice mã hoá của TI (LM2596, nhiều op-amp TI): phải thay bằng IC của ADI hoặc mô hình hành vi (Lab~2 Ex10, câu~[4], [5]).
+  \item Không có linh kiện \texttt{break}: sinh viên phải viết \texttt{.model} (Lab~3, Lab~5), khó hơn với người mới.
+  \item Giao diện ít menu, nhiều thao tác dựa vào phím tắt và chuột phải; cần phần LTspice Guide kỹ ở mỗi lab và bảng ánh xạ (mục~3).
+  \item \texttt{opamp.sub} mặc định là mô hình tuyến tính, không bão hoà; mạch so sánh, dao động cần \texttt{.subckt} riêng (Lab~4 Ex10, Adv02).
+\end{itemize}
+
+%======================================================================
+\subsection*{Câu [2] -- Giải pháp cài đặt offline}
 \addcontentsline{toc}{subsection}{Câu [2]}
-\hint{Giải pháp cài đặt offline: nguồn tải, phiên bản, đóng gói thư viện, kiểm tra toàn vẹn, triển khai, cập nhật; điều khoản phân phối lại. (Phụ trách: \memC)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+\begin{itemize}
+  \item \textbf{Nguồn tải, phiên bản:} bộ cài chính thức tại \url{https://www.analog.com/ltspice}; phiên bản \ltspiceVersion{} (x64). \texttt{LTspice64.msi} cho Windows (khoảng 138\,MB, dùng chung cho Linux qua Wine), \texttt{LTspice\_26.pkg} cho macOS (khoảng 369\,MB).
+  \item \textbf{Đóng gói thư viện:} bộ cài đã có thư viện, ví dụ và trợ giúp; gói của nhóm thêm thư mục \texttt{lib} là bản thư viện đã cập nhật để chép đè vào thư mục dữ liệu LTspice của từng tài khoản (mục~\ref{sec:install}).
+  \item \textbf{Kiểm tra tính toàn vẹn:} so mã băm SHA-256 của bộ cài với giá trị ghi lúc đóng gói (\texttt{certutil -hashfile}, \texttt{shasum -a 256}, \texttt{sha256sum}); sau khi cài, kiểm tra \textit{About LTspice} hiện \ltspiceVersion{} và chạy được một file mẫu.
+  \item \textbf{Triển khai trên máy không có Internet:} chép gói qua USB/máy chủ nội bộ $\rightarrow$ cài \texttt{.msi} với quyền quản trị $\rightarrow$ kiểm tra phiên bản, chạy file mẫu $\rightarrow$ chép \texttt{lib} vào thư mục dữ liệu $\rightarrow$ chép thư mục \texttt{.asc} của lab và chạy thử. Thông báo ``No Internet connection was detected'' ở cuối trình cài chỉ là nhắc nhở, không ảnh hưởng việc dùng offline.
+  \item \textbf{Cập nhật về sau:} máy có Internet dùng \textit{Tools $\rightarrow$ Update Components}; phòng máy offline nhận gói mới do giảng viên/quản trị chuẩn bị (cài bản mới nếu có, rồi chép lại \texttt{lib}).
+  \item \textbf{Điều khoản phân phối lại:} LTspice được ADI phát hành miễn phí, nhưng phần mềm và thư viện vẫn thuộc bản quyền của ADI. Theo \textit{License agreement for SPICE Models} của ADI, mô hình SPICE của ADI được kèm theo phần mềm phân phối nếu giữ nguyên nội dung, còn mô hình do bên thứ ba phát triển trong thư viện thì không được phân phối lại. Vì vậy nhóm đề xuất: chỉ phân phối \textbf{bộ cài gốc, không sửa đổi} trong nội bộ trường cho mục đích giảng dạy, kèm đường dẫn tải chính thức; không tách và phát tán riêng các mô hình trong thư mục \texttt{lib}. \todo{Trích điều khoản cụ thể trong EULA hiển thị ở Setup Wizard của LTspice \ltspiceVersion{} về việc sao chép/phân phối, và ghi kết luận cuối cùng.}
+\end{itemize}
 
-\subsection*{Câu [3]}
+%======================================================================
+\subsection*{Câu [3] -- Mô hình diode mặc định của LTspice}
 \addcontentsline{toc}{subsection}{Câu [3]}
-\hint{Tham số của mô hình diode mặc định; so sánh bài diode nối tiếp với mô hình mặc định, 1N4148 và mô hình 0,7 V. (Phụ trách: \memA)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+Khi đặt linh kiện \texttt{diode} mà không chọn mô hình (hoặc khai báo \texttt{.model DDEF D} không tham số), LTspice dùng mô hình diode SPICE với giá trị mặc định: dòng bão hoà $I_S = 10^{-14}\,\mathrm{A}$, hệ số phát xạ $N = 1$, điện trở nối tiếp $R_S = 0$, điện dung tiếp giáp $C_{JO}=0$, thời gian chuyển tiếp $T_T = 0$, không có điện áp đánh thủng (\texttt{BV} vô hạn). Như vậy diode mặc định là một tiếp giáp lý tưởng theo phương trình Shockley $I_D = I_S\left(e^{V_D/(N V_T)}-1\right)$, không có điện trở, không có hiệu ứng điện dung và không đánh thủng ngược. \todo{Đối chiếu danh sách tham số với LTspice Help > Circuit Elements > Diode của bản \ltspiceVersion{}.}
 
-\subsection*{Câu [4]}
+\noindent So sánh bài diode nối tiếp (Lab~2 Ex~2.2: $V_1 = 10\,\mathrm{V}$, ba diode nối tiếp, $R_1 = 1\,\mathrm{k}\Omega$):
+
+\begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{l c c l}
+\toprule
+\textbf{Mô hình} & $V_D$ \textbf{mỗi diode (V)} & $I_D$ \textbf{(mA)} & \textbf{Nguồn số liệu} \\ \midrule
+Diode thực tế $V_F = 0{,}7\,\mathrm{V}$ (lý thuyết) & 0,7000 & 7,900 & tính tay \\
+$V_F = 0{,}7223\,\mathrm{V}$ (giá trị trong đề bài gốc) & 0,7223 & 7,833 & tính tay \\
+\texttt{1N4148} (LTspice) & 0,6826 & 7,952 & mô phỏng Ex~2.2 \\
+Mô hình mặc định (LTspice) & \todo{} & \todo{} & mô phỏng \texttt{.model DDEF D} \\
+\bottomrule
+\end{tabular}
+\caption{Bài diode nối tiếp với các mô hình diode}
+\end{table}
+
+\noindent Giải thích sai lệch:
+\begin{itemize}
+  \item Mô hình $0{,}7\,\mathrm{V}$ coi điện áp trên diode là hằng số, bỏ qua việc $V_D$ phụ thuộc vào dòng. Sai số của nó so với diode thực tùy điểm làm việc; ở đây dòng chỉ khoảng 8\,mA nên $V_D$ thực thấp hơn 0,7\,V.
+  \item Mô hình \texttt{1N4148} có $I_S$ lớn hơn nhiều so với $10^{-14}\,\mathrm{A}$, hệ số $N>1$ và có $R_S$; ở 8\,mA cho $V_D \approx 0{,}68\,\mathrm{V}$. Tổng sụt áp ba diode nhỏ hơn lý thuyết nên $I_D$ lớn hơn 0,7\,\% so với mô hình 0,7\,V.
+  \item Với mô hình mặc định ($I_S=10^{-14}\,\mathrm{A}$, $N=1$, $V_T = 25{,}86\,\mathrm{mV}$ ở 27\,°C), giải tay phương trình $10 - 3V_D = 1\,\mathrm{k}\Omega\cdot I_S e^{V_D/V_T}$ cho $V_D \approx 0{,}708\,\mathrm{V}$, $I_D \approx 7{,}87\,\mathrm{mA}$, tức gần mô hình 0,7\,V hơn \texttt{1N4148}. \todo{Thay ước tính này bằng số mô phỏng thật và nhận xét.}
+  \item Kết luận cho tài liệu: dùng \texttt{1N4148} (linh kiện thật, có trong thư viện) để sinh viên thấy sai lệch giữa mô hình gần đúng 0,7\,V và diode thực, thay vì mô hình mặc định ``quá lý tưởng''.
+\end{itemize}
+
+%======================================================================
+\subsection*{Câu [4] -- Nhập mô hình SPICE của nhà sản xuất}
 \addcontentsline{toc}{subsection}{Câu [4]}
-\hint{Nhập mô hình SPICE của nhà sản xuất (.lib, .subckt) và tạo symbol; thử với op-amp hoặc IC nguồn của TI. (Phụ trách: \memB)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+\noindent\textbf{Quy trình nhập mô hình \texttt{.lib}/\texttt{.subckt} và tạo symbol:}
+\begin{enumerate}
+  \item Tải file mô hình (\texttt{.lib}, \texttt{.mod}, \texttt{.cir}) của nhà sản xuất, đặt vào thư mục \texttt{lib/} cạnh các file \texttt{.asc} của lab để dùng đường dẫn tương đối.
+  \item Nếu file chứa \texttt{.model} (diode, BJT, MOSFET): thêm lệnh \texttt{.include lib/ten\_file.lib} trên schematic, đặt linh kiện tương ứng (\texttt{diode}, \texttt{npn}\dots) và đổi \textit{Value} thành đúng tên mô hình.
+  \item Nếu file chứa \texttt{.subckt} (op-amp, IC): mở file \texttt{.lib} trong LTspice, chuột phải lên dòng \texttt{.subckt} $\rightarrow$ \textit{Create Symbol}. LTspice tạo symbol hình chữ nhật với các chân theo thứ tự trong dòng \texttt{.subckt}, lưu trong thư mục \texttt{AutoGenerated}. Có thể sửa hình symbol hoặc gán mô hình cho symbol \texttt{opamp2} sẵn có (thuộc tính \textit{Value} = tên subckt) nếu thứ tự chân khớp.
+  \item Đặt symbol lên schematic, thêm \texttt{.lib ten\_file.lib}, chạy thử \texttt{.op} để kiểm tra.
+\end{enumerate}
 
-\subsection*{Câu [5]}
+\noindent\textbf{Thử với mô hình của TI:} \todo{Ghi mô hình nhóm đã thử (ví dụ op-amp LM358 hoặc IC nguồn LM2596 tải từ ti.com), kết quả: chạy được hay không, thông báo lỗi chính xác trong SPICE Error Log, ảnh chụp màn hình.}
+
+\noindent\textbf{Giải thích:} mô hình của TI cung cấp cho PSpice thường được \textbf{mã hoá} (khối văn bản giữa các thẻ mã hoá của Cadence); chỉ PSpice giải mã được nên LTspice không đọc được và báo lỗi cú pháp hoặc ``unknown subcircuit''. Mô hình TI dạng văn bản thường (chủ yếu op-amp cũ) có thể chạy trong LTspice, nhưng đôi khi cần sửa các cú pháp riêng của PSpice (biểu thức \texttt{VALUE=}, \texttt{TABLE}, tham số mô hình không được hỗ trợ). Vì vậy tài liệu mới dùng \texttt{opamp.sub} của LTspice cho Lab~4 và IC buck của ADI cho Lab~2 Ex10.
+
+%======================================================================
+\subsection*{Câu [5] -- Bài tập dùng LM2596 (Lab 2)}
 \addcontentsline{toc}{subsection}{Câu [5]}
-\hint{Giải pháp cho bài tập dùng LM2596; so sánh mục tiêu học tập giữa bài gốc và bài thay thế. (Phụ trách: \memA)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+Nhóm xét ba hướng:
+\begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{0.22\linewidth} >{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Giải pháp} & \textbf{Ưu điểm} & \textbf{Nhược điểm} \\ \midrule
+(a) Tìm mô hình LM2596 tương thích LTspice & Giữ nguyên bài gốc & Mô hình chính thức của TI là mô hình PSpice, không chạy trong LTspice (câu~[4]); mô hình trôi nổi trên mạng không rõ nguồn và không được phép phân phối lại \\
+(b) Thay bằng IC buck có sẵn của ADI (\textbf{nhóm chọn}) & Mô hình chính thức, có sẵn trong bộ cài offline, chạy ổn định; vẫn là IC buck thật, đầu ra cố định 5\,V & Khác IC so với bài gốc; sinh viên cần thêm mạch bù tần số \\
+(c) Mô hình hành vi (công tắc + PWM bằng nguồn \texttt{B}) & Thấy rõ nguyên lý buck, dễ chỉnh & Không phải IC thật; vòng hồi tiếp phải tự xây dựng, vượt mức của Lab~2 \\
+\bottomrule
+\end{tabularx}
+\caption{Các giải pháp cho bài LM2596}
+\end{table}
 
-\subsection*{Câu [6]}
+\noindent Nhóm chọn \textbf{LT1076-5} (thư viện \textit{PowerProducts}): cùng loại buck cố định 5\,V, dải vào 8--45\,V bao được điện áp $\approx 20{,}5\,\mathrm{V}$ sau chỉnh lưu của Ex~2.9. Linh kiện đi kèm: bù $R_c = 1\,\mathrm{k}\Omega$, $C_c = 100\,\mathrm{nF}$; diode bắt Schottky \texttt{1N5819}; cuộn cảm $33\,\mu\mathrm{H}$; tụ ra $10 \rightarrow 220\,\mu\mathrm{F}$; Zener bảo vệ \texttt{DZ5V1}.
+
+\noindent\textbf{So sánh mục tiêu học tập:}
+\begin{itemize}
+  \item \textit{Giữ nguyên:} hiểu chuỗi khối của một nguồn DC hoàn chỉnh (biến áp $\rightarrow$ chỉnh lưu $\rightarrow$ lọc $\rightarrow$ ổn áp xung); thấy IC buck giữ $V_o = 5\,\mathrm{V}$ dù đầu vào chưa ổn định; vai trò của cuộn cảm, diode bắt và tụ ra đối với độ gợn.
+  \item \textit{Bổ sung:} bài mới chia thành ba bước dựng mạch dần dần, sinh viên đo được độ gợn giảm từ khoảng 1,4\,V (chưa có cuộn cảm) xuống 1,33\,mV (đủ linh kiện), và tính chu kỳ nhiệm vụ $D \approx V_o/V_{in} \approx 24\,\%$.
+  \item \textit{Khác biệt:} sinh viên làm việc với IC của ADI thay vì TI; chân \texttt{Vc} cần mạch bù mà LM2596 tích hợp sẵn. Nhóm coi đây là khác biệt chấp nhận được vì mục tiêu của bài là nguyên lý nguồn xung, không phải một IC cụ thể.
+\end{itemize}
+
+%======================================================================
+\subsection*{Câu [6] -- Các bài Điều chỉnh / Thay thế}
 \addcontentsline{toc}{subsection}{Câu [6]}
-\hint{Liệt kê tất cả bài tập Điều chỉnh / Thay thế trong 6 lab, kèm lý do và cách bảo đảm mục tiêu học tập tương đương. (Phụ trách: \memB)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+\renewcommand{\arraystretch}{1.25}\small
+\begin{longtable}{>{\raggedright}p{0.09\linewidth} >{\raggedright}p{0.09\linewidth} >{\raggedright}p{0.36\linewidth} >{\raggedright\arraybackslash}p{0.36\linewidth}}
+\caption{Bài tập Điều chỉnh và Thay thế}\\
+\toprule
+\textbf{Bài} & \textbf{Trạng thái} & \textbf{Thay đổi và lý do} & \textbf{Cách bảo đảm mục tiêu học tập} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Bài} & \textbf{Trạng thái} & \textbf{Thay đổi và lý do} & \textbf{Cách bảo đảm mục tiêu học tập} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+Ex 2.1 & Adjust & \texttt{Dbreak} $\rightarrow$ \texttt{1N4148}, thêm điện trở $R_d = 50\,\Omega$ nối tiếp để thể hiện mô hình diode đầy đủ ($V_F$, $r_d$) của đề & Giữ giá trị mạch và yêu cầu tính $V_R$, $V_D$, $I_D$ với hai giá trị $R_1$ \\
+Ex 2.8 & Adjust & Zener \texttt{Zener\_P} của PSpice $\rightarrow$ \texttt{.model DZ5 D(BV=5 IBV=5m)} vì thư viện LTspice không có Zener 5,0\,V & Giữ mạch ổn áp và các trường hợp tải; Zener tự khai báo có đúng $V_Z$ của đề \\
+Ex 2.10 & Replace & LM2596 (mô hình TI) $\rightarrow$ LT1076-5 & Xem mục~\ref{sec:replaced} và câu~[5] \\
+Ex 3.3 & Adjust & Gộp Ex~3.3 + 3.4 (cùng tính điện trở base cho khoá BJT lái tải) & Giữ cả hai mạch trong một schematic; phần B dùng \texttt{.step}, \texttt{.meas} kiểm hai giá trị biên của $R_B$ \\
+Ex 3.4 & Adjust & Gộp Ex~3.5 + 3.8 (cùng phân cực NPN có điện trở emitter) & Giữ các mạch con và yêu cầu tính Thévenin, KVL \\
+Ex 3.5 & Adjust & Gộp Ex~3.6 + 3.7 (PNP và cặp NPN--PNP) & Giữ cả hai mạch, cùng phương pháp phân tích PNP \\
+Ex 3.9 & Adjust & Mở rộng cổng logic BJT thành 4 cấu hình (NOT, cực thu hở, cực thu hở có kéo lên, cổng NOR) trong một mô phỏng \texttt{.tran} & Giữ mục tiêu dùng BJT làm phần tử logic; thêm so sánh $V_{OH}$, $V_{OL}$ \\
+Ex 3.10 & Replace & Optocoupler $\rightarrow$ mô hình tương đương PC817 (LED + nguồn dòng hành vi + BJT) & Xem mục~\ref{sec:replaced} \\
+Ex 4.1 & Adjust & Gộp Sec.~2.1 + 2.2 (cấu hình không đảo, đảo); OPAMP lý tưởng $\rightarrow$ \texttt{opamp.sub} & Bài mở đầu vẫn yêu cầu tính độ lợi hai cấu hình \\
+Ex 4.10 & Adjust & \texttt{opamp.sub} không bão hoà $\rightarrow$ \texttt{.subckt} hành vi bão hoà $\pm 5\,\mathrm{V}$ & Giữ mạch và yêu cầu tính ngưỡng, độ trễ \\
+Ex 5.1 & Adjust & Phần trình diễn \texttt{JbreakN} $\rightarrow$ bài tập có lý thuyết, \texttt{.model} $V_P=-2\,\mathrm{V}$, $I_{DSS}=4\,\mathrm{mA}$ & Sinh viên dự đoán đặc tuyến bằng phương trình Shockley \\
+Ex 5.5 & Adjust & \texttt{MbreakND} $\rightarrow$ \texttt{.model} NMOS ngưỡng âm; gộp phần đặc tuyến và tự phân cực & Giữ cả hai mục tiêu (đặc tuyến, phân cực) trong một bài \\
+Ex 5.6 & Adjust & Phần trình diễn \texttt{MbreakN} $\rightarrow$ bài tập trích $V_{GS(\mathrm{Th})}$, $k$ & Giữ giá trị mạch và dải quét của bản gốc \\
+Ex 5.7 & Replace & Bài mới: phân cực hồi tiếp cực máng cho E-MOSFET, vì chương gốc thiếu bài & Bổ sung nội dung phân cực E-MOSFET mà chương gốc chỉ khảo sát đặc tuyến \\
+Ex 5.9 & Adjust & Bài tuỳ chọn, ký hiệu động cơ $\rightarrow$ bài bắt buộc, động cơ/rơ-le mô hình bằng $R_L$ nối tiếp $L$ & Giữ mục tiêu bảo vệ MOSFET bằng diode dập; sinh viên tính hằng số thời gian RL \\
+Ex 5.10 & Adjust & Bài tuỳ chọn $\rightarrow$ bắt buộc; nguồn $\pm 5\,\mathrm{V}$ để $|V_{GS}| = 10\,\mathrm{V}$ trong giới hạn cổng; động cơ $R_M + L_M$ & Giữ mục tiêu đổi chiều động cơ bằng cặp MOSFET N/P \\
+\end{longtable}
+\normalsize
+\noindent Tổng cộng 13 bài Điều chỉnh và 3 bài Thay thế trên 50 bài chính. \todo{Nếu nhóm đổi nhãn Lab 2 Ex01 theo quy tắc ở mục 4, cập nhật bảng này và Bảng 6.}
 
-\subsection*{Câu [7]}
+%======================================================================
+\subsection*{Câu [7] -- Bước thời gian tối đa trong \texttt{.tran}}
 \addcontentsline{toc}{subsection}{Câu [7]}
-\hint{Ảnh hưởng của bước thời gian tối đa trong .tran tới độ gợn và đỉnh dòng; minh hoạ bằng hai lần chạy. (Phụ trách: \memA)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+Lệnh \texttt{.tran <Tstep> <Tstop> <Tstart> <Tmaxstep>} để LTspice tự chọn bước thời gian; tham số cuối giới hạn bước lớn nhất. Ở mạch chỉnh lưu, diode chỉ dẫn trong một khoảng ngắn quanh đỉnh sóng sin để nạp tụ; ở mạch chuyển mạch, dòng thay đổi rất nhanh tại sườn xung. Nếu bước quá lớn:
+\begin{itemize}
+  \item đỉnh sóng bị ``cắt'' do bộ giải bước qua đỉnh: $V_{\max}$ đo được thấp hơn thực tế, dạng sóng gãy khúc;
+  \item đỉnh dòng nạp tụ qua diode bị đo sai vì xung dòng rất hẹp chỉ được lấy mẫu vài điểm;
+  \item độ gợn $V_{r(\text{p-p})}$ đo bằng \texttt{.meas PP} sai lệch theo.
+\end{itemize}
+Nhóm minh hoạ bằng mạch Lab~2 Ex~2.9 (bước 3, tụ $680\,\mu\mathrm{F}$), chạy hai lần chỉ khác bước tối đa:
+\begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Đại lượng} & \texttt{.tran 0 200m 0 1m} & \texttt{.tran 0 200m 0 10u} \\ \midrule
+$V_{\max}$ (V) & \todo{} & \todo{} \\
+$V_{r(\text{p-p})}$ (V) & \todo{} & \todo{} \\
+Đỉnh dòng diode $I_{D,\max}$ (A) & \todo{} & \todo{} \\
+Thời gian chạy (s) & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\caption{Ảnh hưởng của bước thời gian tối đa (Lab 2 Ex 2.9)}
+\end{table}
+\todo{Chạy hai lần với \texttt{.meas TRAN Vmax MAX V(out)}, \texttt{.meas TRAN Vr PP V(out) FROM 100m TO 200m}, \texttt{.meas TRAN Idmax MAX I(D1)}; chèn ảnh hai dạng sóng chồng lên nhau và nhận xét.}
 
-\subsection*{Câu [8]}
+\noindent Khuyến nghị đưa vào tài liệu (đã viết trong Lab~2 Guide, Step~5): bước tối đa khoảng $1/100$ chu kỳ hoặc nhỏ hơn ($\leq 0{,}1\,\mathrm{ms}$ ở 50\,Hz) khi cần đo đỉnh và độ gợn; với mạch chuyển mạch, bước tối đa nhỏ hơn thời gian sườn của xung (Lab~5 dùng $1\,\mu\mathrm{s}$).
+
+%======================================================================
+\subsection*{Câu [8] -- Tự động so sánh bằng \texttt{.step} và \texttt{.meas}}
 \addcontentsline{toc}{subsection}{Câu [8]}
-\hint{Dùng .step và .meas để tự động hoá so sánh lý thuyết -- mô phỏng; đánh giá lợi ích. (Phụ trách: \memB)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+\noindent\textbf{Ví dụ 1 -- Lab~1 Adv~1.A2.} Mạch chia áp của Ex~1.5 ($24\,\mathrm{V}$, $R_1 = 15\,\mathrm{k}\Omega$, $R_2 = 3{,}9\,\mathrm{k}\Omega$), giá trị mục tiêu 5\,V:
+\begin{spice}
+.param THEORY=5
+.op
+.meas OP v0 FIND V(out)
+.meas OP err PARAM abs(v0-THEORY)/THEORY*100
+\end{spice}
+SPICE Output Log cho \texttt{v0 = 4.95238} và \texttt{err = 0.952381} (\%), trùng với tính tay $24 \cdot 3{,}9/18{,}9 = 4{,}952\,\mathrm{V}$. Sai số được tính ngay trong LTspice, không cần chép số ra ngoài.
 
-\subsection*{Câu [9]}
+\noindent\textbf{Ví dụ 2 -- Lab~2 Ex~2.3.} Một lần chạy cho hai giá trị nguồn $V_S = 8\,\mathrm{V}$ và $12\,\mathrm{V}$:
+\begin{spice}
+.op
+.step param Vsrc list 8 12
+.meas OP V1_8  FIND V(n1) AT=8
+.meas OP IR1_8 FIND abs(I(R1)) AT=8
+.meas OP V1_12 FIND V(n1) AT=12
+...
+\end{spice}
+Mười hai giá trị của bảng so sánh được ghi vào log trong một lần chạy, sai lệch so với lý thuyết $\leq 4\,\%$.
+
+\noindent\textbf{Đánh giá lợi ích so với đọc giá trị thủ công:}
+\begin{itemize}
+  \item \textit{Chính xác:} \texttt{.meas} lấy giá trị đầy đủ chữ số, không phụ thuộc vị trí đặt cursor (đặc biệt quan trọng khi đo đỉnh, độ gợn, tần số cắt $-3\,\mathrm{dB}$, ngưỡng Schmitt trigger).
+  \item \textit{Nhanh và lặp lại được:} đổi giá trị linh kiện rồi chạy lại là có số mới; kiểm thử chéo chỉ cần mở log so với bảng.
+  \item \textit{Kết hợp với \texttt{.step}:} quét nhiều trường hợp trong một lần chạy (Adv~1.A1 quét 100 giá trị $R_L$ để tìm $R_{L(\mathrm{opt})}$; Adv~2.A2 quét 4 giá trị tụ lọc).
+  \item \textit{Hạn chế:} cú pháp \texttt{.meas} khó với người mới (\texttt{FIND}, \texttt{WHEN}, \texttt{AT}, \texttt{FROM}/\texttt{TO}) và lỗi cú pháp chỉ báo trong log; vì vậy Lab~1 giới thiệu \texttt{.meas} ở Guide Step~7 và các lab sau dùng dần.
+\end{itemize}
+
+%======================================================================
+\subsection*{Câu [9] -- Quá trình kiểm thử chéo}
 \addcontentsline{toc}{subsection}{Câu [9]}
-\hint{Mô tả quá trình kiểm thử chéo. (Phụ trách: \memC)}
-\begin{fillbox}\todo{Trả lời của nhóm}\end{fillbox}
+\begin{itemize}
+  \item \textbf{Phân công:} \memB{} thử Lab~1, 2; \memC{} thử Lab~3, 4; \memA{} thử Lab~5 (mục~\ref{sec:crosstest}).
+  \item \textbf{Cách thử:} người kiểm thử dùng bản Lab Manual (không xem lời giải) và bộ cài offline; làm lại từ đầu phần LTspice Guide, dựng lại mạch của từng bài theo đề, chạy lệnh trong khối \textit{SPICE directives}, rồi so kết quả với bản Solutions và file \texttt{.asc} của người viết. Mọi lỗi hoặc chỗ khó hiểu được ghi thành comment trên pull request của kho GitHub; người viết sửa và đánh dấu đã xử lý.
+  \item \textbf{Kiểm tra bổ sung:} với Lab~3, 4, netlist được rà để phát hiện dây hở, chân thả nổi và được chạy đối chiếu bằng ngspice; số liệu khớp bảng hiện có (sai lệch dưới 0,5\,\%).
+  \item \textbf{Lỗi phát hiện và cách sửa:} \todo{Tóm tắt các lỗi chính theo từng lab (ví dụ: sai tên bài gốc ở Ex 3.4, 3.5; ảnh Guide lộ đường dẫn máy cá nhân; cú pháp .meas OP ... AT=; phím tắt sai trong Guide) và cách nhóm đã sửa tài liệu; chi tiết ở Bảng 13.}
+\end{itemize}

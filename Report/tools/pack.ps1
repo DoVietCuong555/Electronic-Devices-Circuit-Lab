@@ -8,10 +8,10 @@ Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$out\01_LabManual","$out\02_Solutions","$out\04_OfflineInstall","$out\05_Report" | Out-Null
 
 # 1. Tài liệu thực hành: PDF + file nguồn LaTeX
-Copy-Item build\manual.pdf "$out\01_LabManual\CO2037_LTspice_LabManual.pdf"
+Copy-Item build\manual.pdf "$out\01_LabManual\CO2103_LTspice_LabManual.pdf"
 Compress-Archive -Force -Path manual.tex,solutions.tex,install_guide.tex,report.tex,latexmkrc,shared,labs,install,appendix,report,images -DestinationPath "$out\01_LabManual\LabManual_source.zip"
 # 2. Lời giải
-Copy-Item build\solutions.pdf "$out\02_Solutions\CO2037_LTspice_Solutions.pdf"
+Copy-Item build\solutions.pdf "$out\02_Solutions\CO2103_LTspice_Solutions.pdf"
 # 3. File mô phỏng
 Compress-Archive -Force -Path ltspice\* -DestinationPath "$out\03_LTspice.zip"
 # 4. Hướng dẫn cài đặt offline

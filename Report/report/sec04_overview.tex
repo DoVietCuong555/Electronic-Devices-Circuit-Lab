@@ -1,14 +1,30 @@
 \section{Tổng quan tài liệu thực hành mới}
+
+Mỗi lab có cấu trúc thống nhất: \textit{Introduction} (mục tiêu, kiểu phân tích được giới thiệu) $\rightarrow$ \textit{LTspice Guide} (các bước có ảnh chụp đánh số) $\rightarrow$ 10 bài tập chính $\rightarrow$ 2 bài tập nâng cao. Mỗi bài tập chính gồm: đề bài, sơ đồ mạch, danh sách giá trị và mô hình linh kiện, phần tính toán lý thuyết để trống, hướng dẫn cấu hình mô phỏng kèm khối lệnh SPICE, ô chèn ảnh kết quả và bảng so sánh lý thuyết -- mô phỏng có cột sai số (\%).
+
 \begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}
 \begin{tabular}{l c c c c l}
 \toprule
 \textbf{Lab} & \textbf{Giữ nguyên} & \textbf{Điều chỉnh} & \textbf{Thay thế} & \textbf{Nâng cao} & \textbf{Phụ trách} \\ \midrule
-Lab 1 & & & & & \memA \\
-Lab 2 & & & & & \memA \\
-Lab 3 & & & & & \memB \\
-Lab 4 & & & & & \memB \\
-Lab 5 & & & & & \memC \\
+Lab 1 & 10 & 0 & 0 & 2 & \memA \\
+Lab 2 & 7 & 2 & 1 & 2 & \memA \\
+Lab 3 & 5 & 4 & 1 & 2 & \memB \\
+Lab 4 & 8 & 2 & 0 & 2 & \memB \\
+Lab 5 & 4 & 5 & 1 & 2 & \memC \\ \midrule
+\textbf{Tổng} & \textbf{34} & \textbf{13} & \textbf{3} & \textbf{10} & \\
 \bottomrule
 \end{tabular}
 \caption{Thống kê số bài tập theo trạng thái}
 \end{table}
+
+\noindent\textbf{Quy tắc gán trạng thái.}
+\begin{itemize}
+  \item \textbf{Giữ nguyên (Keep):} giữ mạch, giá trị linh kiện và mục tiêu của bài gốc; chỉ đổi công cụ. Việc thay một linh kiện PSpice bằng mô hình LTspice tương đương (ví dụ \texttt{Dbreak} $\rightarrow$ \texttt{1N4148}, BJT của PSpice $\rightarrow$ \texttt{.model QLAB}, \texttt{OPAMP} lý tưởng $\rightarrow$ \texttt{opamp.sub}) vẫn tính là giữ nguyên, vì sinh viên làm cùng một bài.
+  \item \textbf{Điều chỉnh (Adjust):} đổi giá trị hoặc cấu trúc mạch, gộp hai bài gốc thành một, hoặc biến một phần trình diễn của tài liệu gốc thành bài tập có phần lý thuyết; mục tiêu học tập giữ nguyên.
+  \item \textbf{Thay thế (Replace):} bài gốc không làm được trên LTspice, hoặc chương gốc thiếu bài, nên nhóm đề xuất bài tương đương mới.
+\end{itemize}
+\todo{Rà lại Lab 2 Ex01 (đang ghi Adjust) cho khớp quy tắc trên, xem Manage/Project3\_DiemCanSua.md mục 3.}
+
+\noindent\textbf{Vị trí nhãn trạng thái.} Bản \textit{Lab Manual} phát cho sinh viên không in nhãn trạng thái và tên bài gốc, để tài liệu gọn và không gây nhầm lẫn cho người học. Nhãn, bài gốc và lý do thay đổi được in đầy đủ ở đầu mỗi bài trong bản \textit{Solutions Manual} (khung \textit{Reason for status}) và tổng hợp trong các bảng ở mục~\ref{sec:labs}.
+
+\noindent\textbf{File mô phỏng.} Mỗi bài có một file \texttt{.asc} riêng, đặt tên theo đề: \texttt{Lab1/Ex01.asc} \dots{} \texttt{Lab5/Ex10.asc}, \texttt{LabN/Adv01.asc}, \texttt{LabN/Adv02.asc} -- tổng cộng 60 file. Các bài chỉ dùng linh kiện có sẵn của LTspice hoặc lệnh \texttt{.model}/\texttt{.subckt} đặt ngay trên schematic, nên không cần thư viện bổ sung ngoài bộ cài.

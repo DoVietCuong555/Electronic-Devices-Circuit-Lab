@@ -1,117 +1,182 @@
-\section{Chi tiết từng bài lab}
-\hint{Mỗi lab một mục con, gồm: bảng 10 bài tập, danh sách bài tập nâng cao, và ảnh chụp minh hoạ một bài tiêu biểu.}
+\section{Chi tiết từng bài lab}\label{sec:labs}
 
-\subsection{Lab 1}
-\hint{Phụ trách: \memA}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{c >{\raggedright}p{0.15\linewidth} >{\raggedright}p{0.22\linewidth} c >{\raggedright}p{0.16\linewidth} p{0.14\linewidth}}
+Các bảng dưới đây liệt kê 10 bài tập chính của mỗi lab. Cột \textit{Sai lệch LT--MP} ghi sai số lớn nhất (trị tuyệt đối) trong bảng so sánh của bài, lấy từ lần chạy LTspice của nhóm (bản Solutions). Nguyên nhân sai lệch được giải thích trong lời giải từng bài.
+
+% Ảnh minh hoạ lấy từ thư mục ảnh kết quả của bản Solutions
+\newcommand{\repfig}[2]{\figslot{#1}{width=0.85\linewidth,height=0.34\textheight,keepaspectratio}{#2}{4.5cm}}
+
+%======================================================================
+\subsection{Lab 1 -- First Project on LTspice}
+Phụ trách: \memA. Lab đầu tiên giới thiệu cách vẽ schematic, nhập giá trị, chạy \texttt{.op} và đọc điện áp nút, dòng nhánh; dùng các nguồn phụ thuộc \texttt{e}, \texttt{f}, \texttt{h}. Toàn bộ 10 bài giữ nguyên mạch và giá trị của Ch.~1.
+
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{c >{\raggedright}p{0.14\linewidth} >{\raggedright}p{0.25\linewidth} >{\raggedright}p{0.1\linewidth} >{\raggedright}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.16\linewidth}}
 \caption{Danh sách bài tập Lab 1}\\
 \toprule
 \textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
-1 & & & & & \\
-2 & & & & & \\
-3 & & & & & \\
-4 & & & & & \\
-5 & & & & & \\
-6 & & & & & \\
-7 & & & & & \\
-8 & & & & & \\
-9 & & & & & \\
-10 & & & & & \\
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
+\endhead
 \bottomrule
+\endlastfoot
+1 & Ch.1 Ex.1 & KVL with a VCVS & Keep & \texttt{.op} & 0\,\% \\
+2 & Ch.1 Ex.2 & Equivalent resistance between A and F & Keep & \texttt{.op} & 0\,\% \\
+3 & Ch.1 Ex.3 & Equivalent resistance and node voltages & Keep & \texttt{.op} & 0\,\% \\
+4 & Ch.1 Ex.4 & Branch currents and node voltages & Keep & \texttt{.op} & 0\,\% \\
+5 & Ch.1 Ex.5 & Selecting a standard resistor & Keep & \texttt{.op} & 0\,\% \\
+6 & Ch.1 Ex.6 & Y--$\Delta$ transformation: $R_{ab}$, $i$ & Keep & \texttt{.op} & $<0{,}001$\,\% \\
+7 & Ch.1 Ex.7 & $\Delta$--Y transformation: $R_{eq}$, $I_S$ & Keep & \texttt{.op} & 0\,\% \\
+8 & Ch.1 Ex.8 & Unknown elements and absorbed power & Keep & \texttt{.op} & 0\,\% \\
+9 & Ch.1 Ex.9 & CCVS circuit & Keep & \texttt{.op} & 0\,\% \\
+10 & Ch.1 Ex.10 & Finding an unknown voltage & Keep & \texttt{.op} & 0\,\% \\
 \end{longtable}
-\noindent\textbf{Bài tập nâng cao:} \todo{tên, mục tiêu, mô tả ngắn}
-\setlab{1}
-\simfig{report_example}{Ảnh minh hoạ một bài tập tiêu biểu của Lab 1}
 
-\subsection{Lab 2}
-\hint{Phụ trách: \memA}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{c >{\raggedright}p{0.15\linewidth} >{\raggedright}p{0.22\linewidth} c >{\raggedright}p{0.16\linewidth} p{0.14\linewidth}}
+\noindent Mạch chỉ gồm phần tử tuyến tính lý tưởng nên mô phỏng trùng lý thuyết đến sai số làm tròn.
+
+\noindent\textbf{Bài tập nâng cao:}
+\begin{itemize}
+  \item \textbf{Adv 1.A1 -- Maximum Power Transfer with \texttt{.step}.} Mục tiêu: kiểm chứng định lý truyền công suất cực đại. Quét $R_L$ từ $100\,\Omega$ đến $10\,\mathrm{k}\Omega$ (\texttt{.step param RL 100 10k 100}) với nguồn Thévenin $12\,\mathrm{V}$, $R_{th}=1\,\mathrm{k}\Omega$; dùng \texttt{.meas} tìm $P_{L(\max)}$ và $R_{L(\mathrm{opt})}$.
+  \item \textbf{Adv 1.A2 -- Automatic Error Calculation with \texttt{.meas}.} Mục tiêu: tự động tính sai số so với lý thuyết ngay trong LTspice. Dùng lại mạch chia áp của Ex~1.5 ($24\,\mathrm{V}$, $R_1=15\,\mathrm{k}\Omega$, $R_2=3{,}9\,\mathrm{k}\Omega$), khai báo giá trị lý thuyết bằng \texttt{.param THEORY=5} và tính \texttt{err} bằng \texttt{.meas PARAM}; khảo sát thêm dung sai $\pm 10\,\%$ của $R_1$.
+\end{itemize}
+\repfig{labs/lab1/images/sim/ex01_sim.png}{Lab 1 -- Ex 1.1: kết quả \texttt{.op} với nhãn điện áp nút và dòng nhánh trên schematic}
+
+%======================================================================
+\subsection{Lab 2 -- Diode Circuits Analysis}
+Phụ trách: \memA. Lab giới thiệu \texttt{.dc}, \texttt{.tran}, nguồn \texttt{SINE}, biến áp bằng hai cuộn cảm ghép \texttt{K}, mô hình Zener tự khai báo và đo đỉnh, trung bình, độ gợn bằng \texttt{.meas TRAN}.
+
+\begin{longtable}{c >{\raggedright}p{0.14\linewidth} >{\raggedright}p{0.25\linewidth} >{\raggedright}p{0.1\linewidth} >{\raggedright}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.16\linewidth}}
 \caption{Danh sách bài tập Lab 2}\\
 \toprule
 \textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
-1 & & & & & \\
-2 & & & & & \\
-3 & & & & & \\
-4 & & & & & \\
-5 & & & & & \\
-6 & & & & & \\
-7 & & & & & \\
-8 & & & & & \\
-9 & & & & & \\
-10 & & & & & \\
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
+\endhead
 \bottomrule
+\endlastfoot
+1 & Ch.2 Ex.1 & Complete diode model (V--I) & Adjust & \texttt{.op}, \texttt{.step}, \texttt{.meas} & 7{,}8\,\% \\
+2 & Ch.2 Ex.2 & Diodes in series & Keep & \texttt{.op} & 5{,}5\,\% \\
+3 & Ch.2 Ex.3 & Circuit analysis with diodes & Keep & \texttt{.op}, \texttt{.step}, \texttt{.meas} & 4{,}0\,\% \\
+4 & Ch.2 Ex.4 & Clamper circuit & Keep & \texttt{.op}, \texttt{.step}, \texttt{.meas} & 12{,}8\,\% \\
+5 & Ch.2 Ex.5 & Power switching circuit & Keep & \texttt{.op} & 0{,}2\,\% \\
+6 & Ch.2 Ex.6 & Half-wave rectifier & Keep & \texttt{.tran}, \texttt{.meas} & 0{,}2\,\% \\
+7 & Ch.2 Ex.7 & Full-wave rectifier & Keep & \texttt{.tran}, \texttt{.meas} & 0{,}3\,\% \\
+8 & Ch.2 Ex.8 & Zener diode as a regulator & Adjust & \texttt{.op}, \texttt{.step}, \texttt{.meas} & 1{,}4\,\% \\
+9 & Ch.2 Ex.9 & AC/DC power circuit & Keep & \texttt{.tran}, \texttt{.meas} & 12{,}5\,\% \\
+10 & Ch.2 Ex.10 (LM2596) & Switching power supply with an ADI buck regulator (LT1076-5) & Replace & \texttt{.tran}, \texttt{.meas} & 0\,\% ($V_o$, $I_L$) \\
 \end{longtable}
-\noindent\textbf{Bài tập nâng cao:} \todo{tên, mục tiêu, mô tả ngắn}
-\setlab{2}
-\simfig{report_example}{Ảnh minh hoạ một bài tập tiêu biểu của Lab 2}
 
-\subsection{Lab 3}
-\hint{Phụ trách: \memB}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{c >{\raggedright}p{0.15\linewidth} >{\raggedright}p{0.22\linewidth} c >{\raggedright}p{0.16\linewidth} p{0.14\linewidth}}
+\noindent Sai lệch lớn nhất xuất hiện ở các đại lượng nhỏ hoặc phụ thuộc trực tiếp vào $V_F$: dòng/áp trên $R_2$ của mạch kẹp (Ex~2.4, lý thuyết lấy $V_F = 0{,}7\,\mathrm{V}$, 1N4148 dẫn ở $0{,}61\,\mathrm{V}$) và độ gợn $0{,}3\,\mathrm{V}$ của Ex~2.9 (công thức gần đúng $V_r \approx I/(2fC)$ bỏ qua thời gian nạp tụ).
+
+\noindent\textbf{Bài tập nâng cao:}
+\begin{itemize}
+  \item \textbf{Adv 2.A1 -- Temperature Dependence of the Forward Voltage.} Mục tiêu: định lượng độ trôi nhiệt của $V_F$. Quét đặc tuyến của 1N4148 bằng \texttt{.dc} kết hợp \texttt{.step temp -25 125 25}, dùng \texttt{.meas} lấy $V_F$ tại một dòng cố định ở mỗi nhiệt độ.
+  \item \textbf{Adv 2.A2 -- Ripple versus Filter Capacitance.} Mục tiêu: kiểm chứng quan hệ nghịch giữa độ gợn và tụ lọc của chỉnh lưu cầu, đánh giá độ chính xác của công thức gần đúng. Quét 4 giá trị tụ bằng \texttt{.step param C} và đo $V_{r(\text{p-p})}$ ở trạng thái xác lập bằng \texttt{.meas TRAN PP}.
+\end{itemize}
+\repfig{labs/lab2/images/sim/ex09_sim_3.png}{Lab 2 -- Ex 2.9: điện áp ra của mạch nguồn AC/DC với tụ lọc $680\,\mu\mathrm{F}$}
+
+%======================================================================
+\subsection{Lab 3 -- Bipolar Junction Transistor}
+Phụ trách: \memB. Chương gốc có 13 mục; nhóm gộp các cặp bài cùng mục tiêu để còn đúng 10 bài. Mọi BJT dùng mô hình tự khai báo \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)} để $\beta$ khớp với giả thiết của lời giải.
+
+\begin{longtable}{c >{\raggedright}p{0.14\linewidth} >{\raggedright}p{0.25\linewidth} >{\raggedright}p{0.1\linewidth} >{\raggedright}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.16\linewidth}}
 \caption{Danh sách bài tập Lab 3}\\
 \toprule
 \textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
-1 & & & & & \\
-2 & & & & & \\
-3 & & & & & \\
-4 & & & & & \\
-5 & & & & & \\
-6 & & & & & \\
-7 & & & & & \\
-8 & & & & & \\
-9 & & & & & \\
-10 & & & & & \\
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
+\endhead
 \bottomrule
+\endlastfoot
+1 & Ch.3 Ex.3.1 & BJT in saturation mode & Keep & \texttt{.op} & dòng $\leq 6$\,\%; $V_{BE}$ 28\,\% (*) \\
+2 & Ch.3 Ex.3.2 & BJT DC sweep & Keep & \texttt{.dc}, \texttt{.meas} & dòng $\leq 6$\,\%; $V_{BB(\text{onset})}$ 10\,\% (*) \\
+3 & Ch.3 Ex.3.3 + 3.4 & BJT switching and load driving & Adjust (gộp) & \texttt{.op}, \texttt{.step}, \texttt{.meas} & dòng $\leq 5{,}3$\,\%; $V_{BE}$ 32\,\% (*) \\
+4 & Ch.3 Ex.3.5 + 3.8 & BJT bias configurations & Adjust (gộp) & \texttt{.op} & 2{,}9\,\% \\
+5 & Ch.3 Ex.3.6 + 3.7 & PNP and complementary BJT circuits & Adjust (gộp) & \texttt{.op} & 8{,}5\,\% \\
+6 & Ch.3 Ex.3.9 & Darlington circuit & Keep & \texttt{.op} & 21{,}9\,\% (*) \\
+7 & Ch.3 Ex.3.10 & Common-base configuration & Keep & \texttt{.op} & 14{,}1\,\% (*) \\
+8 & Ch.3 Ex.3.11 & BJT current mirror & Keep & \texttt{.op} & dòng $\leq 1{,}7$\,\%; $V_B$ 16,9\,\% (*) \\
+9 & Ch.3 Ex.3.12 & BJT logic gate application & Adjust & \texttt{.tran}, \texttt{.meas} & $\leq 3{,}3$\,\% ($V_{OL}$ rất nhỏ: đến 36\,\%) \\
+10 & Ch.3 Ex.3.13 & Optocoupler circuit (mô hình tương đương PC817) & Replace & \texttt{.op} & 10{,}7\,\% ($V_{BE}$) \\
 \end{longtable}
-\noindent\textbf{Bài tập nâng cao:} \todo{tên, mục tiêu, mô tả ngắn}
-\setlab{3}
-\simfig{report_example}{Ảnh minh hoạ một bài tập tiêu biểu của Lab 3}
 
-\subsection{Lab 4}
-\hint{Phụ trách: \memB}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{c >{\raggedright}p{0.15\linewidth} >{\raggedright}p{0.22\linewidth} c >{\raggedright}p{0.16\linewidth} p{0.14\linewidth}}
+\noindent (*) Sai lệch lớn nằm ở điện áp $V_{BE}$ và các đại lượng suy ra từ nó. Lời giải dùng $V_{BE}=0{,}7\,\mathrm{V}$, còn mô hình \texttt{QLAB} với $I_S = 10^{-16}\,\mathrm{A}$ cho $V_{BE}$ khoảng $0{,}78$--$0{,}92\,\mathrm{V}$ ở dòng mA đến hàng trăm mA. Dòng điện vẫn khớp trong vài phần trăm. Ô sai số của $V_{CE(\text{sat})}$ ở Ex~3.1--3.3 không có ý nghĩa vì giá trị lý thuyết là giá trị giả định ($0{,}03$--$0{,}65\,\mathrm{V}$) \todo{thay bằng "--" trong bảng so sánh, xem Manage/Project3\_DiemCanSua.md}.
+
+\noindent\textbf{Bài tập nâng cao:}
+\begin{itemize}
+  \item \textbf{Adv 3.A1 -- BJT Differential Amplifier with Current Mirror Tail.} Mục tiêu: phân tích mạch khuếch đại vi sai có nguồn đuôi là gương dòng. Chạy \texttt{.op} lấy điểm làm việc, \texttt{.ac dec 100 10 10Meg} ở chế độ vi sai và đồng pha (\texttt{.step param CM list 0 1}), đo $A_d$, $A_{cm}$, CMRR bằng \texttt{.meas}. Sai lệch $\leq 0{,}31\,\%$.
+  \item \textbf{Adv 3.A2 -- Two-Stage Direct-Coupled CE--CC Amplifier.} Mục tiêu: phân tích bộ khuếch đại hai tầng ghép trực tiếp. Tính độ lợi từng tầng, độ lợi tổng, $f_L$, $f_H$; kiểm chứng bằng \texttt{.ac dec 100 1 100Meg} và \texttt{.meas AC}. Sai lệch $\leq 0{,}16\,\%$.
+\end{itemize}
+\repfig{labs/lab3/images/sim/ex08_sim.png}{Lab 3 -- Ex 3.8: kết quả \texttt{.op} của gương dòng BJT}
+
+%======================================================================
+\subsection{Lab 4 -- Operational Amplifier}
+Phụ trách: \memB. Chương gốc có 7 bài; nhóm tách các bài có hai mạch (mạch cộng, bộ lọc thông thấp) thành hai bài riêng và gộp hai cấu hình cơ bản thành bài mở đầu để đủ 10 bài. Op-amp dùng mô hình \texttt{opamp.sub} có sẵn trong LTspice ($A_{OL}=100\,\mathrm{kV/V}$, GBW $=10\,\mathrm{MHz}$).
+
+\begin{longtable}{c >{\raggedright}p{0.14\linewidth} >{\raggedright}p{0.25\linewidth} >{\raggedright}p{0.1\linewidth} >{\raggedright}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.16\linewidth}}
 \caption{Danh sách bài tập Lab 4}\\
 \toprule
 \textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
-1 & & & & & \\
-2 & & & & & \\
-3 & & & & & \\
-4 & & & & & \\
-5 & & & & & \\
-6 & & & & & \\
-7 & & & & & \\
-8 & & & & & \\
-9 & & & & & \\
-10 & & & & & \\
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
+\endhead
 \bottomrule
+\endlastfoot
+1 & Ch.5 Sec.~2.1 + 2.2 & Closed-loop op-amp configurations & Adjust (gộp) & \texttt{.op} & 0\,\% \\
+2 & Ch.5 Sec.~3.1 & Voltage follower & Keep & \texttt{.op} & 0\,\% \\
+3 & Ch.5 Sec.~3.2 & High-current voltage follower & Keep & \texttt{.op} & 2{,}8\,\% \\
+4 & Ch.5 Sec.~3.3 & Voltage follower with gain & Keep & \texttt{.op} & 1{,}9\,\% \\
+5 & Ch.5 Sec.~3.4 (A) & Non-inverting summing amplifier & Keep & \texttt{.op} & 0{,}01\,\% \\
+6 & Ch.5 Sec.~3.4 (B) & Inverting summing amplifier & Keep & \texttt{.op} & 0{,}02\,\% \\
+7 & Ch.5 Sec.~3.5 (A) & Inverting low-pass filter & Keep & \texttt{.ac}, \texttt{.meas} & 1{,}6\,\% ($f_H$) \\
+8 & Ch.5 Sec.~3.5 (B) & Non-inverting low-pass filter & Keep & \texttt{.ac}, \texttt{.meas} & 0{,}04\,\% \\
+9 & Ch.5 Sec.~3.6 & Non-inverting high-pass filter & Keep & \texttt{.ac}, \texttt{.meas} & 0{,}14\,\% \\
+10 & Ch.5 Sec.~3.7 & Comparator with hysteresis / inverting Schmitt trigger & Adjust & \texttt{.tran}, \texttt{.meas} & 2{,}8\,\% \\
 \end{longtable}
-\noindent\textbf{Bài tập nâng cao:} \todo{tên, mục tiêu, mô tả ngắn}
-\setlab{4}
-\simfig{report_example}{Ảnh minh hoạ một bài tập tiêu biểu của Lab 4}
 
-\subsection{Lab 5}
-\hint{Phụ trách: \memC}
-\renewcommand{\arraystretch}{1.25}
-\begin{longtable}{c >{\raggedright}p{0.15\linewidth} >{\raggedright}p{0.22\linewidth} c >{\raggedright}p{0.16\linewidth} p{0.14\linewidth}}
+\noindent Sai lệch ở Ex~4.3, 4.4 là điện áp ra của op-amp, chênh với lý thuyết đúng bằng phần $V_{BE}$ của transistor đệm. Ở Ex~4.7, GBW hữu hạn của \texttt{opamp.sub} làm tần số cắt thấp hơn công thức lý tưởng $1{,}6\,\%$.
+
+\noindent\textbf{Bài tập nâng cao:}
+\begin{itemize}
+  \item \textbf{Adv 4.A1 -- 2nd-Order Butterworth Sallen--Key Low-Pass Filter.} Mục tiêu: thiết kế và kiểm chứng bộ lọc bậc 2 ($R_1=R_2=10\,\mathrm{k}\Omega$, $C_1=C_2=10\,\mathrm{nF}$, $R_F=5{,}86\,\mathrm{k}\Omega$, $f_c\approx 1{,}59\,\mathrm{kHz}$). Đo độ lợi dải thông, $f_c$ và độ dốc $-40\,\mathrm{dB/decade}$ bằng \texttt{.ac} và \texttt{.meas}. Sai lệch $\leq 0{,}01\,\%$.
+  \item \textbf{Adv 4.A2 -- Square/Triangle Relaxation Oscillator.} Mục tiêu: phân tích bộ tạo dao động hai op-amp (tích phân Miller + Schmitt trigger không đảo). Tính ngưỡng, biên độ sóng tam giác, chu kỳ; kiểm chứng bằng \texttt{.tran} với điều kiện đầu \texttt{.ic} và \texttt{.meas}. Sai lệch $\leq 1\,\%$.
+\end{itemize}
+\repfig{labs/lab4/images/sim/ex07_sim.png}{Lab 4 -- Ex 4.7: đáp ứng tần số của bộ lọc thông thấp đảo}
+
+%======================================================================
+\subsection{Lab 5 -- Field Effect Transistor}
+Phụ trách: \memC. Thư viện LTspice không có các linh kiện \texttt{JbreakN}, \texttt{MbreakN}, \texttt{MbreakND} của PSpice, nên mọi JFET và MOSFET được khai báo bằng \texttt{.model} cấp 1 với tham số chọn sẵn ($V_P$, $I_{DSS}$, $V_{GS(\mathrm{Th})}$, $k$) để sinh viên tính tay được. Chương gốc có ít hơn 10 bài mô phỏng nên nhóm bổ sung Ex~5.7.
+
+\begin{longtable}{c >{\raggedright}p{0.14\linewidth} >{\raggedright}p{0.25\linewidth} >{\raggedright}p{0.1\linewidth} >{\raggedright}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.16\linewidth}}
 \caption{Danh sách bài tập Lab 5}\\
 \toprule
 \textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
-1 & & & & & \\
-2 & & & & & \\
-3 & & & & & \\
-4 & & & & & \\
-5 & & & & & \\
-6 & & & & & \\
-7 & & & & & \\
-8 & & & & & \\
-9 & & & & & \\
-10 & & & & & \\
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Bài gốc} & \textbf{Bài mới (LTspice)} & \textbf{Trạng thái} & \textbf{Lệnh mô phỏng} & \textbf{Sai lệch LT--MP} \\ \midrule
+\endhead
 \bottomrule
+\endlastfoot
+1 & Ch.6 Sec.~2.1 & JFET transfer characteristic & Adjust & \texttt{.dc} & $<0{,}001$\,\% \\
+2 & Ch.6 Sec.~2.2 & JFET output characteristics (nested sweep) & Keep & \texttt{.dc} (hai nguồn) & 0\,\% \\
+3 & Ch.6 Sec.~2.3.1 & JFET self-bias & Keep & \texttt{.op} & 0{,}001\,\% \\
+4 & Ch.6 Sec.~2.3.2 & JFET voltage-divider bias & Keep & \texttt{.op} & 0{,}001\,\% \\
+5 & Ch.6 Sec.~3.1 & Depletion-type MOSFET & Adjust (gộp) & \texttt{.dc}, \texttt{.op} & $\approx 0$\,\% \todo{số chính xác} \\
+6 & Ch.6 Sec.~3.2 & Enhancement-type MOSFET & Adjust & \texttt{.dc} & $\approx 0$\,\% \todo{số chính xác} \\
+7 & Mới & E-MOSFET drain-feedback bias & Replace (bổ sung) & \texttt{.op} & 0\,\% \\
+8 & Ch.6 Sec.~4.1 & MOSFET as a switch & Keep & \texttt{.tran} & 0\,\% \\
+9 & Ch.6 Sec.~4.2 & Driving an inductive load with a flyback diode & Adjust & \texttt{.tran} & $\approx 10$\,\% ($\tau_{\text{off}}$) \todo{số chính xác} \\
+10 & Ch.6 Sec.~4.3 & Bidirectional motor driver (N- and P-MOSFET) & Adjust & \texttt{.tran} & $\approx 5$\,\% (dòng xuyên) \todo{số chính xác} \\
 \end{longtable}
-\noindent\textbf{Bài tập nâng cao:} \todo{tên, mục tiêu, mô tả ngắn}
-\setlab{5}
-\simfig{report_example}{Ảnh minh hoạ một bài tập tiêu biểu của Lab 5}
+
+\noindent Vì mô hình được khai báo với đúng tham số dùng trong lời giải, các bài phân cực và đặc tuyến trùng lý thuyết. Sai lệch chỉ xuất hiện ở bài quá độ, nơi lời giải bỏ qua điện dung của MOSFET và điện trở động của diode. \todo{Ex 5.5, 5.6, 5.9, 5.10 đang ghi số "≈" trong bản Solutions -- chạy lại, thêm .meas và cập nhật cả bảng này.}
+
+\noindent\textbf{Bài tập nâng cao:}
+\begin{itemize}
+  \item \textbf{Adv 5.A1 -- $R_{DS(\mathrm{on})}$ versus $V_{GS}$.} Mục tiêu: khảo sát điện trở dẫn của MOSFET theo điện áp cổng. Quét $V_{GS}$ bằng \texttt{.step param}, đo $R_{DS(\mathrm{on})}$ bằng \texttt{.meas} và so sánh mô hình chính xác với công thức gần đúng.
+  \item \textbf{Adv 5.A2 -- Switching Loss with an Inductive Load.} Mục tiêu: đo năng lượng tổn hao mỗi lần đóng/cắt tải cảm có kẹp và so với tổn hao dẫn. Dùng điện dung cổng (hiệu ứng Miller), \texttt{.ic} cho cuộn cảm, tính năng lượng bằng \texttt{.meas} và quét điện trở cổng bằng \texttt{.step}.
+\end{itemize}
+\repfig{labs/lab5/images/sim/ex09_sim.png}{Lab 5 -- Ex 5.9: dạng sóng $V_{DS}$ và dòng tải khi đóng cắt tải cảm có diode dập}

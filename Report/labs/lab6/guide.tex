@@ -1,18 +1,60 @@
 \section{LTspice Guide}
 
-This guide is written for students using LTspice for the first time. All screenshots are taken from
-LTspice \ltspiceVersion.
+This guide introduces the LTspice techniques that the mini projects need in addition to Labs~1--5. All screenshots are
+taken from LTspice \ltspiceVersion. Open \texttt{Lab6/Ex03.asc} (the Schmitt trigger of Project~A) to follow the steps.
 
-\subsection{Step 1: Choosing the right analysis}
-\todo{Summary table: which analysis for which question.}
+\subsection{Step 1: Organising a multi-block schematic with net labels}
+\begin{enumerate}[itemsep=2pt]
+  \item Draw each block in its own area of the sheet, from left to right in the direction of the signal.
+  \item Instead of long wires between blocks, press \keycap{F4} (\emph{Label Net}) \circnum{1}, type a meaningful name such as
+        \texttt{vref}, \texttt{vs} or \texttt{out} and attach it to a pin. All pins with the same label are connected \circnum{2}.
+  \item Use the label \texttt{0} (or the ground symbol, \keycap{G}) for ground. Project~B has a second, isolated ground
+        named \texttt{gb}: it is an ordinary label, \emph{not} connected to \texttt{0}.
+  \item Add a comment (\keycap{T}, \emph{Comment}) above every block that says what it does \circnum{3}.
+\end{enumerate}
+\guidefig{step01_labels}{Multi-block schematic organised with net labels and block comments}
 
-\guidefig{step01_choose}{Choosing the right analysis}
+\subsection{Step 2: Placing a real op-amp with supply pins}
+\begin{enumerate}[itemsep=2pt]
+  \item Press \keycap{F2}, open the folder \texttt{[OpAmps]} and choose \texttt{LT1013} \circnum{1}. Unlike the ideal
+        \texttt{opamp} of Lab~4, this symbol has five pins: $+$IN (bottom left), $-$IN (top left), V$+$ (top), V$-$ (bottom) and OUT \circnum{2}.
+  \item Connect V$+$ to the 12\,V supply label \texttt{v12} and V$-$ to ground. No \texttt{.lib} line is needed: the model
+        is part of the library installed with LTspice.
+  \item The LT1013 output swings from almost 0\,V to about $V_{+}-1.2$\,V. Read the exact high level \texttt{VOH} from
+        the simulation: you will need it in the Schmitt-trigger calculations.
+\end{enumerate}
+\guidefig{step02_lt1013}{Selecting the LT1013 in the component library and connecting its supply pins}
 
-\subsection{Step 2: Organising a multi-block schematic}
-\todo{Net labels, hierarchical layout, comments.}
-
-\guidefig{step02_blocks}{Organising a multi-block schematic}
-
+\subsection{Step 3: Behavioural sources and user functions}
+\begin{enumerate}[itemsep=2pt]
+  \item A sensor whose resistance follows a formula is modelled by a \emph{behavioural current source}: press \keycap{F2},
+        choose \texttt{bi} \circnum{1} and enter \texttt{I=V(vref,vs)/Rntc(V(temp))} \circnum{2}. A current $V/R$ between two
+        nodes behaves exactly like a resistor $R$.
+  \item Define the formula once with a SPICE directive (\keycap{S}):
+        \texttt{.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))} \circnum{3}.
+  \item Represent the temperature by a voltage source \texttt{VTEMP} (1\,V = 1\,$^\circ$C). A \texttt{.dc VTEMP 0 100 0.5}
+        then sweeps the temperature, and a \texttt{PWL} source creates a temperature profile in time.
+\end{enumerate}
+\guidefig{step03_behavioural}{Behavioural current source \texttt{bi} used as an NTC thermistor with a \texttt{.func} definition}
 \begin{tipbox}
-\todo{Add one practical tip for this lab (common error, shortcut, or setting).}
+\texttt{V(a,b)} is the voltage between two nodes and \texttt{I(VLED)} the current through a voltage source. A 0\,V source
+in series with a component (\texttt{VLED} in Project~B) is the standard trick to make its current available to a formula.
 \end{tipbox}
+
+\subsection{Step 4: Plotting one signal against another (XY plot)}
+\begin{enumerate}[itemsep=2pt]
+  \item Run \texttt{Ex03.asc} and plot \texttt{V(out)} \circnum{1}.
+  \item Right-click the horizontal axis, and in \emph{Quantity Plotted} replace \texttt{time} by \texttt{V(temp)} \circnum{2}.
+        The plot now shows the output against the temperature: the rising and the falling traces form the hysteresis loop \circnum{3}.
+\end{enumerate}
+\guidefig{step04_xy}{Hysteresis loop of the Schmitt trigger: \texttt{V(out)} plotted against \texttt{V(temp)}}
+
+\subsection{Step 5: Several analyses in one schematic}
+\begin{enumerate}[itemsep=2pt]
+  \item LTspice runs only one analysis per simulation. Exercise~6.10 therefore contains a \texttt{.tran} block and an
+        \texttt{.ac} block. Right-click a block and choose \emph{Comment} or \emph{SPICE directive} to switch it off or on \circnum{1}.
+  \item The voltage of side~B must always be measured against its own ground: plot \texttt{V(ob,gb)}, not \texttt{V(ob)} \circnum{2}.
+        To do this, click the \texttt{ob} label, hold the mouse button, and release on the \texttt{gb} label.
+  \item The \texttt{.four} results and all \texttt{.meas} results are printed in the \emph{SPICE Error Log} (\keycap{Ctrl}+\keycap{L}).
+\end{enumerate}
+\guidefig{step05_blocks}{Switching between the \texttt{.tran} and \texttt{.ac} blocks, and probing a differential voltage}

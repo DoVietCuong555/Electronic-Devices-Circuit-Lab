@@ -1,33 +1,67 @@
-% Lab 6 -- Exercise 5  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.5  |  Status: Adjust
-\exercise{Zener Regulator}{Adjust}{Ch.7 Ex.5}
-\statusreason{\todo{Explain what was changed (component, model, value or merging) and why the learning objective is preserved.}}
+% Lab 6 -- Exercise 5  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project A, complete system  |  Status: Replace (new)
+% Netlist (Lab6/Ex05.asc): Ex01 sensor + Ex03 Schmitt trigger (out) + Ex04 power stage driven by out (RFLY = 1m)
+%   VTEMP tr 0 PWL(0 30 2 50 4 30) ; VNOISE temp tr SINE(0 0.3 50)
+% ngspice cross-check: fan ON at 45.8 C (t = 1.56 s), OFF at 40.0 C (t = 2.97 s), a single ON/OFF cycle
+\exercise{Complete Temperature-Controlled Fan}{Replace}{New -- Mini Project A, complete system}
+\statusreason{Final exercise of Mini Project~A: the blocks of Exercises~6.1, 6.3 and 6.4 are connected into one product.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.5).}}
+\task{Connect the sensor (Exercise~6.1), the Schmitt trigger (Exercise~6.3) and the power stage (Exercise~6.4): the op-amp output
+now drives the MOSFET gate and the LED transistor. The temperature rises from 30 to 50\,$^\circ$C in 2\,s and falls back to
+30\,$^\circ$C at 4\,s; 50\,Hz pick-up of $\pm0.3\,^\circ$C is added. Predict the times at which the fan switches on and off,
+then verify that it switches exactly once in each direction.}
 
 \subsubsection*{Circuit}
-\circuitfig{ex05}{Circuit of Exercise 6.5}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex05}{Circuit of Exercise 6.5: complete temperature-controlled fan}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Blocks and values of Exercises~6.1, 6.3 and 6.4 (flyback diode fitted).
+  \item \texttt{VTEMP}: \texttt{PWL(0 30 2 50 4 30)}, \texttt{VNOISE}: \texttt{SINE(0 0.3 50)}.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
-\answerspace{8}
+\answerspace{7}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+The temperature changes by 10\,$^\circ$C/s. Fan ON when $T$ reaches $T_{ON} \approx 45.5$--45.8\,$^\circ$C on the way up:
+$t_{ON} = (45.5-30)/10 \approx 1.55$\,s. Fan OFF when $T$ falls to $T_{OFF} \approx 40.2$--40.6\,$^\circ$C:
+$T = 50-10(t-2)$ gives $t_{OFF} \approx 2.94$--2.98\,s. The noise ($\pm0.3\,^\circ$C) is much smaller than the 5\,$^\circ$C hysteresis,
+so each transition happens only once.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))
+.model DZ5V1 D(BV=5.1 IBV=5m)
+.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.tran 0 4 0 100u
+.meas TRAN Temp_on FIND V(temp) WHEN V(out)=6 RISE=1
+.meas TRAN Temp_off FIND V(temp) WHEN V(out)=6 FALL=1
+.meas TRAN time_on WHEN V(out)=6 RISE=1
+.meas TRAN time_off WHEN V(out)=6 FALL=1
+.meas TRAN Ifan_max MAX I(RFAN)
 \end{spice}
-\simfig{ex05_sim}{Simulation result of Exercise 6.5}
+\simfig{ex05_sim}{Temperature profile, Schmitt-trigger output and fan current of the complete system (Exercise 6.5)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.5}
-\cmprow{$V_L$}{V}{}{}{}
-\cmprow{$I_Z$}{mA}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.5}
+\cmprow{Fan ON time / temperature}{s / $^\circ$C}{1.55 / 45.5}{\todo{LTspice}}{}
+\cmprow{Fan OFF time / temperature}{s / $^\circ$C}{2.94 / 40.6}{\todo{LTspice}}{}
+\cmprow{Number of ON transitions}{--}{1}{\todo{LTspice}}{}
+\cmprow{Fan current when ON}{A}{0.495}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item Replace the Schmitt trigger by the plain comparator of Exercise~6.2 (delete $R_2$). How many times does the fan switch now?
+  \item The fan is mounted next to the NTC and cools it. Explain why the hysteresis is even more important in the real product.
+\end{enumerate}
+\answerspace{5}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+\begin{enumerate}[itemsep=2pt]
+  \item Without $R_2$ the threshold is a single value (3.506\,V, 43.9\,$^\circ$C); the 50\,Hz noise makes the fan switch several
+        times while the temperature passes the threshold, both on the way up and on the way down.
+  \item As soon as the fan starts, it cools the sensor; without hysteresis the temperature drops below the threshold
+        immediately, the fan stops, the temperature rises again: the system oscillates. The hysteresis is the ``dead band''
+        that keeps the fan running until the air is really 5\,$^\circ$C cooler.
+\end{enumerate}
 \end{solution}

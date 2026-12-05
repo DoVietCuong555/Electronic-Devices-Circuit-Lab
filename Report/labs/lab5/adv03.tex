@@ -1,0 +1,118 @@
+% Lab 5 -- Advanced Exercise 3  |  Nguyễn Huỳnh Hữu Đức – 2510290
+% Netlist (LTspice file Lab5/Adv03.asc):
+%   V33 v33 0 3.3 ; V5 v5 0 5 ; Rp1 v33 sda_l {Rp} ; Rp2 v5 sda_h {Rp} ; C1 sda_l 0 100p ; C2 sda_h 0 100p
+%   M1 sda_h v33 sda_l sda_l LS (level shifter) ; ML sda_l gl 0 0 SW ; MH sda_h gh 0 0 SW
+%   VGL gl 0 PULSE(0 5 5u 10n 10n 10u 40u) ; VGH gh 0 PULSE(0 5 25u 10n 10n 10u 40u)
+% ngspice cross-check (Rp = 2.2k/4.7k/10k): V(sda_h)@10us = 28/13/6.1 mV, V(sda_l)@30us = 19/9.0/4.2 mV,
+%   tr_H = 191/409/872 ns, tr_L = 162/343/725 ns
+\advexercise{Bidirectional I$^2$C Level Shifter 3.3\,V $\leftrightarrow$ 5\,V}{\texttt{.tran}, \texttt{.step param}, \texttt{.meas TRIG/TARG}}
+
+\subsubsection*{Objective}
+A 3.3\,V microcontroller (ESP32, STM32, Raspberry Pi) often has to talk to a 5\,V sensor or display over the I$^2$C bus.
+The two devices cannot be wired together directly, and the data line SDA is \emph{bidirectional}, so a simple
+voltage divider does not work either. The standard solution, found on every ``logic level converter'' module, uses a
+single N-channel MOSFET (BSS138) and two pull-up resistors (NXP application note AN10441). You will explain how one transistor passes a low level in
+\emph{both} directions, and choose the pull-up resistors that meet the I$^2$C rise-time specification.
+
+\photofig{level_shifter.jpg}{A BSS138 bidirectional logic level converter module}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Open-drain buses, the MOSFET level shifter and the I$^2$C rise time}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Open-drain bus.} An I$^2$C device can only pull the line \emph{low} (its output transistor switches to
+        ground) or release it. A pull-up resistor $R_p$ brings a released line back to high. Any device can pull the
+        line low, so the bus is a ``wired-AND''.
+  \item \textbf{Level shifter (gate at 3.3\,V, source on the 3.3\,V side, drain on the 5\,V side).}
+        \begin{enumerate}[label=\arabic*.,itemsep=0pt,leftmargin=1.2em]
+          \item Nobody pulls: $V_S = 3.3$\,V, $V_{GS} = 0 < V_{th}$, the MOSFET is OFF. Each side is pulled up to its own supply.
+          \item The 3.3\,V device pulls low: $V_S \approx 0$, $V_{GS} = 3.3\,\text{V} > V_{th}$, the MOSFET turns ON and pulls the 5\,V side low.
+          \item The 5\,V device pulls low: as soon as the 5\,V side falls below $3.3\,\text{V}-V_{th} = 1.8$\,V, the
+                gate is more than $V_{th}$ above that terminal. A MOSFET channel is symmetric, so the drain now acts as
+                the source and the channel conducts \emph{backwards}, pulling the 3.3\,V side low. The drain--body diode is a second, parallel path.
+        \end{enumerate}
+        In the level-1 model the body diode is the built-in bulk--drain junction (bulk tied to source).
+  \item \textbf{Rise time.} When the line is released, the bus capacitance $C$ charges through $R_p$:
+        $v(t) = V_{DD}(1-e^{-t/R_pC})$. The I$^2$C rise time is measured from 30\,\% to 70\,\% of $V_{DD}$:
+        \[ t_r = R_pC\ln\frac{0.7}{0.3} = 0.847\,R_pC . \]
+        The I$^2$C specification allows $t_r \le 1000$\,ns (standard mode, 100\,kHz) and $t_r \le 300$\,ns (fast mode, 400\,kHz).
+        A smaller $R_p$ is faster but raises the low level $V_{OL}$ and the current each device must sink.
+\end{itemize}
+\further{\href{https://www.mouser.com/pdfDocs/AN10441.pdf}{AN10441: Level shifting techniques in I$^2$C-bus design} \textbullet\ \href{https://www.nxp.com/docs/en/user-guide/UM10204.pdf}{NXP UM10204: I$^2$C-bus specification} \textbullet\ \href{https://en.wikipedia.org/wiki/I2C}{I$^2$C}}
+\end{knowledge}
+
+\subsubsection*{Task}
+\task{The 3.3\,V side (\texttt{sda\_l}) and the 5\,V side (\texttt{sda\_h}) each have a pull-up $R_p$ and a bus capacitance of
+100\,pF. M1 is the level shifter (gate tied to 3.3\,V). ML and MH model the open-drain outputs of the two devices:
+ML pulls \texttt{sda\_l} low from 5 to 15\,$\mu$s, MH pulls \texttt{sda\_h} low from 25 to 35\,$\mu$s.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item For each of the three bus states, state whether M1 is ON or OFF and calculate $V_{GS}$.
+  \item Calculate the rise time $t_r$ of each side for $R_p = 2.2$, 4.7 and 10\,k$\Omega$ and decide which values satisfy standard
+        and fast mode.
+  \item Simulate, check that a low level passes in both directions, and measure the low levels and the rise times.
+\end{enumerate}}
+\circuitfig{adv03}{Circuit of Advanced Exercise 5.A3: one-MOSFET bidirectional I$^2$C level shifter}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item M1: \texttt{.model LS NMOS(Level=1 Vto=1.5 Kp=0.05)}, $L = W = 1\,\mu$m (BSS138-like, $V_{th} = 1.5$\,V).
+  \item ML, MH: \texttt{.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)} (same switch as Exercise~5.8), gates driven by 0/5\,V pulses.
+  \item $R_{p1} = R_{p2} = $ \texttt{\{Rp\}}, $C_1 = C_2 = 100$\,pF, supplies 3.3\,V and 5\,V.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{10}
+\begin{solution}
+(a) Idle: $V_S = 3.3$\,V, $V_{GS} = 0$ $\Rightarrow$ OFF; \texttt{sda\_l} = 3.3\,V, \texttt{sda\_h} = 5\,V (the two sides are isolated).
+3.3\,V device low: $V_{GS} = 3.3 - 0 = 3.3\,\text{V} > 1.5$\,V $\Rightarrow$ ON (triode), \texttt{sda\_h} $\approx 0$.
+5\,V device low: when $V_{sda\_h} < 1.8$\,V the voltage from gate to the (now) lower terminal exceeds 1.5\,V $\Rightarrow$ the channel conducts in reverse, \texttt{sda\_l} $\approx 0$.
+
+(b) $t_r = 0.847\,R_p\cdot100$\,pF: 2.2\,k$\Omega$: 186\,ns (fast and standard mode);
+4.7\,k$\Omega$: 398\,ns (standard mode only); 10\,k$\Omega$: 847\,ns (standard mode, small margin).
+
+(c) Expected: both low levels are a few tens of millivolts at most, far below $0.3V_{DD}$. The 5\,V side follows the
+formula. The 3.3\,V side rises \emph{faster} than calculated: while $V_S < 3.3 - V_{th} = 1.8$\,V the MOSFET is still ON and
+both pull-ups charge both capacitances in parallel. \todo{insert LTspice values of VOL\_H, VOL\_L, tr\_H, tr\_L for every Rp}
+\end{solution}
+
+\subsubsection*{Simulation}
+\begin{spice}
+.model LS NMOS(Level=1 Vto=1.5 Kp=0.05)
+.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)
+.param Rp=4.7k
+.step param Rp list 2.2k 4.7k 10k
+.tran 0 40u 0 5n
+.meas TRAN VOL_H FIND V(sda_h) AT=10u
+.meas TRAN VOL_L FIND V(sda_l) AT=30u
+.meas TRAN tr_H TRIG V(sda_h)=1.5 RISE=1 TARG V(sda_h)=3.5 RISE=1
+.meas TRAN tr_L TRIG V(sda_l)=0.99 RISE=1 TARG V(sda_l)=2.31 RISE=1
+\end{spice}
+\simfig{adv03_sim}{SDA on the 3.3\,V and 5\,V sides while each device pulls the bus low (Advanced Exercise 5.A3)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 5.A3}
+\cmprow{$t_r$ (5\,V side), $R_p = 2.2$\,k$\Omega$}{ns}{186}{\todo{LTspice}}{}
+\cmprow{$t_r$ (5\,V side), $R_p = 4.7$\,k$\Omega$}{ns}{398}{\todo{LTspice}}{}
+\cmprow{$t_r$ (5\,V side), $R_p = 10$\,k$\Omega$}{ns}{847}{\todo{LTspice}}{}
+\cmprow{Low level passed 3.3\,V $\rightarrow$ 5\,V}{mV}{$\approx 0$}{\todo{LTspice}}{}
+\cmprow{Low level passed 5\,V $\rightarrow$ 3.3\,V}{mV}{$\approx 0$}{\todo{LTspice}}{}
+\end{comparison}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item Plot \texttt{V(sda\_l)}, \texttt{V(sda\_h)} and \texttt{Id(M1)} around $t = 25\,\mu$s with a fine time scale. In which
+        direction does the drain current of M1 flow? Does the 3.3\,V side stop at the 0.7\,V of the body diode, or does it
+        fall at once? Explain.
+  \item Why can the gate not simply be connected to 5\,V? What would the 3.3\,V side see when idle?
+  \item With 10 devices on the bus the capacitance grows to 400\,pF (the I$^2$C maximum). Which $R_p$ is now needed for fast mode?
+\end{enumerate}
+\answerspace{6}
+\begin{solution}
+\begin{enumerate}[itemsep=2pt]
+  \item \texttt{Id(M1)} is negative: current flows from the 3.3\,V side to the 5\,V side, i.e. the channel conducts backwards.
+        \texttt{sda\_l} starts to fall when \texttt{sda\_h} passes about 1.8\,V and follows it down without a 0.7\,V step:
+        the symmetric channel turns on before the body diode is forward-biased. In a real BSS138 the body diode is a backup path.
+  \item With the gate at 5\,V the MOSFET would stay ON when idle ($V_{GS} = 5 - 3.3 = 1.7\,\text{V} > V_{th}$) and the 5\,V
+        pull-up would drive the 3.3\,V side above its supply, through the 3.3\,V device's protection diodes.
+  \item $R_p \le 300\,\text{ns}/(0.847\cdot400\,\text{pF}) = 885\,\Omega$, i.e. about 820\,$\Omega$; then each device must
+        sink $5\,\text{V}/820\,\Omega \approx 6$\,mA, above the 3\,mA allowed in standard I$^2$C. This is why long buses
+        use active pull-ups or bus buffers.
+\end{enumerate}
+\end{solution}

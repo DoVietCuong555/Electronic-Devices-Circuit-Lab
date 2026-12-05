@@ -1,32 +1,67 @@
-% Lab 6 -- Exercise 9  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: New (added)  |  Status: Replace
-\exercise{Op-Amp Review Block}{Replace}{New (added)}
-\statusreason{\todo{Explain why the original exercise cannot be reproduced in LTspice (or why it was added) and how the new exercise keeps an equivalent learning objective.}}
+% Lab 6 -- Exercise 9  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project B, block 4  |  Status: Replace (new)
+% Netlist (Lab6/Ex09.asc): input side of Ex08 +
+%   BPD2 n2 gb I=K3*Ipd(I(VLED)) ; R2 ob n2 226k ; C2 n2 ob 100p ; U2 LT1013 (+gb, -n2, vb, gb, out ob)
+%   VCCB vb gb 12 ; VISO gb 0 {VISO}
+% ngspice cross-check: V(ob,gb) = 4.927 / 2.260 / 0.226 V at Vin = 2.18 / 1 / 0.1 V; unchanged (within 1 mV) for VISO = 500 V
+\exercise{Output Side and Isolation Test}{Replace}{New -- Mini Project B, block 4}
+\statusreason{New exercise of Mini Project~B: transimpedance amplifier on the isolated side and verification of the isolation.}
 
-\task{\todo{Problem statement: what is given and what must be found (see New (added)).}}
+\task{The second photodiode PD2 sits on the isolated side B (ground \texttt{gb}, own 12\,V supply \texttt{VCCB}). U2 converts its
+current into a voltage. Choose $R_2$ so that full scale ($V_{IN} = 2.182$\,V) gives about 4.93\,V, below the 5\,V ADC reference.
+Calculate the transfer $V_{OUT}/V_{IN}$, then sweep $V_{IN}$ and repeat the sweep with side~B lifted by
+$V_{ISO} = 100$\,V and 500\,V with respect to side~A.}
+
+\begin{knowledge}{Transimpedance amplifier and the isolated transfer function}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item A \textbf{transimpedance amplifier} (current-to-voltage converter) holds the photodiode at a virtual ground and
+        forces its current through the feedback resistor: $V_{OUT} = I_{PD2}\,R_2$. $C_2$ across $R_2$ limits the bandwidth
+        and suppresses noise ($f_c = 1/2\pi R_2C_2$).
+  \item Combining with Exercise~6.8: $I_{PD2} = K_3\,I_{PD1} = K_3\,V_{IN}/R_1$, so
+        \[ V_{OUT} = K_3\,\frac{R_2}{R_1}\,V_{IN}. \]
+        Neither the CTR nor the LED appears: only the matching $K_3$ of the two photodiodes and two resistors set the gain.
+  \item \textbf{Measuring an isolated side.} Every voltage of side B must be measured against \texttt{gb}: \texttt{V(ob,gb)}.
+        In the simulation the only link between the sides is the controlled source PD2, exactly like light in the real part.
+        LTspice needs a DC path from every node to ground, so \texttt{VISO} defines the potential of \texttt{gb}.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Transimpedance_amplifier}{Transimpedance amplifier} \textbullet\ \href{https://en.wikipedia.org/wiki/Galvanic_isolation}{Galvanic isolation}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex09}{Circuit of Exercise 6.9}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex09}{Circuit of Exercise 6.9: input servo loop, photodiode PD2, transimpedance amplifier U2 and isolated ground}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Input side as in Exercise~6.8. PD2: \texttt{bi} source \texttt{I=K3*Ipd(I(VLED))}, $K_3 = 1$.
+  \item $R_2 = 226$\,k$\Omega$ (E96), $C_2 = 100$\,pF, U2: \texttt{LT1013} supplied by \texttt{VCCB} = 12\,V referred to \texttt{gb}.
+  \item \texttt{VISO} = \texttt{\{VISO\}}, stepped 0, 100 and 500\,V.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Required $R_2 = 4.93\,\text{V}\cdot R_1/2.182\,\text{V} = 226$\,k$\Omega$ (E96 value).
+Transfer: $V_{OUT}/V_{IN} = R_2/R_1 = 2.26$; $V_{OUT} = 4.931$\,V at full scale, 2.26\,V at 1\,V, 0.226\,V at 0.1\,V.
+The result is independent of $V_{ISO}$ because nothing in the transfer function refers to the potential between the two grounds.
+Output pole: $1/(2\pi\cdot226\,\text{k}\cdot100\,\text{p}) = 7.0$\,kHz.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.model LEDIR D(Is=1e-20 N=1.5 Rs=2 Cjo=20p)
+.param K1=0.005 TCK=-0.003 TA=25 AG=1 K3=1
+.func Ipd(i)=K1*AG*(1+TCK*(TA-25))*i*pwr((abs(i)+1u)/1m,-0.08)
+.param VISO=0
+.step param VISO list 0 100 500
+.dc VIN 0 2.2 0.01
+.meas DC Vout_FS FIND V(ob,gb) AT=2.182
+.meas DC Vout_1V FIND V(ob,gb) AT=1
+.meas DC gain PARAM Vout_FS/2.182
 \end{spice}
-\simfig{ex09_sim}{Simulation result of Exercise 6.9}
+\simfig{ex09_sim}{Isolated output \texttt{V(ob,gb)} versus $V_{IN}$ for three isolation voltages (Exercise 6.9)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.9}
-\cmprow{$V_o$}{V}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.9}
+\cmprow{$V_{OUT}$ at full scale}{V}{4.931}{\todo{LTspice}}{}
+\cmprow{$V_{OUT}$ at $V_{IN} = 1$\,V}{V}{2.260}{\todo{LTspice}}{}
+\cmprow{Gain $V_{OUT}/V_{IN}$}{V/V}{2.26}{\todo{LTspice}}{}
+\cmprow{Change of $V_{OUT}$ for $V_{ISO} = 500$\,V}{mV}{0}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
-\begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
-\end{solution}

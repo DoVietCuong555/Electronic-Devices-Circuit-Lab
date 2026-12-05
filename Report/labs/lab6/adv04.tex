@@ -1,0 +1,90 @@
+% Lab 6 -- Advanced Exercise 4  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project B
+% Netlist (Lab6/Adv04.asc): VCCA v12 0 12 ; LP1 v12 d1 1m ; LP2 d2 v12 1m ; LS s1 s2 1.96m ; K1 LP1 LP2 LS 0.999
+%   M1 d1 g1 0 0 SW ; M2 d2 g2 0 0 SW ; VG1 PULSE(0 10 0 20n 20n 4.9u 10u) ; VG2 PULSE(0 10 5u 20n 20n 4.9u 10u)
+%   bridge D1..D4 1N5819 (s1,s2 -> vr, gb) ; C3 vr gb 10u ; RS vr vb 220 ; DZB gb vb BZX84C12L ; C4 vb gb 1u ; RLOAD vb gb {RL}
+%   VISO gb 0 100
+% ngspice cross-check (pairwise K): Vrect = 16.33 V, VCCB = 12.06 / 12.08 / 12.08 V for RL = 1.2k / 2.4k / 10k,
+%   ripple on C3 = 5 ... 14 mV, input current 27 mA, drain peak 54 ... 129 V (leakage-inductance spikes)
+\advexercise{Isolated Supply for Side B: a Push-Pull Converter}{\texttt{.tran}, coupled inductors \texttt{K}, \texttt{.four}, \texttt{.step param}}
+
+\subsubsection*{Objective}
+In Project~B the output op-amp U2 was powered by an ideal floating source \texttt{VCCB}. In a real product this supply must
+itself be isolated, otherwise the ground of side~B is connected to side~A again. The usual solution is a tiny transformer
+driven at 100\,kHz by a push-pull stage (integrated circuits such as the TI SN6505 do exactly this), followed by a rectifier
+(Lab~2) and a regulator.
+
+\photofig{isolated_dcdc.jpg}{A small isolated DC--DC converter module with its transformer}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Push-pull converter, transformers in LTspice and regulation}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Push-pull.} The primary has a centre tap connected to $V_{CCA}$. Two MOSFETs (Lab~5) switch the two ends to
+        ground alternately, so the primary sees $+V_{CCA}$ and $-V_{CCA}$ in turn: an AC square wave that a transformer
+        can pass. Each MOSFET must withstand $2V_{CCA}$ plus spikes. A short \emph{dead time} prevents both from conducting at once.
+  \item \textbf{Transformer in LTspice.} Draw one inductor per winding and couple them with \texttt{K1 LP1 LP2 LS 0.999}.
+        The turns ratio is $n = \sqrt{L_S/L_P}$; the dot is at the first pin of each inductor. A coupling below 1
+        represents leakage inductance, which causes voltage spikes at every switching edge.
+  \item \textbf{Rectifier and regulator.} The secondary square wave $\pm nV_{CCA}$ is rectified by a Schottky bridge and filtered
+        by $C_3$; the ripple is at $2f_{sw}$ and only $\Delta V \approx I/(2f_{sw}C_3)$ because the square wave has almost no gaps.
+        A Zener shunt regulator then gives 12\,V, at the cost of efficiency: the Zener current is wasted.
+  \item The galvanic isolation is kept because the only link between the sides is the magnetic field of the transformer.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Push-pull_converter}{Push--pull converter} \textbullet\ \href{https://www.ti.com/product/SN6505B}{TI SN6505B transformer driver}}
+\end{knowledge}
+
+\subsubsection*{Task}
+\task{$V_{CCA} = 12$\,V, $f_{sw} = 100$\,kHz, primary halves $L_{P1} = L_{P2} = 1$\,mH, secondary $L_S = 1.96$\,mH, Schottky bridge
+\texttt{1N5819}, $C_3 = 10\,\mu$F, $R_S = 220\,\Omega$, Zener \texttt{BZX84C12L}, load 1.2--10\,k$\Omega$, side~B at 100\,V.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item Calculate $n$, the rectified voltage, the regulated voltage, the Zener current and the efficiency for $R_L = 2.4$\,k$\Omega$.
+  \item Calculate the ripple on $C_3$ and the magnetising current ripple $\Delta I = V_{CCA}T_{on}/L_P$.
+  \item Simulate for three loads, read the results and the drain-voltage peak of M1.
+\end{enumerate}}
+\circuitfig{adv04}{Circuit of Advanced Exercise 6.A4: push-pull isolated supply for side B}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item M1, M2: \texttt{.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)}; gate drive 0/10\,V, 4.9\,$\mu$s ON in each 10\,$\mu$s, shifted by 5\,$\mu$s.
+  \item $L_{P1} = L_{P2} = 1$\,mH, $L_S = 1.96$\,mH, \texttt{K1 LP1 LP2 LS 0.999}; D1--D4 \texttt{1N5819}; $C_3 = 10\,\mu$F, $C_4 = 1\,\mu$F.
+  \item $R_S = 220\,\Omega$, DZB \texttt{BZX84C12L}, $R_{LOAD} = $ \texttt{\{RL\}}; \texttt{VISO} = 100\,V.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{10}
+\begin{solution}
+(a) $n = \sqrt{1.96/1} = 1.4$; secondary $\pm16.8$\,V; rectified $16.8 - 2\cdot0.25 \approx 16.3$\,V; $V_{CCB} \approx 12$\,V.
+$I_{RS} = (16.3-12)/220 = 19.5$\,mA, $I_L = 12/2.4\,\text{k} = 5$\,mA, $I_Z = 14.5$\,mA.
+$P_{out} = 12\cdot5\,\text{mA} = 60$\,mW, $P_{in} \approx 16.3\cdot19.5\,\text{mA}/\eta_{conv} \approx 0.32$\,W, so the overall efficiency is only
+about 18\,\%: almost all the power is burnt in $R_S$ and the Zener. An LDO regulator and a smaller turns ratio would do much better.
+
+(b) Ripple at 200\,kHz: $19.5\,\text{mA}/(200\,\text{kHz}\cdot10\,\mu\text{F}) \approx 10$\,mV.
+Magnetising ripple: $12\cdot4.9\,\mu\text{s}/1\,\text{mH} = 59$\,mA. Ideal drain voltage when OFF: $2V_{CCA} = 24$\,V.
+
+(c) \todo{insert LTspice values of Vrect, Vripple, VCCB, Iin and the drain peak for every RL}
+The simulated drain peak is much higher than 24\,V: the 0.1\,\% leakage inductance and the dead time produce spikes. A real
+design adds an RC snubber or a clamp, or uses a transformer with tighter coupling.
+\end{solution}
+
+\subsubsection*{Simulation}
+\begin{spice}
+K1 LP1 LP2 LS 0.999
+.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)
+.param RL=2.4k
+.step param RL list 1.2k 2.4k 10k
+.tran 0 3m 0 10n
+.options plotwinsize=0
+.four 200k V(vr,gb)
+.meas TRAN Vrect AVG V(vr,gb) FROM 2m TO 3m
+.meas TRAN Vripple PP V(vr,gb) FROM 2m TO 3m
+.meas TRAN VCCB AVG V(vb,gb) FROM 2m TO 3m
+.meas TRAN Iin AVG -I(VCCA) FROM 2m TO 3m
+.meas TRAN Pout AVG V(vb,gb)*I(RLOAD) FROM 2m TO 3m
+.meas TRAN eff PARAM Pout/(12*Iin)
+\end{spice}
+\simfig{adv04_sim}{Drain voltages, secondary voltage and regulated output of the push-pull supply (Advanced Exercise 6.A4)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 6.A4 ($R_L = 2.4$\,k$\Omega$)}
+\cmprow{Rectified voltage $V_{rect}$}{V}{16.3}{\todo{LTspice}}{}
+\cmprow{Regulated $V_{CCB}$}{V}{12.0}{\todo{LTspice}}{}
+\cmprow{Ripple on $C_3$ (peak-to-peak)}{mV}{10}{\todo{LTspice}}{}
+\cmprow{Overall efficiency}{\%}{$\approx 18$}{\todo{LTspice}}{}
+\end{comparison}

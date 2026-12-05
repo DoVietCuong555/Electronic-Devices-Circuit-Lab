@@ -1,3 +1,43 @@
 \section{Hướng dẫn sử dụng tài liệu cho giảng viên}
-\hint{Cấu trúc thư mục bàn giao, cách cập nhật file .asc, các lưu ý khi triển khai trong phòng máy.}
-\begin{fillbox}\todo{Nội dung của nhóm}\end{fillbox}
+
+\subsection*{Cấu trúc thư mục bàn giao}
+\begin{verbatim}
+Report/
+|-- manual.tex  solutions.tex  install_guide.tex  report.tex
+|-- shared/        config.tex (thông tin môn, GV, phiên bản LTspice),
+|                  preamble.tex (định dạng, macro bài tập), labs_all.tex
+|-- labs/labN/     intro.tex, guide.tex, ex01..ex10.tex, adv01..adv02.tex
+|   `-- images/    guide/ (ảnh thao tác), circuit/ (sơ đồ), sim/ (kết quả)
+|-- install/       body.tex (hướng dẫn cài đặt)
+|-- appendix/      quickref.tex (bảng tra nhanh PSpice -> LTspice)
+|-- ltspice/LabN/  Ex01.asc .. Ex10.asc, Adv01.asc, Adv02.asc
+|-- build/         manual.pdf, solutions.pdf, install_guide.pdf, report.pdf
+`-- tools/pack.ps1 đóng gói file nộp
+Setup/LTspice_Offline_Package.zip   bộ cài offline + thư mục lib
+\end{verbatim}
+
+\subsection*{Biên dịch và chỉnh sửa tài liệu}
+\begin{itemize}
+  \item Biên dịch bằng XeLaTeX qua \texttt{latexmk} (cấu hình sẵn trong \texttt{latexmkrc}): \texttt{latexmk manual.tex}, \texttt{latexmk solutions.tex}\dots; kết quả nằm trong \texttt{build/}.
+  \item Lab Manual và Solutions dùng chung file bài tập. Sửa đề, mạch hay lời giải chỉ cần sửa \texttt{labs/labN/exNN.tex} một lần rồi biên dịch lại cả hai. Phần lời giải đặt trong môi trường \texttt{solution} và macro \texttt{\textbackslash statusreason} chỉ hiện ở bản Solutions.
+  \item Thông tin chung (học kỳ, giảng viên, phiên bản LTspice) sửa một chỗ trong \texttt{shared/config.tex}.
+  \item Thêm hoặc bớt lab: sửa danh sách trong \texttt{shared/labs\_all.tex} (khung Lab~6 có sẵn trong \texttt{labs/lab6}).
+  \item Ảnh: lưu đúng tên file mà khung ``IMAGE SLOT'' màu cam hiển thị; khung tự biến mất khi có ảnh.
+\end{itemize}
+
+\subsection*{Cập nhật file \texttt{.asc}}
+\begin{itemize}
+  \item Mỗi bài có đúng một file \texttt{ltspice/LabN/ExNN.asc}; tên file được in ở đầu bài trong bản Solutions. Khi sửa mạch, cập nhật cùng lúc file \texttt{.asc}, ảnh sơ đồ (\texttt{images/circuit/}), khối lệnh SPICE và bảng so sánh trong file \texttt{.tex}.
+  \item Mọi mô hình tự khai báo (\texttt{.model}, \texttt{.subckt}) đặt ngay trên schematic, và Lab~4 chỉ gọi \texttt{.lib opamp.sub} có sẵn của LTspice, nên thư mục \texttt{ltspice/lib/} hiện để trống. Nếu sau này cần mô hình ngoài, đặt file vào \texttt{ltspice/lib/} và gọi bằng đường dẫn tương đối (\texttt{.lib ../lib/ten.lib}).
+  \item Không bàn giao file sinh ra khi chạy (\texttt{.raw}, \texttt{.log}, \texttt{.db}, \texttt{.plt}); LTspice tạo lại khi chạy.
+  \item Khi nâng phiên bản LTspice: chạy lại toàn bộ file \texttt{.asc}, so số liệu với bảng trong bản Solutions (các bài có \texttt{.meas} chỉ cần đọc SPICE Output Log), cập nhật \texttt{\textbackslash ltspiceVersion} và ảnh Guide nếu giao diện thay đổi.
+\end{itemize}
+
+\subsection*{Lưu ý khi triển khai trong phòng máy}
+\begin{itemize}
+  \item Cài LTspice theo tài liệu \textit{LTspice Offline Installation}. Thư mục dữ liệu (thư viện, ví dụ) nằm theo từng tài khoản người dùng: nếu phòng máy dùng nhiều tài khoản, chép thư mục \texttt{lib} cho từng tài khoản hoặc cho tài khoản sinh viên dùng chung.
+  \item Chép sẵn thư mục \texttt{ltspice/} vào máy (hoặc ổ mạng) ở chế độ chỉ đọc để giảng viên mở bài mẫu; sinh viên lưu bài của mình vào thư mục riêng.
+  \item Phát cho sinh viên \textbf{chỉ} \texttt{manual.pdf}; \texttt{solutions.pdf} và các file \texttt{.asc} có kết quả là tài liệu dành cho giảng viên.
+  \item Khuyến nghị dùng Windows trên phòng máy; Linux (Wine) và macOS chạy được nhưng menu và độ ổn định khác (mục~\ref{sec:install}).
+  \item Một số ảnh trong LTspice Guide có thể cho thấy kết quả của bài ví dụ; đây là chủ ý để sinh viên đối chiếu thao tác, không phải đáp án của bài tập chính.
+\end{itemize}

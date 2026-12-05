@@ -1,33 +1,73 @@
-% Lab 6 -- Exercise 7  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.7  |  Status: Keep
-\exercise{BJT Switching Circuit}{Keep}{Ch.7 Ex.7}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 6 -- Exercise 7  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project B, block 2  |  Status: Replace (new)
+% Netlist (Lab6/Ex07.asc): IF 0 la (current source) ; DLED la lc LEDIR ; VLED lc 0 0
+%   BPD1 0 pd I=Ipd(I(VLED)) ; RPD pd 0 10k
+% ngspice cross-check: V(pd) = 0.0500 / 0.2198 V at IF = 1 / 5 mA (CTR 0.500 / 0.440 %), VF(5 mA) = 1.59 V
+\exercise{Optocoupler Model: CTR and its Non-Linearity}{Replace}{New -- Mini Project B, block 2}
+\statusreason{New exercise of Mini Project~B. It extends the PC817-equivalent optocoupler of Lab~3 (Exercise~3.10) with a
+non-linear, temperature-dependent current transfer ratio, as in a linear optocoupler of the HCNR201 type.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.7).}}
+\task{The optocoupler is modelled by an infrared LED and a photodiode whose current is given by the function
+$I_{PD} = K_1\,I_F\,(I_F/1\,\text{mA})^{-0.08}\,[1+TC_K(T_A-25)]\,AG$, with $K_1 = 0.5$\,\%, $TC_K = -0.3$\,\%/$^\circ$C and the
+ageing factor $AG = 1$ (new part). Sweep the LED current from 0 to 12\,mA. Calculate and measure the CTR at 1, 5 and
+10\,mA, and the error that a direct (open-loop) use of the optocoupler would have at 10\,mA if it were calibrated at 1\,mA.}
+
+\photofig{optocoupler.jpg}{An optocoupler on a circuit board, bridging the isolation gap}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Galvanic isolation, optocouplers and the current transfer ratio}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Galvanic isolation} means that no conductor connects two circuits: they share no ground and can be at very
+        different potentials (hundreds of volts). Energy and information cross the barrier by light, a magnetic field or
+        an electric field. It protects people and equipment and breaks ground loops.
+  \item An \textbf{optocoupler} contains an LED and, facing it, a photodiode or phototransistor in the same package. The
+        current transfer ratio is $\mathrm{CTR} = I_{\text{out}}/I_F$. A photodiode has a small CTR (about 0.5\,\%) but is fast and
+        nearly linear; a phototransistor has a CTR of 50--300\,\% but is slow and very non-linear.
+  \item The CTR depends on the LED current, falls with temperature and decreases as the LED ages (typically by 10--30\,\%
+        over the life of the part). An analog signal sent \emph{directly} through an optocoupler is therefore inaccurate.
+  \item A \textbf{linear optocoupler} (e.g. HCNR201) has one LED and \emph{two} matched photodiodes: PD1 on the input side
+        for feedback, PD2 on the output side. Their ratio $K_3 = I_{PD2}/I_{PD1}$ is close to 1 and stable, because both see the
+        same light. Exercises~6.8--6.10 use this property.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Opto-isolator}{Opto-isolator} \textbullet\ \href{https://en.wikipedia.org/wiki/Galvanic_isolation}{Galvanic isolation} \textbullet\ \href{https://www.broadcom.com/products/optocouplers/industrial-plastic/specific-function/high-linearity-analog/hcnr201}{Broadcom HCNR201}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex07}{Circuit of Exercise 6.7}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex07}{Circuit of Exercise 6.7: optocoupler model with LED, sense source and photodiode}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item LED: \texttt{.model LEDIR D(Is=1e-20 N=1.5 Rs=2 Cjo=20p)}; \texttt{VLED} = 0\,V source that senses $I_F$.
+  \item Photodiode: \texttt{bi} source \texttt{I=Ipd(I(VLED))} with
+        \texttt{.func Ipd(i)=K1*AG*(1+TCK*(TA-25))*i*pwr((abs(i)+1u)/1m,-0.08)}, \texttt{.param K1=0.005 TCK=-0.003 TA=25 AG=1 K3=1}.
+  \item $R_{PD} = 10$\,k$\Omega$, so $V_{PD} = I_{PD}\cdot10$\,k$\Omega$.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+$\mathrm{CTR}(I_F) = 0.5\,\%\cdot(I_F/1\,\text{mA})^{-0.08}$: 1\,mA: 0.500\,\%; 5\,mA: $0.5\cdot5^{-0.08} = 0.440$\,\%; 10\,mA:
+$0.5\cdot10^{-0.08} = 0.416$\,\%. $V_{PD}$ = 0.050\,V, 0.220\,V and 0.416\,V.
+Calibrated at 1\,mA, a direct reading at 10\,mA is $(0.416-0.5)/0.5 = -16.8$\,\% too low. A temperature rise of 45\,$^\circ$C adds
+$-13.5$\,\% and LED ageing another $-10$ to $-30$\,\%.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.model LEDIR D(Is=1e-20 N=1.5 Rs=2 Cjo=20p)
+.param K1=0.005 TCK=-0.003 TA=25 AG=1 K3=1
+.func Ipd(i)=K1*AG*(1+TCK*(TA-25))*i*pwr((abs(i)+1u)/1m,-0.08)
+.dc IF 0 12m 0.02m
+.meas DC CTR1 FIND I(BPD1)/I(VLED) AT=1m
+.meas DC CTR5 FIND I(BPD1)/I(VLED) AT=5m
+.meas DC CTR10 FIND I(BPD1)/I(VLED) AT=10m
+.meas DC Vpd10 FIND V(pd) AT=10m
+.meas DC nonlin PARAM 100*(CTR10-CTR1)/CTR1
+.meas DC VF5 FIND V(la) AT=5m
 \end{spice}
-\simfig{ex07_sim}{Simulation result of Exercise 6.7}
+\simfig{ex07_sim}{Photodiode current and CTR versus LED current (Exercise 6.7)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.7}
-\cmprow{$I_C$}{mA}{}{}{}
-\cmprow{$V_{CE}$}{V}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.7}
+\cmprow{CTR at 1\,mA}{\%}{0.500}{\todo{LTspice}}{}
+\cmprow{CTR at 5\,mA}{\%}{0.440}{\todo{LTspice}}{}
+\cmprow{CTR at 10\,mA}{\%}{0.416}{\todo{LTspice}}{}
+\cmprow{Non-linearity error at 10\,mA}{\%}{$-16.8$}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
-\begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
-\end{solution}

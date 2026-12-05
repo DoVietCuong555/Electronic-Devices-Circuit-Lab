@@ -1,0 +1,8 @@
+V2 p 0 SINE(0 220 50)
+L1 p 0 10
+L2 s 0 100m
+K1 L1 L2 1
+Rload s 0 1k
+.tran 0 40m 0 10u
+.meas TRAN Vsmax MAX V(s) FROM 20m TO 40m
+.end

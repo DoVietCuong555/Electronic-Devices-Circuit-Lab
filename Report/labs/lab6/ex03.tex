@@ -1,33 +1,75 @@
-% Lab 6 -- Exercise 3  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.3  |  Status: Keep
-\exercise{Diode Circuit I}{Keep}{Ch.7 Ex.3}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 6 -- Exercise 3  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project A, block 3  |  Status: Replace (new)
+% Netlist (Lab6/Ex03.asc): sensor of Ex01 ; VTEMP temp 0 PWL(0 30 50m 55 100m 30)
+%   RR1 vref vr 10k ; RR2 vr 0 22k ; R1 vs p 20k ; R2 out p 1Meg ; U1 LT1013 (+p, -vr, v12, 0, out)
+% ngspice cross-check (LT1013 macro, VOH = 10.83 V): ON at 45.8 C (VH = 3.600 V), OFF at 40.0 C (VL = 3.347 V)
+\exercise{Designing the Schmitt Trigger}{Replace}{New -- Mini Project A, block 3}
+\statusreason{New exercise of Mini Project~A, requested by the instructor (op-amp Schmitt trigger). Lab~4 Exercise~4.10 analyses an
+inverting Schmitt trigger with given resistors; here the student designs a non-inverting one with a reference for given temperatures.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.3).}}
+\task{Add positive feedback to the comparator: $V_S$ reaches the non-inverting input through $R_1$, and $R_2$ feeds the
+output back. The fan must switch ON at about 45\,$^\circ$C and OFF at about 40\,$^\circ$C.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item Using $V_H = 3.55$\,V, $V_L = 3.33$\,V (Exercise~6.1) and $V_{OH} \approx 10.8$\,V, $V_{OL} \approx 0$, choose $R_1/R_2$ and $V_R$.
+  \item With the chosen standard values $R_1 = 20$\,k$\Omega$, $R_2 = 1$\,M$\Omega$, $R_{R1} = 10$\,k$\Omega$, $R_{R2} = 22$\,k$\Omega$,
+        calculate the actual thresholds and switching temperatures.
+  \item Sweep the temperature 30\,$\rightarrow$\,55\,$\rightarrow$\,30\,$^\circ$C and plot the hysteresis loop \texttt{V(out)} versus \texttt{V(temp)}.
+\end{enumerate}}
+
+\begin{knowledge}{Non-inverting Schmitt trigger with a reference voltage}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item The inverting input is held at $V_R$. By superposition the non-inverting input is
+        \[ V_+ = \frac{R_2\,V_{in} + R_1\,V_{out}}{R_1+R_2}, \]
+        and the output changes state when $V_+ = V_R$.
+  \item Output low ($V_{OL}$): the circuit switches \emph{up} at
+        $V_H = V_R\left(1+\frac{R_1}{R_2}\right) - V_{OL}\frac{R_1}{R_2}$.
+        Output high ($V_{OH}$): it switches \emph{down} at
+        $V_L = V_R\left(1+\frac{R_1}{R_2}\right) - V_{OH}\frac{R_1}{R_2}$.
+  \item Hysteresis width: $\Delta V = V_H - V_L = (V_{OH}-V_{OL})\,R_1/R_2$. Noise smaller than $\Delta V$ can no longer cause chattering.
+  \item The source resistance of the sensor (here the Thévenin resistance of the NTC divider, about 3\,k$\Omega$) adds to $R_1$
+        and widens the hysteresis slightly.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Schmitt_trigger}{Schmitt trigger}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex03}{Circuit of Exercise 6.3}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex03}{Circuit of Exercise 6.3: non-inverting Schmitt trigger with reference}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Sensor as in Exercise~6.1; \texttt{VTEMP}: \texttt{PWL(0 30 50m 55 100m 30)}.
+  \item $R_{R1} = 10$\,k$\Omega$, $R_{R2} = 22$\,k$\Omega$, $R_1 = 20$\,k$\Omega$, $R_2 = 1$\,M$\Omega$, U1: \texttt{LT1013}.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
-\answerspace{8}
+\answerspace{12}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+(a) $R_1/R_2 = \Delta V/(V_{OH}-V_{OL}) = (3.55-3.33)/10.8 = 0.0204$ $\Rightarrow$ $R_1 = 20$\,k$\Omega$, $R_2 = 1$\,M$\Omega$ (0.020).
+$V_R = V_H/(1+R_1/R_2) = 3.55/1.02 = 3.48$\,V; the nearest divider with E24 values is 10\,k$\Omega$/22\,k$\Omega$ (3.506\,V).
+
+(b) $V_H = 3.506\cdot1.02 = 3.576$\,V $\Rightarrow$ $R_{NTC} = 4.26$\,k$\Omega$ $\Rightarrow$ $T_{ON} = 45.5\,^\circ$C.
+$V_L = 3.576 - 10.8\cdot0.02 = 3.360$\,V $\Rightarrow$ $R_{NTC} = 5.18$\,k$\Omega$ $\Rightarrow$ $T_{OFF} = 40.6\,^\circ$C.
+Including the sensor's Thévenin resistance ($\approx 3$\,k$\Omega$ in series with $R_1$, ratio $\approx 0.023$) gives
+$V_H \approx 3.59$\,V and $V_L \approx 3.34$\,V, i.e. about 45.8 and 40.2\,$^\circ$C.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))
+.model DZ5V1 D(BV=5.1 IBV=5m)
+.tran 0 100m 0 5u
+.meas TRAN Temp_on FIND V(temp) WHEN V(out)=6 RISE=1
+.meas TRAN Temp_off FIND V(temp) WHEN V(out)=6 FALL=1
+.meas TRAN VH FIND V(vs) WHEN V(out)=6 RISE=1
+.meas TRAN VL FIND V(vs) WHEN V(out)=6 FALL=1
+.meas TRAN VOH MAX V(out)
+.meas TRAN VOL MIN V(out)
 \end{spice}
-\simfig{ex03_sim}{Simulation result of Exercise 6.3}
+\simfig{ex03_sim}{Hysteresis loop of the Schmitt trigger, \texttt{V(out)} versus \texttt{V(temp)} (Exercise 6.3)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.3}
-\cmprow{$V_o$}{V}{}{}{}
-\cmprow{$I_D$}{mA}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.3}
+\cmprow{Upper threshold $V_H$}{V}{3.576}{\todo{LTspice}}{}
+\cmprow{Lower threshold $V_L$}{V}{3.360}{\todo{LTspice}}{}
+\cmprow{Fan ON temperature}{$^\circ$C}{45.5}{\todo{LTspice}}{}
+\cmprow{Fan OFF temperature}{$^\circ$C}{40.6}{\todo{LTspice}}{}
+\cmprow{Output high level $V_{OH}$}{V}{10.8}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
-\begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
-\end{solution}

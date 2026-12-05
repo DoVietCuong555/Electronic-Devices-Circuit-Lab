@@ -1,4 +1,4 @@
-# Sinh cover_demo.tex: bìa demo A4 cho Lab Manual / Solutions / Installation Guide (CO2037)
+# Sinh cover_demo.tex: bìa demo A4 cho Lab Manual / Solutions / Installation Guide (CO2103)
 # Ý tưởng: băng xanh vát cạnh sắc như bìa Bộ nhận diện HCMUT + motif lưới tam giác lục giác
 # + chip và mạch in nối tới các linh kiện bán dẫn.
 # Chạy:  python3 gen_cover.py  rồi  xelatex cover_demo.tex  (2 lượt)
@@ -164,7 +164,7 @@ def page(v):
 \node[anchor=west,white,font=\arialb\fontsize{{13.5}}{{15}}\selectfont] at (4.45,27.65) {{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY}};
 \node[anchor=west,bkfac,font=\arialb\fontsize{{10.5}}{{12}}\selectfont\addfontfeature{{LetterSpace=3}}] at (4.45,26.85) {{FACULTY OF COMPUTER SCIENCE AND ENGINEERING}};
 % ---------- khối tiêu đề ----------
-\node[anchor=west,bkblue,font=\arialb\fontsize{{11}}{{12}}\selectfont\addfontfeature{{LetterSpace=10}}] at (1.8,11.95) {{ELECTRONIC DEVICES AND CIRCUITS - CO2037}};
+\node[anchor=west,bkblue,font=\arialb\fontsize{{11}}{{12}}\selectfont\addfontfeature{{LetterSpace=10}}] at (1.8,11.95) {{ELECTRONIC DEVICES AND CIRCUITS - CO2103}};
 \fill[bknavy] (1.85,11.05) rectangle (3.25,11.2);
 \fill[bkblue] (3.4,11.05) -- (3.75,11.05) -- (3.9,11.2) -- (3.55,11.2) -- cycle;
 \fill[bksky] (4.0,11.05) -- (4.2,11.05) -- (4.35,11.2) -- (4.15,11.2) -- cycle;
@@ -182,7 +182,7 @@ def page(v):
 \end{{tikzpicture}}
 \null\clearpage'''
 
-doc = r'''% Bìa demo CO2037 -- sinh bởi gen_cover.py (không sửa tay; sửa trong script rồi chạy lại)
+doc = r'''% Bìa demo CO2103 -- sinh bởi gen_cover.py (không sửa tay; sửa trong script rồi chạy lại)
 \documentclass[a4paper]{article}
 \usepackage[margin=0pt]{geometry}
 \usepackage{fontspec}

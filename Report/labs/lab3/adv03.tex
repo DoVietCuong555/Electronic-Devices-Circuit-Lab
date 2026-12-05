@@ -1,0 +1,113 @@
+% Lab 3 -- Advanced Exercise 3  |  Nguyễn Quốc Đạt – 2510287
+% Netlist (LTspice file Lab3/Adv03.asc):
+%   VCC vcc 0 5 ; I1 vcc b1 80u ; Q1 b1 b1 0 QLAB ; I2 vcc b2 10u ; Q2 b2 b2 0 QLAB
+%   E1 out 0 b1 b2 {G} ; B1 vbg 0 V=V(b1)+{K}*(V(b1)-V(b2))
+% ngspice cross-check: dVBE(27C) = 53.78 mV, dVBE(-20C) = 45.36 mV, dVBE(100C) = 66.87 mV (0.179 mV/K),
+%   VBE1(27C) = 0.7086 V, VBE1 slope = -1.60 mV/K, Vout(27C) = 3.001 V, Vbg(K=10) = 1.236 ... 1.259 V
+\advexercise{On-Chip Temperature Sensor: the PTAT Voltage of Two BJTs}{\texttt{.dc temp}, \texttt{.meas DERIV}, VCVS}
+
+\subsubsection*{Objective}
+The temperature sensor inside a CPU, a smartphone battery charger or an LM35/LM335 sensor IC contains no thermistor:
+it measures temperature with two bipolar transistors. When two identical BJTs carry different currents, the difference
+of their base--emitter voltages is exactly proportional to the absolute temperature (PTAT). In this exercise you verify
+this law, turn it into a 10\,mV/K sensor, and combine it with $V_{BE}$ to obtain the famous ``bandgap'' reference voltage.
+
+\photofig{lm35.jpg}{An integrated temperature sensor (LM35/LM335 family) based on the PTAT principle}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Temperature behaviour of $V_{BE}$, the PTAT voltage and the bandgap reference}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{$V_{BE}$ is CTAT.} From $I_C = I_S\,e^{V_{BE}/V_T}$ with $V_T = kT/q$ ($25.9$\,mV at 300\,K),
+        $V_{BE} = V_T\ln(I_C/I_S)$. Because $I_S$ grows very fast with temperature, $V_{BE}$ \emph{falls} by about
+        $-1.5\ldots-2$\,mV/K (complementary to absolute temperature, CTAT):
+        $\dfrac{dV_{BE}}{dT} \approx \dfrac{V_{BE}-V_{G0}-3V_T}{T}$, with $V_{G0} \approx 1.11$\,V for silicon.
+  \item \textbf{$\Delta V_{BE}$ is PTAT.} For two identical transistors with currents $I_1 = N I_2$, $I_S$ cancels:
+        \[ \Delta V_{BE} = V_{BE1}-V_{BE2} = \frac{kT}{q}\ln N \qquad\Rightarrow\qquad \frac{d\,\Delta V_{BE}}{dT} = \frac{k}{q}\ln N . \]
+        With $k/q = 86.17\,\mu$V/K the slope depends only on physical constants and on the ratio $N$: no calibration
+        of $I_S$ is needed. This is why every integrated temperature sensor uses it.
+  \item \textbf{Bandgap reference.} Adding a CTAT and a PTAT voltage with the right weight,
+        $V_{BG} = V_{BE} + K\,\Delta V_{BE}$, cancels the temperature coefficient. The result is close to the silicon
+        bandgap, about 1.2\,V, and is the reference inside almost every voltage regulator and ADC.
+  \item \textbf{LTspice.} \texttt{.dc temp -20 100 1} sweeps the circuit temperature like a source.
+        \texttt{.meas DC s DERIV V(x) AT=27} returns the slope $dV/dT$ at 27\,$^\circ$C.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Silicon_bandgap_temperature_sensor}{Silicon bandgap temperature sensor} \textbullet\ \href{https://en.wikipedia.org/wiki/Bandgap_voltage_reference}{Bandgap voltage reference} \textbullet\ \href{https://www.ti.com/product/LM35}{TI LM35 temperature sensor}}
+\end{knowledge}
+
+\subsubsection*{Task}
+\task{Q1 and Q2 are identical diode-connected NPN transistors (\texttt{QLAB}, $I_S = 10^{-16}$\,A) fed by ideal current
+sources $I_1 = 80\,\mu$A and $I_2 = 10\,\mu$A. The VCVS E1 amplifies $\Delta V_{BE}$ with gain $G$; the behavioural source B1
+forms $V_{BG} = V_{BE1} + K\,\Delta V_{BE}$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item Calculate $\Delta V_{BE}$ at 27\,$^\circ$C and its temperature coefficient. Calculate $V_{BE1}$ at 27\,$^\circ$C and its temperature coefficient.
+  \item Choose $G$ so that the sensor output is $10$\,mV/K (the LM335 scale). What voltage should it give at 27\,$^\circ$C?
+  \item Calculate the weight $K$ that makes $dV_{BG}/dT = 0$ at 27\,$^\circ$C, and the resulting $V_{BG}$.
+  \item Sweep the temperature from $-20$ to $100\,^\circ$C, measure the four quantities and compare.
+\end{enumerate}}
+\circuitfig{adv03}{Circuit of Advanced Exercise 3.A3: PTAT temperature sensor and bandgap sum}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Q1, Q2: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)} (same model as the main exercises), collector tied to base.
+  \item $I_1 = 80\,\mu$A, $I_2 = 10\,\mu$A ($N = 8$), $V_{CC} = 5$\,V.
+  \item E1: gain \texttt{\{G\}}; B1: \texttt{V=V(b1)+\{K\}*(V(b1)-V(b2))}.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{10}
+\begin{solution}
+(a) $T = 300.15$\,K, $V_T = 25.87$\,mV, $\ln 8 = 2.079$:
+$\Delta V_{BE} = 25.87\,\text{mV}\cdot2.079 = 53.79$\,mV; slope $= 86.17\,\mu\text{V/K}\cdot2.079 = 0.179$\,mV/K.
+$V_{BE1} = V_T\ln(80\,\mu\text{A}/10^{-16}\,\text{A}) = 25.87\,\text{mV}\cdot27.41 = 0.709$\,V;
+$dV_{BE1}/dT \approx (0.709-1.11-3\cdot0.0259)/300.15 = -1.60$\,mV/K.
+
+(b) $G = 10\,\text{mV/K} / 0.179\,\text{mV/K} = 55.8$. At 27\,$^\circ$C: $V_{out} = 10\,\text{mV/K}\cdot300.15\,\text{K} = 3.00$\,V.
+
+(c) $K = 1.60/0.179 = 8.9$; $V_{BG} = 0.709 + 8.9\cdot0.0538 = 1.19$\,V (the bandgap voltage).
+
+(d) \todo{insert the LTspice .meas values (dVBE27, slopePTAT, slopeVBE, Vout27, slopeBG) for K = 10 and for the calculated K}
+\end{solution}
+
+\subsubsection*{Simulation}
+\begin{spice}
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.param G=55.8 K=10
+.dc temp -20 100 1
+.meas DC dVBE27 FIND V(b1)-V(b2) AT=27
+.meas DC slopePTAT DERIV V(b1)-V(b2) AT=27
+.meas DC slopeVBE DERIV V(b1) AT=27
+.meas DC Vout27 FIND V(out) AT=27
+.meas DC slopeBG DERIV V(vbg) AT=27
+\end{spice}
+\begin{tipbox}
+Start with \texttt{K=10}: \texttt{slopeBG} is then slightly positive (too much PTAT). Replace $K$ with your value from (c)
+and run again; the curve of \texttt{V(vbg)} becomes almost flat, with a small parabolic bow (``bandgap curvature'').
+\end{tipbox}
+\simfig{adv03_sim}{$V_{BE1}$, $\Delta V_{BE}$, sensor output and bandgap voltage versus temperature (Advanced Exercise 3.A3)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 3.A3 (27\,$^\circ$C)}
+\cmprow{$\Delta V_{BE}$}{mV}{53.79}{\todo{LTspice}}{}
+\cmprow{$d\Delta V_{BE}/dT$}{mV/K}{0.179}{\todo{LTspice}}{}
+\cmprow{$dV_{BE1}/dT$}{mV/K}{$-1.60$}{\todo{LTspice}}{}
+\cmprow{Sensor output $V_{out}$}{V}{3.00}{\todo{LTspice}}{}
+\cmprow{$V_{BG}$ with calculated $K$}{V}{1.19}{\todo{LTspice}}{}
+\end{comparison}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item Change $I_S$ of the model to $10^{-15}$\,A. Which result changes and which does not? Why is this important for mass production?
+  \item The real LM35 gives 10\,mV/$^\circ$C (0\,V at 0\,$^\circ$C), the LM335 gives 10\,mV/K. Which of the two is the
+        output of E1? How would you shift it to the LM35 scale?
+  \item Why does a single diode (or $V_{BE}$) make a poor thermometer, although its temperature coefficient is ten times larger than that of $\Delta V_{BE}$?
+\end{enumerate}
+\answerspace{6}
+\begin{solution}
+\begin{enumerate}[itemsep=2pt]
+  \item $V_{BE1}$ drops by $V_T\ln10 \approx 60$\,mV and its slope changes slightly, but $\Delta V_{BE}$ and the 10\,mV/K
+        output do not change at all, because $I_S$ cancels in the ratio. Transistors of different wafers have different
+        $I_S$, so only the PTAT principle gives the same calibration for every chip.
+  \item E1 gives 10\,mV/K (absolute temperature, 2.73\,V at 0\,$^\circ$C), like the LM335. Subtracting a constant
+        2.7315\,V (e.g. with a difference amplifier and a reference) gives the LM35 scale.
+  \item $V_{BE}$ depends on $I_S$ and on the current, which vary from part to part, and its slope itself depends on
+        $V_{BE}$; every sensor would need an individual two-point calibration. $\Delta V_{BE}$ depends only on $kT/q$ and $N$.
+\end{enumerate}
+\end{solution}

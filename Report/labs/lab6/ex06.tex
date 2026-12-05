@@ -1,33 +1,60 @@
-% Lab 6 -- Exercise 6  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.6  |  Status: Keep
-\exercise{BJT Bias Circuit}{Keep}{Ch.7 Ex.6}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 6 -- Exercise 6  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project B, block 1  |  Status: Replace (new)
+% Netlist (Lab6/Ex06.asc): VBUS bus 0 24 ; VCCA v12 0 12
+%   RA1 bus div1 100k ; RB1 div1 0 10k                     (divider alone)
+%   RA2 bus div2 100k ; RB2 div2 0 10k ; RL2 div2 0 100k   (divider loaded by the next stage)
+%   RA3 bus div3 100k ; RB3 div3 0 10k ; U0 LT1013 follower (+div3, -buf, out buf) ; RL3 buf 0 100k
+% ngspice cross-check: V(div1) = 2.182 V, V(div2) = 2.000 V, V(buf) = 2.182 V at 24 V
+\exercise{Input Stage: Bus Divider, Loading and Buffer}{Replace}{New -- Mini Project B, block 1}
+\statusreason{Chapter~7 of the original manual contains no exercises. Following the instructor's request (op-amp-based isolated
+voltage converter), this is the first block of Mini Project~B.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.6).}}
+\task{The 0--24\,V bus is scaled down to 0--2.18\,V by $R_A = 100$\,k$\Omega$ and $R_B = 10$\,k$\Omega$. The next stage
+(Exercise~6.8) has an input resistance of 100\,k$\Omega$. Compare three versions at $V_{BUS} = 24$\,V: the divider alone, the
+divider loaded by 100\,k$\Omega$, and the divider followed by an LT1013 voltage follower. Calculate the three outputs and
+the loading error, then verify with a DC sweep of the bus voltage.}
+
+\begin{knowledge}{Loading of a divider and the buffer}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Seen from its output, a divider is a Thévenin source $V_{TH} = V\,R_B/(R_A+R_B)$ with
+        $R_{TH} = R_A\parallel R_B$. A load $R_L$ reduces the output to $V_{TH}\,R_L/(R_{TH}+R_L)$.
+  \item A voltage follower has an input resistance of many megaohms and an output resistance of a few ohms, so it
+        separates the divider from the load. The LT1013 accepts inputs down to 0\,V on a single supply, which a
+        general-purpose op-amp often does not.
+  \item Large divider resistors draw little current from the bus (24\,V/110\,k$\Omega$ = 0.22\,mA) but make the divider sensitive to loading.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Buffer_amplifier}{Buffer amplifier}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex06}{Circuit of Exercise 6.6}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex06}{Circuit of Exercise 6.6: bus divider alone, loaded, and buffered}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $R_{A1..3} = 100$\,k$\Omega$, $R_{B1..3} = 10$\,k$\Omega$, $R_{L2} = R_{L3} = 100$\,k$\Omega$.
+  \item U0: \texttt{LT1013} as follower, $V_{CCA} = 12$\,V.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
-\answerspace{8}
+\answerspace{7}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Alone: $24\cdot10/110 = 2.182$\,V. Loaded: $R_B\parallel R_L = 9.09$\,k$\Omega$, $24\cdot9.09/109.09 = 2.000$\,V, error $-8.3$\,\%.
+Buffered: 2.182\,V (error practically 0). A gain error of 8.3\,\% would make a 24\,V bus read as 22\,V.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.dc VBUS 0 24 0.1
+.meas DC Vdiv1 FIND V(div1) AT=24
+.meas DC Vdiv2 FIND V(div2) AT=24
+.meas DC Vbuf FIND V(buf) AT=24
+.meas DC err2 PARAM 100*(Vdiv2-Vdiv1)/Vdiv1
+.meas DC errb PARAM 100*(Vbuf-Vdiv1)/Vdiv1
 \end{spice}
-\simfig{ex06_sim}{Simulation result of Exercise 6.6}
+\simfig{ex06_sim}{Divider output alone, loaded and buffered versus bus voltage (Exercise 6.6)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.6}
-\cmprow{$I_C$}{mA}{}{}{}
-\cmprow{$V_{CE}$}{V}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.6 ($V_{BUS} = 24$\,V)}
+\cmprow{Divider alone}{V}{2.182}{\todo{LTspice}}{}
+\cmprow{Divider loaded by 100\,k$\Omega$}{V}{2.000}{\todo{LTspice}}{}
+\cmprow{Divider + buffer}{V}{2.182}{\todo{LTspice}}{}
+\cmprow{Loading error}{\%}{$-8.3$}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
-\begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
-\end{solution}

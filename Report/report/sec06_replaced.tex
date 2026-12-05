@@ -1,8 +1,37 @@
-\section{Bài tập không chuyển đổi được và đề xuất tương đương}
-\hint{Với mỗi bài: mô tả bài gốc, lý do không thực hiện được, bài tương đương đề xuất, lập luận về mục tiêu học tập.}
-\subsection*{Lab 2 -- Ex.10: LM2596}
-\begin{fillbox}\todo{}\end{fillbox}
-\subsection*{Lab 3 -- Ex.10: Optocoupler}
-\begin{fillbox}\todo{}\end{fillbox}
-\subsection*{Lab 5 -- MOSFET kênh có sẵn}
-\begin{fillbox}\todo{}\end{fillbox}
+\section{Bài tập không chuyển đổi được và đề xuất tương đương}\label{sec:replaced}
+
+Mục này trình bày các bài có trạng thái \textit{Thay thế} và các bài \textit{Điều chỉnh} có thay đổi lớn về linh kiện. Danh sách đầy đủ mọi bài Điều chỉnh/Thay thế ở câu~[6].
+
+%----------------------------------------------------------------------
+\subsection*{Lab 2 -- Ex 2.10: Nguồn AC/DC với IC buck (bài gốc dùng LM2596)}
+\begin{itemize}
+  \item \textbf{Bài gốc:} nối tiếp mạch nguồn AC/DC của Ex~2.9 (biến áp $10:1$, chỉnh lưu cầu, tụ lọc) với IC hạ áp LM2596-5.0 của TI, dùng mô hình PSpice \texttt{LM2596\_5P0\_TRANS}.
+  \item \textbf{Lý do không thực hiện được:} mô hình \texttt{LM2596\_5P0\_TRANS} là mô hình PSpice của TI, viết cho PSpice và không có trong thư viện LTspice. \todo{Ghi kết quả khi nhóm thử nạp mô hình này vào LTspice: thông báo lỗi cụ thể (xem câu [4]).}
+  \item \textbf{Bài tương đương:} thay bằng IC buck \texttt{LT1076-5} (đầu ra cố định 5\,V, dải vào 8--45\,V) có sẵn trong thư viện \textit{PowerProducts} của LTspice. Mạch giữ tầng chỉnh lưu của Ex~2.9 ($V_{in}\approx 20{,}5\,\mathrm{V}$ trên $C_1=680\,\mu\mathrm{F}$), thêm bù tần số $R_c=1\,\mathrm{k}\Omega$, $C_c=100\,\mathrm{nF}$ ở chân \texttt{Vc}, diode bắt Schottky \texttt{1N5819}, cuộn cảm $33\,\mu\mathrm{H}$ và Zener bảo vệ \texttt{DZ5V1} tự khai báo. Sinh viên dựng mạch theo ba bước: (1) chưa có cuộn cảm, $C_2=10\,\mu\mathrm{F}$; (2) thêm cuộn cảm và diode bắt; (3) tăng $C_2$ lên $220\,\mu\mathrm{F}$ và thêm Zener.
+  \item \textbf{Mục tiêu học tập:} bài gốc nhằm cho sinh viên thấy một IC ổn áp xung biến điện áp DC chưa ổn định thành 5\,V ổn định, và vai trò của cuộn cảm, diode bắt, tụ lọc ra. Bài mới giữ nguyên các mục tiêu đó, chỉ đổi họ IC (cùng loại buck, cùng đầu ra 5\,V). Kết quả: $V_o = 5{,}000\,\mathrm{V}$, $I_L = 5{,}000\,\mathrm{mA}$ trên tải $1\,\mathrm{k}\Omega$; độ gợn giảm từ khoảng $1{,}4\,\mathrm{V}$ (bước 1) xuống $1{,}33\,\mathrm{mV}$ (bước 3). Phần so sánh các giải pháp ở câu~[5].
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection*{Lab 3 -- Ex 3.10: Optocoupler}
+\begin{itemize}
+  \item \textbf{Bài gốc:} mạch cách ly dùng optocoupler (Ch.~3 mục 13) với linh kiện optocoupler của thư viện PSpice.
+  \item \textbf{Lý do không thực hiện được:} thư viện chuẩn của LTspice không có optocoupler thông dụng (PC817, 4N25). \todo{Ghi rõ tên linh kiện trong bài gốc và việc nhóm đã tìm mô hình nào.}
+  \item \textbf{Bài tương đương:} xây dựng mô hình tương đương của PC817 từ ba phần: vòng LED phía vào ($9\,\mathrm{V}$, $R_1=10\,\mathrm{k}\Omega$, LED $V_F=1{,}7\,\mathrm{V}$); nguồn dòng hành vi \texttt{bi} sinh dòng quang tỉ lệ với dòng LED ($k_{\text{photo}}=0{,}02$) bơm vào cực gốc của BJT thu quang; và điện trở $1\,\mathrm{T}\Omega$ nối hai miền đất, biểu diễn rào cách ly (để LTspice có đường DC về đất mà vẫn coi hai phía là cách ly).
+  \item \textbf{Mục tiêu học tập:} giữ mục tiêu của bài gốc là truyền tín hiệu qua rào cách ly và tính hệ số truyền dòng CTR. Mô hình tương đương còn giúp sinh viên thấy rõ cơ chế bên trong (LED $\rightarrow$ dòng quang $\rightarrow$ BJT), điều mà linh kiện ``hộp đen'' trong PSpice không cho thấy. Kết quả: $I_F=0{,}730\,\mathrm{mA}$, $I_C=1{,}033\,\mathrm{mA}$, CTR $=141{,}6\,\%$, khớp lý thuyết; sai lệch lớn nhất 10,7\,\% ở $V_{BE}$ do giả thiết $0{,}7\,\mathrm{V}$.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection*{Lab 5 -- MOSFET kênh có sẵn và các linh kiện \texttt{Jbreak}/\texttt{Mbreak}}
+\begin{itemize}
+  \item \textbf{Bài gốc:} Ch.~6 dùng các linh kiện mẫu \texttt{JbreakN}, \texttt{MbreakN}, \texttt{MbreakND} của PSpice để vẽ đặc tuyến JFET, E-MOSFET và D-MOSFET; phần lớn là trình diễn, chưa có phần tính toán.
+  \item \textbf{Lý do không thực hiện được trực tiếp:} LTspice không có các linh kiện \texttt{break}; thư viện MOSFET của LTspice gồm các linh kiện công suất kênh cảm ứng thực tế, hầu như không có MOSFET kênh có sẵn.
+  \item \textbf{Bài tương đương:} khai báo mọi FET bằng \texttt{.model} trên schematic. JFET: \texttt{NJF} với $V_P=-2\,\mathrm{V}$, $I_{DSS}=4\,\mathrm{mA}$. D-MOSFET: \texttt{NMOS} cấp 1 với ngưỡng âm ($V_P=-3\,\mathrm{V}$, $I_{DSS}=9\,\mathrm{mA}$). E-MOSFET: \texttt{NMOS} cấp 1 với $V_{GS(\mathrm{Th})}=2\,\mathrm{V}$, $k=0{,}5\,\mathrm{mA/V^2}$. Các phần trình diễn (Ex~5.1, 5.5, 5.6) được chuyển thành bài tập có phần lý thuyết; Ex~5.5 gộp phần đặc tuyến và phần tự phân cực của D-MOSFET. Ex~5.7 (phân cực hồi tiếp cực máng cho E-MOSFET) được bổ sung để đủ 10 bài.
+  \item \textbf{Mục tiêu học tập:} vẫn là đọc đặc tuyến truyền đạt/ra, xác định $I_{DSS}$, $V_P$, $V_{GS(\mathrm{Th})}$ và phân cực FET. Vì tham số mô hình được chọn trùng với số liệu trong lời giải, sinh viên kiểm chứng được phương trình Shockley và $I_D = k(V_{GS}-V_{GS(\mathrm{Th})})^2$ trực tiếp, điều mà tài liệu gốc chưa yêu cầu.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection*{Lab 4 -- Ex 4.10: Schmitt trigger}
+\begin{itemize}
+  \item \textbf{Vấn đề:} \texttt{opamp.sub} của LTspice là mô hình tuyến tính một cực, không có giới hạn bão hoà, nên không tạo được hai mức ra $\pm V_{sat}$ của mạch so sánh có trễ.
+  \item \textbf{Giải pháp:} dùng một \texttt{.subckt} hành vi đặt trên schematic, đầu ra \texttt{B1 int 0 V=5*tanh(2e4*(V(2)-V(1)))} (bão hoà $\pm 5\,\mathrm{V}$). Mạch và mục tiêu (tính ngưỡng trên/dưới và độ trễ) giữ nguyên; sai lệch ngưỡng $\leq 2\,\%$.
+\end{itemize}

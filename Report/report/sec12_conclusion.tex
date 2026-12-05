@@ -1,3 +1,28 @@
 \section{Kết luận}
-\hint{Kết quả đạt được, hạn chế, đề xuất cho các học kỳ sau.}
-\begin{fillbox}\todo{Nội dung của nhóm}\end{fillbox}
+
+\subsection*{Kết quả đạt được}
+\begin{itemize}
+  \item Xây dựng tài liệu thực hành LTspice gồm 5 lab, mỗi lab có Introduction, LTspice Guide có ảnh chụp đánh số, 10 bài tập chính và 2 bài tập nâng cao (50 bài chính, 10 bài nâng cao). Trong 50 bài chính có 34 bài giữ nguyên, 13 bài điều chỉnh, 3 bài thay thế; mọi thay đổi đều ghi lý do.
+  \item Bản lời giải cho giảng viên dùng chung nguồn với tài liệu sinh viên, có lời giải lý thuyết, kết quả mô phỏng và bảng so sánh cho mọi bài.
+  \item 60 file \texttt{.asc} đặt tên thống nhất, chỉ dùng linh kiện và mô hình có sẵn trong bộ cài, chạy được offline.
+  \item Bộ cài offline và hướng dẫn cài đặt cho Windows, Linux (Wine) và macOS.
+  \item Bảng ánh xạ 56 thao tác PSpice for TI $\rightarrow$ LTspice, xử lý các trường hợp không chuyển đổi trực tiếp được (LM2596, optocoupler, linh kiện \texttt{break}, op-amp bão hoà).
+\end{itemize}
+
+\subsection*{Hạn chế}
+\begin{itemize}
+  \item Lab~6 (24-Hour Project) chưa được xây dựng vì nhóm không tìm thấy đề bài của Ch.~7 trong tài liệu gốc; mới có khung.
+  \item Phần cài đặt trên macOS chưa được kiểm thử trên máy thật.
+  \item Một số bài BJT có sai lệch điện áp $V_{BE}$ lớn (đến khoảng 30\,\%) do lời giải dùng $V_{BE} = 0{,}7\,\mathrm{V}$ trong khi mô hình \texttt{QLAB} cho 0,78--0,92\,V; dòng điện vẫn khớp trong vài phần trăm.
+  \item Nhiều bài chính vẫn đọc giá trị bằng \texttt{.op}/cursor, chưa dùng \texttt{.meas} cho mọi đại lượng.
+  \item Bài thay thế LM2596 dùng IC của ADI nên khác linh kiện với bài thực hành phần cứng (nếu có).
+\end{itemize}
+
+\subsection*{Đề xuất cho các học kỳ sau}
+\begin{itemize}
+  \item Khi có đề bài Ch.~7, hoàn thiện Lab~6 làm bài ôn tập giữa kỳ, tận dụng khung có sẵn.
+  \item Điều chỉnh tham số \texttt{QLAB} (ví dụ tăng $I_S$) hoặc dùng mô hình 2N3904/2N2222 có sẵn để $V_{BE}$ gần 0,7\,V hơn, hoặc nói rõ trong đề rằng sinh viên phải giải thích sai lệch $V_{BE}$.
+  \item Thêm \texttt{.meas} cho mọi đại lượng trong bảng so sánh để việc chấm và kiểm thử tự động hơn; có thể viết script đọc SPICE Output Log để kiểm tra hàng loạt khi nâng phiên bản LTspice.
+  \item Bổ sung bài nâng cao về Monte Carlo (\texttt{mc()}) và phân tích Fourier (\texttt{.four}, THD) mà tài liệu hiện chưa có.
+  \item Quay video ngắn cho từng lab (sản phẩm khuyến khích của đề).
+\end{itemize}

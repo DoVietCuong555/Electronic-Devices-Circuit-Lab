@@ -1,0 +1,125 @@
+% Lab 2 -- Advanced Exercise 3  |  Đỗ Việt Cường – 2510280
+% Netlist (LTspice file Lab2/Adv03.asc):
+%   B1 am 0 V=2*(1+0.5*sin(2*pi*1k*time))*sin(2*pi*455k*time)
+%   D1 am out 1N4148 ; C1 out 0 {C} ; R1 out 0 10k
+% ngspice cross-check (1N4148): C = 1n/4.7n/10n/27n/47n -> THD = 0.53/0.88/1.2/7.9/18.8 %, H1 = 0.89/0.94/0.94/0.89/0.74 V,
+%   Vdc(4-5 ms) = 1.31/1.38/1.38/1.44/1.56 V. BAT54: THD = 0.30/0.29/0.39/3.0/14.3 %, H1 up to 0.97 V, Vdc ~ 1.72 V.
+\advexercise{AM Radio Receiver: the Diode Envelope Detector}{\texttt{.tran}, FFT, \texttt{.four}, \texttt{.step param}}
+
+\subsubsection*{Objective}
+The first radio receivers (the ``crystal radio'') used nothing more than a diode, a capacitor and a resistor to turn a
+radio wave into sound, and every AM receiver still contains this \emph{envelope detector}. You will build the detector
+behind the 455\,kHz intermediate-frequency (IF) stage of an AM receiver, look at the signal in the frequency domain with
+the FFT, and use the Fourier analysis \texttt{.four} to choose the filter capacitor that gives the cleanest audio.
+
+\photofig{crystal_radio.jpg}{A crystal radio receiver: tuning coil, crystal (diode) detector and earphone}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Amplitude modulation, envelope detection and Fourier analysis}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{AM signal.} The audio $m\sin\omega_m t$ changes the amplitude of a high-frequency carrier:
+        \[ v_{AM}(t) = A\,[1+m\sin(2\pi f_m t)]\sin(2\pi f_c t),\qquad 0<m\le1 . \]
+        Its spectrum has only three lines: the carrier $f_c$ and two side bands $f_c\pm f_m$ of amplitude $mA/2$.
+        The audio frequency $f_m$ itself is \emph{not} present, which is why a non-linear element is needed.
+  \item \textbf{Envelope detector.} The diode charges $C$ to the positive peaks of the carrier; between peaks $C$
+        discharges slowly through $R$. The output follows the envelope $A[1+m\sin\omega_m t]$, minus the diode drop.
+        The diode is the non-linear element that creates the audio component.
+  \item \textbf{Choosing $RC$.} The time constant must be long compared with the carrier period, so that the carrier
+        ripple is small, and short enough for the capacitor voltage to follow the falling envelope:
+        \[ \frac{1}{f_c}\ll RC \qquad\text{and}\qquad RC \le \frac{\sqrt{1-m^2}}{2\pi f_m\, m}. \]
+        If the second condition is violated the output cannot fall fast enough and the audio is cut by straight
+        lines: \emph{diagonal clipping}.
+  \item \textbf{Fourier analysis.} A periodic signal is a sum of sinusoids at the fundamental $f_0$ and its harmonics
+        $nf_0$. The total harmonic distortion is
+        $\mathrm{THD} = \sqrt{H_2^2+H_3^2+\cdots}\,/\,H_1$.
+        In LTspice, \texttt{.four 1k 9 V(out)} prints the DC value, $H_1\ldots H_9$ and the THD of the
+        \emph{last period} of the transient run (see \keycap{Ctrl}+\keycap{L}). \emph{View $\rightarrow$ FFT} in the
+        waveform window shows the whole spectrum. Add \texttt{.options plotwinsize=0} so that LTspice does not compress
+        the waveform data, otherwise the harmonic values are inaccurate.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Amplitude_modulation}{Amplitude modulation} \textbullet\ \href{https://en.wikipedia.org/wiki/Envelope_detector}{Envelope detector} \textbullet\ \href{https://en.wikipedia.org/wiki/Crystal_radio}{Crystal radio} \textbullet\ \href{https://en.wikipedia.org/wiki/Fourier_series}{Fourier series} \textbullet\ \href{https://en.wikipedia.org/wiki/Total_harmonic_distortion}{Total harmonic distortion}}
+\end{knowledge}
+
+\subsubsection*{Task}
+\task{A behavioural source B1 produces the IF signal $A = 2$\,V, $f_c = 455$\,kHz, $f_m = 1$\,kHz, $m = 0.5$. The detector
+is diode D1 (\texttt{1N4148}) followed by $R_1 = 10$\,k$\Omega$ in parallel with $C_1$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item Calculate the side-band frequencies and amplitudes of $v_{AM}$.
+  \item Calculate the allowed range of $C_1$ from the two $RC$ conditions (take ``$\gg$'' as a factor of 10).
+  \item Estimate the DC level and the 1\,kHz audio amplitude at the output for an ideal detector and for a diode drop of
+        about 0.6\,V.
+  \item Simulate with $C_1 \in \{1, 4.7, 10, 47\}$\,nF. Use the FFT to compare the spectrum of \texttt{am} and
+        \texttt{out}, and read $H_1$ and the THD of the audio from \texttt{.four}.
+\end{enumerate}}
+\circuitfig{adv03}{Circuit of Advanced Exercise 2.A3: diode envelope detector of an AM receiver}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item B1: \texttt{V=2*(1+0.5*sin(2*pi*1k*time))*sin(2*pi*455k*time)} (behavioural voltage source, \keycap{F2} $\rightarrow$ \texttt{bv}).
+  \item D1: \texttt{1N4148}, $R_1 = 10$\,k$\Omega$, $C_1 = $ \texttt{\{C\}}.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{9}
+\begin{solution}
+(a) Side bands at $455 \pm 1$\,kHz, i.e. 454\,kHz and 456\,kHz, each with amplitude $mA/2 = 0.5\cdot2/2 = 0.5$\,V;
+carrier 2\,V at 455\,kHz. There is no line at 1\,kHz.
+
+(b) $RC \ge 10/f_c = 22\,\mu$s $\Rightarrow C \ge 2.2$\,nF.
+$RC \le \sqrt{1-0.25}/(2\pi\cdot1000\cdot0.5) = 0.866/3141.6 = 276\,\mu$s $\Rightarrow C \le 27.6$\,nF.
+So 1\,nF gives too much carrier ripple, 4.7\,nF and 10\,nF are inside the range, 47\,nF causes diagonal clipping.
+
+(c) Ideal detector: the output follows $2[1+0.5\sin\omega_m t]$, so DC $= 2$\,V and audio amplitude $mA = 1$\,V.
+With a 0.6\,V diode drop: DC $\approx 1.4$\,V, audio amplitude still close to 1\,V (slightly smaller, because the
+diode drop and the conduction angle change with the signal level).
+
+(d) Expected trend: for 4.7--10\,nF the audio is clean ($H_1$ close to 1\,V, THD around 1\,\%); for 1\,nF the carrier
+ripple is large (visible as the 455\,kHz line in the FFT of \texttt{out}); for 47\,nF diagonal clipping makes the THD rise
+to well above 10\,\%. \todo{insert the LTspice values of H1, THD and DC for every C}
+\end{solution}
+
+\subsubsection*{Simulation}
+\begin{spice}
+.param C=10n
+.step param C list 1n 4.7n 10n 47n
+.tran 0 5m 0 20n
+.options plotwinsize=0
+.four 1k 9 V(out)
+.meas TRAN Vdc AVG V(out) FROM 4m TO 5m
+\end{spice}
+\begin{tipbox}
+To see the spectrum, plot \texttt{V(am)} and \texttt{V(out)}, then choose \emph{View $\rightarrow$ FFT}. Use a logarithmic
+frequency axis from 100\,Hz to 1\,MHz: the 1\,kHz audio line appears only in \texttt{V(out)}, the 455\,kHz carrier only
+in \texttt{V(am)} (and, attenuated, in \texttt{V(out)}). The maximum time step of 20\,ns gives about 110 points per
+carrier period; a larger step makes the detected waveform jagged.
+\end{tipbox}
+\simfig{adv03_sim}{Detected audio and FFT spectra of the AM signal and of the detector output (Advanced Exercise 2.A3)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 2.A3 ($C_1 = 10$\,nF unless stated)}
+\cmprow{Audio amplitude $H_1$ (1\,kHz)}{V}{$\approx 1.0$}{\todo{LTspice}}{}
+\cmprow{DC output level}{V}{$\approx 1.4$}{\todo{LTspice}}{}
+\cmprow{Maximum $C_1$ (no clipping)}{nF}{27.6}{\todo{LTspice}}{}
+\cmprow{THD, $C_1 = 47$\,nF}{\%}{$>10$ (clipping)}{\todo{LTspice}}{}
+\end{comparison}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item Why does the FFT of \texttt{V(am)} contain no line at 1\,kHz although the audio is clearly ``inside'' the signal?
+        Which component creates the 1\,kHz line at the output?
+  \item Replace D1 by the Schottky diode \texttt{BAT54} (\keycap{Ctrl}+right-click the diode, \emph{Pick New Diode}).
+        How do the DC level, $H_1$ and THD change? Why did crystal-radio builders prefer germanium diodes?
+  \item What happens to the 47\,nF case if the modulation index is reduced to $m = 0.2$? Use the $RC$ condition to explain.
+\end{enumerate}
+\answerspace{6}
+\begin{solution}
+\begin{enumerate}[itemsep=2pt]
+  \item AM is a product of the carrier and $[1+m\sin\omega_m t]$; multiplying two sinusoids gives only the sum and difference
+        frequencies $f_c\pm f_m$, never $f_m$ itself. A linear filter cannot extract a frequency that is not present.
+        The diode is non-linear: it multiplies the signal by a switching function (conducts only near the positive peaks),
+        and this rectification produces the DC level and the 1\,kHz audio.
+  \item A Schottky diode has a lower forward voltage, so the DC level rises (about 1.7\,V instead of 1.4\,V), the audio
+        amplitude gets closer to $mA$ and the distortion at small signal falls, because the detector conducts more
+        linearly. Germanium (and Schottky) diodes need only 0.2--0.3\,V, so even very weak radio signals are detected.
+  \item The limit becomes $RC \le \sqrt{1-0.04}/(2\pi\cdot1000\cdot0.2) = 780\,\mu$s, i.e. $C \le 78$\,nF. With 47\,nF the
+        envelope now falls slowly enough to be followed, so diagonal clipping disappears and the THD drops.
+\end{enumerate}
+\end{solution}

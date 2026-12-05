@@ -1,3 +1,54 @@
 \section{Giới thiệu}
-\hint{Mục tiêu dự án, phạm vi (6 lab), cách nhóm tổ chức công việc.}
-\begin{fillbox}\todo{Nội dung của nhóm}\end{fillbox}
+
+\subsection*{Mục tiêu dự án}
+Các bài thực hành mô phỏng của môn \courseName{} (\courseCode) hiện dùng PSpice for TI. Dự án thay công cụ này bằng LTspice -- trình mô phỏng SPICE miễn phí của Analog Devices -- và xây dựng lại tài liệu thực hành để sinh viên khoá sau dùng trực tiếp trong phòng máy. Cụ thể, nhóm:
+\begin{itemize}
+  \item tìm hiểu LTspice, so sánh với PSpice for TI và xây dựng bộ cài đặt offline cho phòng máy không có Internet;
+  \item hiện thực lại các mạch điện trở, diode, BJT, op-amp và FET trên LTspice với các kiểu phân tích \texttt{.op}, \texttt{.dc}, \texttt{.tran}, \texttt{.ac}, \texttt{.step} và đo tự động bằng \texttt{.meas};
+  \item đối chiếu kết quả lý thuyết -- mô phỏng và giải thích sai lệch do mô hình linh kiện;
+  \item xử lý các bài không chuyển đổi trực tiếp được (mô hình mã hoá của TI, linh kiện không có trong thư viện LTspice) bằng bài điều chỉnh hoặc bài tương đương;
+  \item thiết kế 2 bài tập nâng cao cho mỗi lab.
+\end{itemize}
+
+\subsection*{Phạm vi}
+Đề bài ánh xạ 6 chương mô phỏng của tài liệu gốc sang 6 bài lab mới (Bảng 1 của đề). Tài liệu nhóm nộp gồm \textbf{5 lab hoàn chỉnh}:
+
+\begin{table}[H]\centering\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{l l l}
+\toprule
+\textbf{Lab mới} & \textbf{Chương gốc} & \textbf{Nội dung} \\ \midrule
+Lab 1 & Ch.~1 -- First Project on PSpice & \texttt{.op}, nguồn phụ thuộc, định luật Kirchhoff \\
+Lab 2 & Ch.~2 -- Diode Circuits Analysis & \texttt{.dc}, \texttt{.tran}, biến áp, chỉnh lưu, Zener, buck \\
+Lab 3 & Ch.~3 -- Bipolar Junction Transistor & phân cực, khoá BJT, gương dòng, optocoupler \\
+Lab 4 & Ch.~5 -- Operational Amplifier & \texttt{.ac}, bộ lọc, Schmitt trigger \\
+Lab 5 & Ch.~6 -- Field Effect Transistor & JFET, MOSFET, nested \texttt{.dc}, chuyển mạch tải cảm \\
+\bottomrule
+\end{tabular}
+\caption{Các lab trong tài liệu thực hành mới}
+\end{table}
+
+Lab~6 (Ch.~7 -- 24 Hour Project for Midterm) gồm các bài tổng hợp nội dung Lab~1--3 (điện trở tương đương, dòng điện, diode, Zener, BJT). Nhóm không tìm thấy đề bài của chương này trong tài liệu gốc được cung cấp (tài liệu nhận được chỉ có Ch.~1 đến Ch.~6), nên không có cơ sở để chuyển đổi và không viết được Lab~6. Khung Lab~6 (\texttt{labs/lab6}) vẫn được giữ lại để bổ sung khi có tài liệu gốc. Các chương và mục dùng Altium Designer (Ch.~4, phần Altium của Ch.~5, Ch.~6) và Ch.~8 nằm ngoài phạm vi theo đề.
+
+\subsection*{Sản phẩm}
+\begin{table}[H]\centering\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{c >{\raggedright}p{0.36\linewidth} X}
+\toprule
+\textbf{STT} & \textbf{Sản phẩm (Bảng 3 của đề)} & \textbf{File nộp} \\ \midrule
+1 & Tài liệu thực hành mới & \texttt{manual.pdf} + mã nguồn LaTeX (\texttt{manual.tex}, \texttt{labs/}, \texttt{shared/}) \\
+2 & File lời giải cho giảng viên & \texttt{solutions.pdf} \\
+3 & File mô phỏng LTspice & \texttt{ltspice/Lab1/Ex01.asc} \dots{} \texttt{ltspice/Lab5/Adv02.asc} (60 file), nén \texttt{.zip} \\
+4 & Hướng dẫn cài đặt offline & \texttt{install\_guide.pdf} \\
+5 & Báo cáo dự án (Phần B) & \texttt{report.pdf} và \texttt{report.docx} \\
+\bottomrule
+\end{tabularx}
+\caption{Sản phẩm nộp}
+\end{table}
+
+\subsection*{Cách tổ chức công việc}
+\begin{itemize}
+  \item \textbf{Phân công:} mỗi thành viên phụ trách chính hai lab (\memA: Lab~1, 2; \memB: Lab~3, 4; \memC: Lab~5, 6) và một mảng chung (bảng ánh xạ; biên tập -- đóng gói; cài đặt offline). Chi tiết ở mục~\ref{sec:tasks}.
+  \item \textbf{Quy tắc chung:} nhóm thống nhất một bộ quy tắc (Ruleset) trước khi làm: cùng một phiên bản LTspice, cấu trúc mỗi lab, quy ước đặt tên file \texttt{LabN/ExNN.asc}, số liệu chỉ lấy từ lần chạy LTspice thật, ghi nhật ký AI.
+  \item \textbf{Một nguồn, nhiều tài liệu:} tài liệu viết bằng LaTeX; mỗi bài tập là một file \texttt{.tex}. Lab Manual và Solutions dùng chung file bài tập, chỉ khác cờ \texttt{\textbackslash ifsolution}: bản sinh viên để trống phần tính toán và ô số liệu, bản giảng viên hiện lời giải, số liệu, nhãn trạng thái và lý do.
+  \item \textbf{Quản lý phiên bản:} toàn bộ mã nguồn, ảnh và file \texttt{.asc} đặt trên một kho GitHub; mỗi phần lớn (Guide, một nhóm bài tập) được commit theo chuẩn \textit{conventional commits}, phần của từng thành viên được gộp qua pull request và rà soát.
+  \item \textbf{Kiểm thử chéo:} mỗi lab được một thành viên khác chạy lại từ đầu đến cuối (mục~\ref{sec:crosstest}).
+\end{itemize}

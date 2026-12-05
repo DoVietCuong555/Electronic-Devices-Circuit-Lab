@@ -17,7 +17,7 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \usepackage[RPvoltages]{circuitikz}   % ký hiệu linh kiện trên bìa (shared/cover_en.tex)
-\usetikzlibrary{calc}
+\usetikzlibrary{calc,positioning,decorations.pathmorphing}
 \usepackage{float}
 \usepackage{caption}
 \usepackage{enumitem}
@@ -263,6 +263,39 @@
   attach boxed title to top left={xshift=10pt,yshift=-\tcboxedtitleheight/2},
   boxed title style={colback=noteaccent,colframe=noteaccent,boxrule=0pt,arc=1mm,left=5pt,right=6pt,top=1.5pt,bottom=1.5pt},
   top=\dimexpr\tcboxedtitleheight/2+5pt\relax,bottom=6pt,left=10pt,right=8pt,before skip=10pt,after skip=8pt,#1}
+
+% Khung kiến thức (nền vàng, biểu tượng bóng đèn): dùng cho bài nâng cao / bài có kiến thức mới
+%   \begin{knowledge}{Tiêu đề} ... \end{knowledge}
+\definecolor{kbaccent}{HTML}{C99A06}
+\definecolor{kbbg}{HTML}{FFFBE6}
+\newcommand{\bulbicon}{\tikz[baseline=-0.6ex,x=1.2em,y=1.2em]{%
+  \foreach \a in {90,45,135,10,170}{\draw[kbaccent!90!black,line width=0.45pt,line cap=round] ($(0,0.18)+(\a:0.47)$)--($(0,0.18)+(\a:0.62)$);}
+  \fill[yellow!75!orange] (0,0.18) circle (0.33);
+  \draw[black!65,line width=0.4pt] (0,0.18) circle (0.33);
+  \draw[black!65,line width=0.35pt] (-0.09,0.08)--(-0.04,0.22)--(0.04,0.08)--(0.09,0.22);
+  \fill[black!55] (-0.15,-0.26) rectangle (0.15,-0.12);
+  \draw[white,line width=0.3pt] (-0.15,-0.19)--(0.15,-0.19);}}
+\newtcolorbox{knowledge}[2][]{enhanced,breakable,colback=kbbg,colframe=kbaccent!60,boxrule=0.6pt,arc=1.5mm,
+  borderline west={3.2pt}{0pt}{kbaccent},
+  title={\bulbicon\ \ Key Knowledge: #2},fonttitle=\sffamily\bfseries\footnotesize,coltitle=black!85,
+  attach boxed title to top left={xshift=10pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={colback=yellow!55!orange!40,colframe=kbaccent,boxrule=0.5pt,arc=1mm,left=5pt,right=6pt,top=1.5pt,bottom=1.5pt},
+  top=\dimexpr\tcboxedtitleheight/2+5pt\relax,bottom=6pt,left=10pt,right=8pt,before skip=10pt,after skip=8pt,
+  fontupper=\small,#1}
+
+% Ảnh minh hoạ thực tế (lấy từ internet, giấy phép tự do): \photofig{tệp.jpg}{chú thích}{nguồn/giấy phép}
+%   -> labs/labN/images/photo/tệp.jpg ; chưa có tệp thì hiện khung cam
+\newcommand{\photofig}[3]{%
+  \begin{figure}[H]\centering
+    \IfFileExists{\labdir/images/photo/#1}{\includegraphics[width=0.55\linewidth,height=0.24\textheight,keepaspectratio]{\labdir/images/photo/#1}}{%
+      \begin{tcolorbox}[enhanced,center,width=0.6\linewidth,height=3.2cm,valign=center,halign=center,
+          colback=yellow!8,colframe=orange!80!black,boxrule=1pt,arc=1.5mm]
+        \textbf{PHOTO SLOT}\\[2pt]{\small\itshape Real-world photo: \texttt{images/photo/\detokenize{#1}}}
+      \end{tcolorbox}}%
+    \caption{#2 {\scriptsize (#3)}}
+  \end{figure}}
+% Dòng tài liệu đọc thêm trong khung kiến thức: \further{\href{url}{tên} \textbullet\ ...}
+\newcommand{\further}[1]{\par\smallskip\noindent{\footnotesize\textbf{Further reading:} #1}}
 
 % Phím bấm dạng keycap: \keycap{R}, \keycap{Ctrl}+\keycap{R}
 \newcommand{\keycap}[1]{\tikz[baseline=(k.base)]{%

@@ -1,26 +1,94 @@
-% Lab 6 -- Advanced Exercise 2  |  Nguyễn Huỳnh Hữu Đức – 2510290
-\advexercise{Sensor -- Comparator -- MOSFET System}{\texttt{.step}, \texttt{.tran}}
+% Lab 6 -- Advanced Exercise 2  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project B
+% Netlist (Lab6/Adv02.asc): Ex09 circuit with VIN = 2.182 V and VISO = 0 +
+%   open-loop channel: GOL 0 la2 in 0 2m ; DLED2 la2 lc2 LEDIR ; VLED2 lc2 0 0 ; BPDOL gb ool I=Ipd(I(VLED2)) ; ROL ool gb 254k
+% ngspice cross-check: servo output 4.931 V for every AG/TA; open loop 4.926 V (AG=1, 25 C), 4.261 V (70 C), 5.295 V (0 C),
+%   3.448 V (AG=0.7, 25 C), 2.983 V (AG=0.7, 70 C)
+\advexercise{Ageing and Temperature: Open Loop versus Servo Loop}{\texttt{.step param} (two parameters), \texttt{.op}, \texttt{.meas}}
 
 \subsubsection*{Objective}
-\todo{State the objective and why it is more challenging than the main exercises.}
+Industrial isolation amplifiers are guaranteed for 10--20 years over $-40$ to $85\,^\circ$C. During that time the LED of
+an optocoupler loses light output. This exercise compares, side by side and with the same full-scale input, an
+optocoupler used directly (open loop) and the servo-loop isolation of Project~B, while the LED ages and the temperature
+changes.
+
+\begin{knowledge}{Why feedback removes drift}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Open loop: $V_{OUT} \propto \mathrm{CTR}$, so every relative change of the CTR appears 1:1 at the output.
+  \item Servo loop: $V_{OUT} = K_3 (R_2/R_1) V_{IN}$. Ageing and temperature change the LED light, but both photodiodes see
+        the same light, so $K_3$ stays constant. The loop simply raises $I_F$ to compensate, as long as U1 can still deliver
+        the current (headroom).
+  \item Engineering rule: put the uncertain element \emph{inside} the loop and use stable, matched elements for the feedback.
+  \item In LTspice two \texttt{.step} lines create all combinations (here $3\times3 = 9$ operating points). Plot a measurement
+        against one parameter with \emph{Plot .step'ed .meas data}.
+\end{itemize}
+\further{\href{https://docs.broadcom.com/doc/AV00-0291EN}{Broadcom: Analog isolation using HCNR201/200}}
+\end{knowledge}
 
 \subsubsection*{Task}
-\task{\todo{Problem statement.}}
-\circuitfig{adv02}{Circuit of Advanced Exercise 6.A2}
+\task{Both channels receive $V_{IN} = 2.182$\,V. The open-loop channel drives a second LED with a constant current
+$I_F = 2\,\text{mA/V}\cdot V_{IN} = 4.36$\,mA and reads its photocurrent across $R_{OL} = 254$\,k$\Omega$, which calibrates it to
+4.93\,V for a new part at 25\,$^\circ$C. Step $AG$ = 1, 0.85, 0.7 and $T_A$ = 0, 25, 70\,$^\circ$C. Calculate both outputs for
+every case and the worst-case error of each channel.}
+\circuitfig{adv02}{Circuit of Advanced Exercise 6.A2: servo-loop and open-loop optocoupler channels}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Servo channel: Exercise~6.9 ($V_{ISO} = 0$). Open channel: VCCS \texttt{GOL} (2\,mA/V), LED \texttt{LEDIR}, sense source \texttt{VLED2}, PD \texttt{I=Ipd(I(VLED2))}, $R_{OL} = 254$\,k$\Omega$.
+  \item \texttt{.step param AG list 1 0.85 0.7} and \texttt{.step param TA list 0 25 70}.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{8}
+\begin{solution}
+Open loop: $V_{OL} = 4.926\cdot AG\cdot[1-0.003(T_A-25)]$. Temperature factors: 0\,$^\circ$C: 1.075, 25\,$^\circ$C: 1, 70\,$^\circ$C: 0.865.
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cccc@{}}\toprule
+$AG$ & 0\,$^\circ$C & 25\,$^\circ$C & 70\,$^\circ$C\\\midrule
+1    & 5.30\,V & 4.93\,V & 4.26\,V\\
+0.85 & 4.50\,V & 4.19\,V & 3.62\,V\\
+0.7  & 3.71\,V & 3.45\,V & 2.98\,V\\\bottomrule
+\end{tabular}
+\end{center}
+Worst-case open-loop error: $-39.5$\,\% (old part, 70\,$^\circ$C), and $+7.5$\,\% at 0\,$^\circ$C, which even exceeds the 5\,V ADC range.
+Servo loop: 4.931\,V in all nine cases; the LED current rises from 4.6\,mA (new, 0\,$^\circ$C) to about 8.6\,mA (old, 70\,$^\circ$C),
+still far from U1's limit ($\approx 10$\,mA with $R_3 = 1$\,k$\Omega$).
+\end{solution}
 
 \subsubsection*{Simulation}
 \begin{spice}
-.step param Rs list 1k 5k 10k
-.tran 0 10m
+.model LEDIR D(Is=1e-20 N=1.5 Rs=2 Cjo=20p)
+.param K1=0.005 TCK=-0.003 TA=25 AG=1 K3=1
+.func Ipd(i)=K1*AG*(1+TCK*(TA-25))*i*pwr((abs(i)+1u)/1m,-0.08)
+.param VISO=0
+.step param AG list 1 0.85 0.7
+.step param TA list 0 25 70
+.op
+.meas OP Vservo FIND V(ob,gb)
+.meas OP Vopen FIND V(ool,gb)
 \end{spice}
-\simfig{adv02_sim}{Simulation result of Advanced Exercise 6.A2}
+\simfig{adv02_sim}{Outputs of the open-loop and servo-loop channels for all combinations of ageing and temperature (Advanced Exercise 6.A2)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 6.A2}
+\cmprow{Open loop, new, 25\,$^\circ$C}{V}{4.93}{\todo{LTspice}}{}
+\cmprow{Open loop, $AG = 0.7$, 70\,$^\circ$C}{V}{2.98}{\todo{LTspice}}{}
+\cmprow{Servo loop, new, 25\,$^\circ$C}{V}{4.931}{\todo{LTspice}}{}
+\cmprow{Servo loop, $AG = 0.7$, 70\,$^\circ$C}{V}{4.931}{\todo{LTspice}}{}
+\end{comparison}
 
 \subsubsection*{Questions}
 \begin{enumerate}[itemsep=2pt]
-  \item \todo{Question 1}
-  \item \todo{Question 2}
+  \item Reduce $AG$ further. At which value does the servo loop fail, and what happens at the output then?
+  \item Set $K_3 = 0.95$. Which channel is affected, and can the error be calibrated away once?
 \end{enumerate}
-\answerspace{6}
+\answerspace{5}
 \begin{solution}
-\todo{Expected results and discussion.}
+\begin{enumerate}[itemsep=2pt]
+  \item U1 can lower its output to about 0\,V, so $I_{F,max} \approx (12-1.65)/1\,\text{k} \approx 10.3$\,mA. The loop fails when the
+        required $I_F$ exceeds this. With $I_F \propto (AG\cdot f_T)^{-1/0.92}$ and $I_F = 4.96$\,mA for a new part at 25\,$^\circ$C, the limit is
+        $AG\cdot f_T \approx 0.51$: about $AG = 0.6$ at 70\,$^\circ$C and $AG = 0.5$ at 25\,$^\circ$C. (The real LT1013 cannot pull its output
+        fully to 0\,V while sinking 10\,mA, so the limit comes slightly earlier.) U1 then saturates and the output falls below the
+        correct value, like the open-loop channel.
+  \item Only the servo channel ($V_{OUT} \propto K_3$): the output drops by 5\,\% to 4.68\,V. Because $K_3$ is stable over time and
+        temperature, a single trim of $R_2$ removes the error permanently, which is impossible for the drifting open-loop CTR.
+\end{enumerate}
 \end{solution}

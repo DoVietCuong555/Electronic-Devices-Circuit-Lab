@@ -1,14 +1,19 @@
-\section{Kiểm thử chéo}
+\section{Kiểm thử chéo}\label{sec:crosstest}
+
+Mỗi lab do một thành viên khác người viết chạy lại từ đầu đến cuối trên bộ cài offline (cách làm ở câu~[9]). Một lab chỉ được coi là hoàn thành khi mọi lỗi phát hiện đã được sửa.
+
 \begin{table}[H]\centering\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\linewidth}{l l l X c}
+\begin{tabularx}{\linewidth}{l >{\raggedright}p{0.14\linewidth} >{\raggedright}p{0.14\linewidth} X c}
 \toprule
 \textbf{Lab} & \textbf{Người viết} & \textbf{Người kiểm thử} & \textbf{Lỗi / điểm khó hiểu phát hiện} & \textbf{Đã sửa} \\ \midrule
-Lab 1 & \memA & \memB & & \\
-Lab 2 & \memA & \memB & & \\
-Lab 3 & \memB & \memC & & \\
-Lab 4 & \memB & \memC & & \\
-Lab 5 & \memC & \memA & & \\
+Lab 1 & \memA & \memB & \todo{điền} & \todo{} \\
+Lab 2 & \memA & \memB & \todo{điền} & \todo{} \\
+Lab 3 & \memB & \memC & \todo{điền} & \todo{} \\
+Lab 4 & \memB & \memC & \todo{điền} & \todo{} \\
+Lab 5 & \memC & \memA & \todo{điền} & \todo{} \\
 \bottomrule
 \end{tabularx}
 \caption{Kết quả kiểm thử chéo}
 \end{table}
+
+\noindent Ngoài ra, cả 60 file \texttt{.asc} được mở và chạy lại trên một máy cài offline sạch (chỉ có gói cài của nhóm) để bảo đảm không cần tải thêm mô hình. \todo{Ghi kết quả: số file chạy được / tổng, máy và hệ điều hành dùng để thử, ngày thử.}

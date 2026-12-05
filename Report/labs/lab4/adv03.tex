@@ -1,0 +1,140 @@
+% Lab 4 -- Advanced Exercise 3  |  Nguyễn Quốc Đạt – 2510287
+% Netlist (LTspice file Lab4/Adv03.asc), supplies VP = +15 V, VN = -15 V:
+%   VIN in 0 SINE(0 {A} {F}) AC 1
+%   U1 LT1013 (+in, -n1, out o1), Rf1 o1-n1 100k, Rg1 n1-0 1k                       design 1
+%   U2 LT1013 (+in, -n2, out m2), Rf2 9.1k, Rg2 1k ; U3 LT1013 (+m2, -n3, out o2), Rf3 9.1k, Rg3 1k   design 2
+%   U4 LT1028 (+in, -n4, out o3), Rf4 100k, Rg4 1k                                  design 3
+% LT1013 model is encrypted: no ngspice cross-check; theory uses datasheet typical values.
+\advexercise{Microphone Preamplifier: Gain--Bandwidth Product and Slew Rate}{\texttt{.ac}, \texttt{.tran}, \texttt{.four}, \texttt{.meas}, real op-amp models}
+
+\subsubsection*{Objective}
+A dynamic microphone delivers only a few millivolts, so every mixer, sound card and karaoke amplifier begins with a
+preamplifier of about 40\,dB. The ideal op-amp of the main exercises would do this with a single stage. A real op-amp
+does not: its gain falls with frequency (gain--bandwidth product, GBW) and its output can change only at a limited speed
+(slew rate, SR). In this design exercise you find out \emph{why a 40\,dB preamplifier built with a general-purpose op-amp
+sounds dull and harsh at high frequencies}, then correct the design and prove with \texttt{.ac} and \texttt{.four} that it
+covers the full audio band 20\,Hz--20\,kHz.
+
+\photofig{microphone_mixer.jpg}{A dynamic microphone and the preamplifier inputs of an audio mixer}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Gain--bandwidth product, cascaded stages and slew rate}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{GBW.} The open-loop gain of a compensated op-amp falls by 20\,dB/decade; the product of gain and
+        frequency is constant, $\mathrm{GBW} = A_{OL}(f)\cdot f$. With negative feedback the closed-loop gain
+        $A_{CL} = 1+R_f/R_g$ stays flat up to
+        \[ f_{H} \approx \frac{\mathrm{GBW}}{A_{CL}} . \]
+        High gain therefore costs bandwidth.
+  \item \textbf{Splitting the gain.} $n$ identical stages each with gain $A_{CL}^{1/n}$ have a much wider bandwidth. The
+        overall $-3$\,dB frequency of $n$ identical first-order stages is $f_{H,n} = f_{H,1}\sqrt{2^{1/n}-1}$
+        (factor 0.644 for $n=2$).
+  \item \textbf{Slew rate.} The output voltage cannot change faster than SR (V/$\mu$s). A sine $V_p\sin2\pi ft$ needs a
+        maximum slope $2\pi fV_p$, so it is reproduced without distortion only up to the \emph{full-power bandwidth}
+        \[ f_{\max} = \frac{\mathrm{SR}}{2\pi V_p}. \]
+        Above $f_{\max}$ the sine turns into a triangle: \emph{slew-induced distortion}, seen as a sudden rise of THD.
+        GBW limits small signals; SR limits large signals.
+  \item \textbf{Real op-amp models in LTspice.} The symbols \texttt{LT1013} and \texttt{LT1028} (\keycap{F2} $\rightarrow$
+        \texttt{OpAmps}) have five pins: $+$IN, $-$IN, V$+$, V$-$ and OUT, and must be powered. Their models are
+        included in the offline library. Typical datasheet values: LT1013 GBW $\approx 0.7$\,MHz, SR $\approx 0.4$\,V/$\mu$s;
+        LT1028 GBW $\approx 75$\,MHz, SR $\approx 15$\,V/$\mu$s.
+\end{itemize}
+\further{\href{https://www.ti.com/product/lt1013}{TI LT1013 product page (GBW, slew rate)} \textbullet\ \href{https://www.analog.com/en/products/lt1013.html}{ADI LT1013 data sheet} \textbullet\ \href{https://en.wikipedia.org/wiki/Gain-bandwidth_product}{Gain--bandwidth product} \textbullet\ \href{https://en.wikipedia.org/wiki/Slew_rate}{Slew rate}}
+\end{knowledge}
+
+\subsubsection*{Task}
+\task{The preamplifier must have a gain of 40\,dB ($\approx 100$) and deliver up to $V_p = 5$\,V at its output over
+20\,Hz--20\,kHz. The schematic contains three candidate designs driven by the same source, all powered from $\pm15$\,V:
+\begin{itemize}[itemsep=1pt]
+  \item Design 1: one LT1013 stage, $R_f = 100$\,k$\Omega$, $R_g = 1$\,k$\Omega$ (output \texttt{o1});
+  \item Design 2: two LT1013 stages, each $R_f = 9.1$\,k$\Omega$, $R_g = 1$\,k$\Omega$ (output \texttt{o2});
+  \item Design 3: one LT1028 stage, $R_f = 100$\,k$\Omega$, $R_g = 1$\,k$\Omega$ (output \texttt{o3}).
+\end{itemize}
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item \textbf{Part A (GBW).} Calculate the gain and the $-3$\,dB frequency of every design. Run the \texttt{.ac} analysis
+        and measure them. From design 1, deduce the real GBW of the LT1013 model.
+  \item \textbf{Part B (slew rate).} Calculate the full-power bandwidth of the LT1013 and of the LT1028 for $V_p = 5$\,V.
+  \item \textbf{Part C (distortion).} With an input of 49.5\,mV at 20\,kHz (5\,V peak at the output if the gain were
+        ideal), run the transient analysis and read the amplitude $H_1$ and the THD of the three outputs from \texttt{.four}.
+        Repeat at 1\,kHz and 10\,kHz. Which design meets the specification?
+\end{enumerate}}
+\circuitfig{adv03}{Circuit of Advanced Exercise 4.A3: three candidate 40\,dB microphone preamplifiers}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item U1--U3: \texttt{LT1013}; U4: \texttt{LT1028}; supplies $V_P = +15$\,V, $V_N = -15$\,V.
+  \item $R_{f1} = R_{f4} = 100$\,k$\Omega$, $R_{f2} = R_{f3} = 9.1$\,k$\Omega$, all $R_g = 1$\,k$\Omega$.
+  \item VIN: \texttt{SINE(0 \{A\} \{F\}) AC 1} with \texttt{.param A=49.5m F=20k}.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{10}
+\begin{solution}
+Gains: designs 1 and 3: $1+100/1 = 101$ (40.1\,dB); design 2: $(1+9.1/1)^2 = 10.1^2 = 102$ (40.2\,dB).
+
+Part A ($\mathrm{GBW}_{1013} = 0.7$\,MHz, $\mathrm{GBW}_{1028} = 75$\,MHz):
+design 1: $f_H = 0.7\,\text{MHz}/101 = 6.9$\,kHz, far below 20\,kHz: the preamplifier cuts the treble (``dull'' sound);
+design 2: each stage $0.7\,\text{MHz}/10.1 = 69$\,kHz, overall $69\cdot0.644 = 45$\,kHz, which covers the audio band;
+design 3: $75\,\text{MHz}/101 = 743$\,kHz.
+
+Part B: LT1013: $f_{\max} = 0.4\,\text{V}/\mu\text{s}/(2\pi\cdot5\,\text{V}) = 12.7$\,kHz;
+LT1028: $15/(2\pi\cdot5) = 477$\,kHz.
+
+Part C at 20\,kHz: design 1 has only $\approx 101/\sqrt{1+(20/6.9)^2} \approx 33$ of gain, so $V_p \approx 1.6$\,V (small slope,
+little distortion but wrong amplitude). Design 2 has almost the full gain ($V_p \approx 4.7$\,V), but needs
+$2\pi\cdot20\,\text{kHz}\cdot4.7\,\text{V} = 0.59\,\text{V}/\mu\text{s} > 0.4\,\text{V}/\mu$s: the second stage slews, the sine
+becomes a triangle and the THD rises to several percent (harsh sound). Design 3 reproduces 5\,V cleanly.
+At 1\,kHz all designs are correct; at 10\,kHz design 2 is still below $f_{\max}$.
+Conclusion: splitting the gain fixes the GBW problem but not the slew-rate problem; only the faster op-amp (or a
+lower output level) meets the full specification.
+\todo{insert LTspice values: G1--G3, fH1--fH3, and H1/THD of o1, o2, o3 at 1, 10 and 20 kHz}
+\end{solution}
+
+\subsubsection*{Simulation}
+The schematic holds two blocks of directives. For Parts A--B the \texttt{.ac} block is active. For Part C, right-click
+the \texttt{.ac} block and set it to \emph{Comment}, then set the \texttt{.tran} block to \emph{SPICE directive}.
+\begin{spice}
+.param A=49.5m F=20k
+.ac dec 50 10 10Meg
+.meas AC G1 FIND mag(V(o1)) AT=1k
+.meas AC fH1 WHEN mag(V(o1))=G1/sqrt(2) FALL=1
+.meas AC G2 FIND mag(V(o2)) AT=1k
+.meas AC fH2 WHEN mag(V(o2))=G2/sqrt(2) FALL=1
+.meas AC G3 FIND mag(V(o3)) AT=1k
+.meas AC fH3 WHEN mag(V(o3))=G3/sqrt(2) FALL=1
+; Part C:
+; .tran 0 1m 0 20n
+; .options plotwinsize=0
+; .four 20k 9 V(o1) V(o2) V(o3)
+\end{spice}
+\begin{tipbox}
+For 1\,kHz and 10\,kHz change both \texttt{F} and the first number of \texttt{.four}, and lengthen the run so that it
+contains at least five periods (e.g. \texttt{.tran 0 6m 0 50n} at 1\,kHz). To measure the slew rate directly, zoom into
+the triangle of \texttt{V(o2)} and drag a cursor pair along one edge: the window shows the slope.
+\end{tipbox}
+\simfig{adv03_sim}{Bode plots of the three designs and the 20\,kHz output waveforms (Advanced Exercise 4.A3)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 4.A3}
+\cmprow{$f_H$ design 1 (LT1013, 1 stage)}{kHz}{6.9}{\todo{LTspice}}{}
+\cmprow{$f_H$ design 2 (LT1013, 2 stages)}{kHz}{45}{\todo{LTspice}}{}
+\cmprow{$f_H$ design 3 (LT1028)}{kHz}{743}{\todo{LTspice}}{}
+\cmprow{$f_{\max}$ LT1013 at 5\,V}{kHz}{12.7}{\todo{LTspice}}{}
+\cmprow{THD design 2 / design 3 at 20\,kHz}{\%}{high / $<1$}{\todo{LTspice}}{}
+\end{comparison}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item Why does design 2 pass the \texttt{.ac} test but fail the \texttt{.four} test? What does this tell you about
+        relying on an AC analysis alone?
+  \item Without changing the op-amp, how much must the maximum output level be reduced so that design 2 is free of
+        slew-rate distortion at 20\,kHz?
+  \item The LT1028 is specified as stable only for a gain of $-1$ or more (noise gain $\ge 2$). Why is it acceptable in this circuit, but not as a voltage follower?
+\end{enumerate}
+\answerspace{6}
+\begin{solution}
+\begin{enumerate}[itemsep=2pt]
+  \item \texttt{.ac} is a small-signal (linearised) analysis: it never sees the output voltage swing, so it cannot show
+        slew-rate limiting. Large-signal behaviour must always be checked in the time domain.
+  \item $V_p \le \mathrm{SR}/(2\pi f) = 0.4\,\text{V}/\mu\text{s}/(2\pi\cdot20\,\text{kHz}) = 3.2$\,V.
+  \item The stability requirement concerns the noise gain $1+R_f/R_g$. Here it is 101, far above 2. A follower has a noise
+        gain of 1, where the LT1028 can oscillate; the unity-gain-stable LT1128 must be used instead.
+\end{enumerate}
+\end{solution}

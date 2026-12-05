@@ -1,26 +1,83 @@
-% Lab 6 -- Advanced Exercise 1  |  Nguyễn Huỳnh Hữu Đức – 2510290
-\advexercise{Multi-block Power Supply with Load Switch}{\texttt{.tran}, \texttt{.meas}}
+% Lab 6 -- Advanced Exercise 1  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project A
+% Netlist (Lab6/Adv01.asc): sensor of Ex01 with VTEMP temp 0 {TC} ; VTRI tri 0 PULSE(3 4 0 0.5m 0.5m 1n 1m)
+%   U1 LT1013 (+vs, -tri, v12, 0, out) ; power stage of Ex04 driven by out
+% ngspice cross-check: duty = 9.0 / 55.5 / 93.5 % at 35 / 45 / 55 C
+\advexercise{Proportional Fan Control with PWM}{\texttt{.step param}, \texttt{.tran}, \texttt{.meas AVG}}
 
 \subsubsection*{Objective}
-\todo{State the objective and why it is more challenging than the main exercises.}
+An ON/OFF fan is noisy and wastes energy: it runs at full speed even when a little air would be enough. Computer fans
+and modern chargers instead vary the fan speed with \emph{pulse-width modulation} (PWM). In this exercise the Schmitt trigger
+of Project~A is replaced by a PWM comparator whose duty cycle rises continuously with the temperature.
+
+\begin{knowledge}{Pulse-width modulation (PWM)}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item A comparator compares a slowly varying control voltage $V_S$ with a triangle $V_{TRI}$ that swings between $V_{min}$ and
+        $V_{max}$. The output is high while $V_S > V_{TRI}$, so the duty cycle is
+        \[ D = \frac{V_S - V_{min}}{V_{max}-V_{min}}\qquad (0 \le D \le 1). \]
+  \item The MOSFET switches the full supply on and off; the motor and its inductance average the pulses. Average voltage
+        $D\cdot V_{CC}$, average power $\approx D\cdot V_{CC}^2/R$ when $L/R \ll T_{PWM}$. The transistor itself dissipates almost
+        nothing because it is either fully ON or fully OFF.
+  \item In a complete circuit the triangle comes from an op-amp oscillator such as the relaxation oscillator of Lab~4
+        (Advanced Exercise~4.A2); here an ideal \texttt{PULSE} source with equal rise and fall times is used.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Pulse-width_modulation}{Pulse-width modulation}}
+\end{knowledge}
 
 \subsubsection*{Task}
-\task{\todo{Problem statement.}}
-\circuitfig{adv01}{Circuit of Advanced Exercise 6.A1}
+\task{The 1\,kHz triangle swings from 3\,V to 4\,V. Calculate $V_S$, the duty cycle and the average fan power at 35, 40, 45, 50
+and 55\,$^\circ$C (full power $12^2/24 = 6$\,W). Simulate with \texttt{.step param TC} and plot the duty cycle against the temperature.}
+\circuitfig{adv01}{Circuit of Advanced Exercise 6.A1: PWM fan control}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Sensor as in Exercise~6.1 with \texttt{VTEMP} = \texttt{\{TC\}}; \texttt{VTRI}: \texttt{PULSE(3 4 0 0.5m 0.5m 1n 1m)}.
+  \item U1: \texttt{LT1013} comparator; power stage as in Exercise~6.4 (flyback diode fitted).
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{7}
+\begin{solution}
+$V_S = 5.1\cdot10/(10+R_{NTC})$: 35\,$^\circ$C: 3.09\,V, $D = 9$\,\%, 0.5\,W; 40\,$^\circ$C: 3.33\,V, 33\,\%, 2.0\,W;
+45\,$^\circ$C: 3.55\,V, 55\,\%, 3.3\,W; 50\,$^\circ$C: 3.75\,V, 75\,\%, 4.5\,W; 55\,$^\circ$C: 3.93\,V, 93\,\%, 5.6\,W.
+Below 33\,$^\circ$C the fan is off; above 57\,$^\circ$C ($V_S > 4$\,V) it runs continuously.
+\todo{insert the LTspice values of duty and Ifan for every TC}
+\end{solution}
 
 \subsubsection*{Simulation}
 \begin{spice}
-.tran 0 100m 0 10u
-.meas TRAN Vout AVG V(out) FROM=60m TO=100m
+.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))
+.model DZ5V1 D(BV=5.1 IBV=5m)
+.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.param TC=45
+.step param TC list 35 40 45 50 55
+.tran 0 20m 0 1u
+.meas TRAN Vs FIND V(vs) AT=10m
+.meas TRAN duty AVG V(out)>6 FROM 10m TO 20m
+.meas TRAN Ifan AVG I(RFAN) FROM 10m TO 20m
+.meas TRAN Pfan AVG I(RFAN)*I(RFAN)*24 FROM 10m TO 20m
 \end{spice}
-\simfig{adv01_sim}{Simulation result of Advanced Exercise 6.A1}
+\simfig{adv01_sim}{PWM output and fan current at several temperatures (Advanced Exercise 6.A1)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 6.A1}
+\cmprow{Duty cycle at 35\,$^\circ$C}{\%}{9}{\todo{LTspice}}{}
+\cmprow{Duty cycle at 45\,$^\circ$C}{\%}{55}{\todo{LTspice}}{}
+\cmprow{Duty cycle at 55\,$^\circ$C}{\%}{93}{\todo{LTspice}}{}
+\cmprow{Fan power at 45\,$^\circ$C}{W}{3.3}{\todo{LTspice}}{}
+\end{comparison}
 
 \subsubsection*{Questions}
 \begin{enumerate}[itemsep=2pt]
-  \item \todo{Question 1}
-  \item \todo{Question 2}
+  \item Why are real fan PWM frequencies chosen above 20\,kHz? Could the LT1013 work at 25\,kHz? (Use its slew rate.)
+  \item A PWM fan has no hysteresis. Why does it not chatter like the comparator of Exercise~6.2?
 \end{enumerate}
-\answerspace{6}
+\answerspace{5}
 \begin{solution}
-\todo{Expected results and discussion.}
+\begin{enumerate}[itemsep=2pt]
+  \item Below 20\,kHz the motor windings whine audibly. At 25\,kHz the period is 40\,$\mu$s, while one LT1013 edge (0 to 11\,V at
+        0.4\,V/$\mu$s) already lasts about 27\,$\mu$s: the output could not reach the rails. A real comparator or a fan
+        controller IC is needed.
+  \item The output switches twice per triangle period by design. Noise only moves each edge a little in time (a small
+        duty-cycle jitter); it cannot produce extra edges as long as the triangle slope is much larger than the noise slope.
+\end{enumerate}
 \end{solution}

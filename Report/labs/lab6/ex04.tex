@@ -1,32 +1,78 @@
-% Lab 6 -- Exercise 4  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.4  |  Status: Keep
-\exercise{Diode Circuit II}{Keep}{Ch.7 Ex.4}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 6 -- Exercise 4  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project A, block 4  |  Status: Replace (new)
+% Netlist (Lab6/Ex04.asc): VCC v12 0 12 ; VDRV drv 0 PULSE(0 11 1m 1u 1u 4m 10m)
+%   RG drv g 100 ; M1 d g 0 0 SW ; RFAN v12 f1 24 ; LFAN f1 d 1m ; DFLY d k 1N5819 ; RFLY v12 k {RF}
+%   RBL drv bl 47k ; QL led_k bl 0 QLAB ; DLED led_a led_k QTLP690C ; RLED v12 led_a 1k
+% ngspice cross-check: Ifan = 0.505 A (incl. LED), VDS(on) = 0.111 V, VCEsat = 0.116 V,
+%   Vpk = 12.37 V with the diode, 9.3 kV without (no breakdown in the level-1 model)
+\exercise{Power Stage: MOSFET Fan Driver and LED Indicator}{Replace}{New -- Mini Project A, block 4}
+\statusreason{New exercise of Mini Project~A. It reuses the MOSFET switch of Lab~5 (Exercises~5.8--5.9) and the BJT switch of Lab~3 in one power stage.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.4).}}
+\task{The op-amp cannot supply the 0.5\,A of a 12\,V fan. An N-MOSFET switches the fan (modelled as $R = 24\,\Omega$ in series
+with $L = 1$\,mH) and a BJT switches an indicator LED. The Schmitt-trigger output is replaced by the pulse source
+\texttt{VDRV} (0/11\,V). $R_F = 1$\,m$\Omega$ means the flyback diode is fitted, $R_F = 1$\,G$\Omega$ means it is missing.
+Calculate the fan current, $R_{DS(on)}$, $V_{DS(on)}$, the LED current and the base current, and check that the BJT is saturated.
+Simulate both cases and compare the drain voltage peak when the fan is switched off.}
+
+\photofig{fan_80mm.jpg}{A 12\,V brushless cooling fan, the load of Mini Project~A}{source: Wikimedia Commons, see credits}
+
+\begin{knowledge}{Switching inductive loads and driving LEDs}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item A motor winding is an inductance: its current cannot change instantly, $v_L = L\,di/dt$. When the MOSFET turns off,
+        the inductance forces its current on and the drain voltage jumps until something conducts: without protection the
+        MOSFET breaks down (avalanche) and may be destroyed.
+  \item A \textbf{flyback (freewheeling) diode} across the load gives the current a path: the drain is clamped to
+        $V_{CC}+V_F$, and the current decays in the loop $L$--$R$--diode with $\tau = L/R$. A Schottky diode (1N5819) has a low $V_F$.
+  \item MOSFET in the ohmic region (level-1 model, $W = L$): $R_{DS(on)} \approx \dfrac{1}{K_P\,(V_{GS}-V_{th})}$.
+  \item \textbf{BJT as a switch}: it is saturated when $\beta I_B > I_C$; design with an overdrive factor of 2 or more.
+        LED current: $I_C = (V_{CC}-V_F-V_{CE(sat)})/R_{LED}$.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Flyback_diode}{Flyback diode}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex04}{Circuit of Exercise 6.4}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex04}{Circuit of Exercise 6.4: MOSFET fan driver with flyback diode and BJT LED indicator}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item M1: \texttt{.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)}, $L = W = 1\,\mu$m (Lab~5); $R_G = 100\,\Omega$.
+  \item Fan: $R_{FAN} = 24\,\Omega$, $L_{FAN} = 1$\,mH; DFLY: \texttt{1N5819} with $R_{FLY} = $ \texttt{\{RF\}}.
+  \item QL: \texttt{.model QLAB NPN(IS=1e-16 BF=100 BR=1)} (Lab~3), $R_{BL} = 47$\,k$\Omega$; LED \texttt{QTLP690C}, $R_{LED} = 1$\,k$\Omega$.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
-\answerspace{8}
+\answerspace{10}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+$R_{DS(on)} = 1/(0.5\cdot(11-2)) = 0.22\,\Omega$; $I_{FAN} = 12/(24+0.22) = 0.495$\,A; $V_{DS(on)} = 0.495\cdot0.22 = 0.11$\,V;
+fan power $\approx 5.9$\,W.
+LED: $V_F \approx 1.85$\,V at 10\,mA, $I_C = (12-1.85-0.1)/1\,\text{k} \approx 10$\,mA. $I_B = (11-0.7)/47\,\text{k} = 0.22$\,mA,
+$\beta I_B = 22\,\text{mA} > 10$\,mA: saturated with an overdrive of 2.2.
+With the diode the drain peak is $12 + V_F \approx 12.4$\,V. Without the diode the current (0.5\,A) must fall to zero in about
+the 1\,$\mu$s switching time: $v_L \approx 1\,\text{mH}\cdot0.5\,\text{A}/1\,\mu\text{s} = 500$\,V, far above the rating of any small MOSFET.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.param RF=1m
+.step param RF list 1m 1G
+.tran 0 10m 0 50n
+.meas TRAN Ifan AVG I(RFAN) FROM 3m TO 5m
+.meas TRAN VDSon AVG V(d) FROM 3m TO 5m
+.meas TRAN Vpk MAX V(d) FROM 4.9m TO 6m
+.meas TRAN Iled AVG I(RLED) FROM 3m TO 5m
+.meas TRAN VCEsat AVG V(led_k) FROM 3m TO 5m
 \end{spice}
-\simfig{ex04_sim}{Simulation result of Exercise 6.4}
+\simfig{ex04_sim}{Drain voltage and fan current with and without the flyback diode (Exercise 6.4)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.4}
-\cmprow{$V_o$}{V}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.4}
+\cmprow{Fan current $I_{FAN}$}{A}{0.495}{\todo{LTspice}}{}
+\cmprow{$V_{DS(on)}$}{V}{0.11}{\todo{LTspice}}{}
+\cmprow{LED current}{mA}{10}{\todo{LTspice}}{}
+\cmprow{Drain peak with diode}{V}{12.4}{\todo{LTspice}}{}
+\cmprow{Drain peak without diode}{V}{$\gg 100$}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
 \begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
+The level-1 MOSFET model has no breakdown voltage, so without the diode the simulation shows a peak of several kilovolts.
+A real MOSFET would avalanche at its $V_{(BR)DSS}$ (e.g. 60\,V) and absorb the energy $\tfrac12 LI^2 = 125\,\mu$J at every turn-off.
 \end{solution}

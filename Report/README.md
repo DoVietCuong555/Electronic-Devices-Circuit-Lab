@@ -1,4 +1,4 @@
-# CO2037 – Dự án 3: Tài liệu thực hành LTspice (skeleton)
+# CO2103 – Dự án 3: Tài liệu thực hành LTspice (skeleton)
 
 Bộ khung LaTeX cho **toàn bộ sản phẩm** của Dự án 3, dựng theo mẫu `Lab1`–`Lab4` của nhóm (XeLaTeX + latexmk, mỗi bài một file, ô dán ảnh tự hiện khi chưa có ảnh).
 

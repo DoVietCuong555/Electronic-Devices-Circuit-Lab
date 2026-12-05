@@ -1,33 +1,64 @@
-% Lab 6 -- Exercise 2  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.2  |  Status: Keep
-\exercise{Branch Currents}{Keep}{Ch.7 Ex.2}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 6 -- Exercise 2  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project A, block 2  |  Status: Replace (new)
+% Netlist (Lab6/Ex02.asc): sensor of Ex01 ; VTEMP tr 0 PWL(0 40 50m 48) ; VNOISE temp tr SINE(0 0.3 1k)
+%   RR1 vref vr 10k ; RR2 vr 0 22k ; U1 LT1013 (+vs, -vr, V+ v12, V- 0, out)
+% ngspice cross-check (LT1013 macro): Vr = 3.511 V, first switching at 43.9 C, 3 rising edges between 24 and 25 ms
+\exercise{Comparator without Hysteresis: Chattering}{Replace}{New -- Mini Project A, block 2}
+\statusreason{New exercise of Mini Project~A. It shows why the simple comparator is not acceptable and motivates the Schmitt trigger of Exercise~6.3.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.2).}}
+\task{The first idea is to switch the fan with a plain comparator: U1 compares $V_S$ with a fixed threshold $V_R$ made by a
+divider from $V_{REF}$. The temperature rises slowly from 40 to 48\,$^\circ$C in 50\,ms (time is compressed to keep the
+simulation short), and $\pm0.3\,^\circ$C of 1\,kHz interference is added, as a long sensor cable would pick up.
+Calculate $V_R$ and the switching temperature, estimate the noise amplitude at $V_S$, then simulate and count how many
+times the output switches.}
+
+\begin{knowledge}{Op-amp as a comparator, and why noise causes chattering}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Without feedback an op-amp is a comparator: $V_{OUT} = V_{OH}$ when $V_+ > V_-$ and $V_{OUT} = V_{OL}$ when
+        $V_+ < V_-$. The huge open-loop gain makes the transition region only microvolts wide.
+  \item When a slowly changing signal crosses the threshold, any noise larger than this region makes it cross
+        \emph{several} times. The output then switches back and forth (\emph{chattering}). A relay or a fan motor would be
+        switched dozens of times, which wears the contacts and produces electrical interference.
+  \item Noise referred to the sensor: $\Delta V_S \approx \dfrac{dV_S}{dT}\,\Delta T$.
+  \item The LT1013 is not a fast comparator: its slew rate (0.4\,V/$\mu$s) makes every edge last about 25\,$\mu$s.
+        This is acceptable for a fan.
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Comparator}{Comparator}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex02}{Circuit of Exercise 6.2}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex02}{Circuit of Exercise 6.2: comparator without hysteresis}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Sensor as in Exercise~6.1. \texttt{VTEMP}: \texttt{PWL(0 40 50m 48)}, \texttt{VNOISE}: \texttt{SINE(0 0.3 1k)} in series.
+  \item $R_{R1} = 10$\,k$\Omega$, $R_{R2} = 22$\,k$\Omega$; U1: \texttt{LT1013}, supplied from 12\,V and ground.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
 \answerspace{8}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+$V_R = 5.1\cdot22/(10+22) = 3.506$\,V. Switching when $V_S = V_R$:
+$R_{NTC} = 10\text{k}\,(5.1/3.506-1) = 4.55$\,k$\Omega$, so
+$1/T = 1/298.15 + \ln(0.455)/3950 = 3.1544\cdot10^{-3}$, $T = 317.0$\,K $= 43.9\,^\circ$C.
+Noise at $V_S$: $44\,\text{mV}/^\circ\text{C}\cdot0.3\,^\circ\text{C} \approx \pm13$\,mV. The temperature ramp is 0.16\,$^\circ$C/ms, so the
+signal stays inside the noise band ($\pm0.3\,^\circ$C) for about $0.6/0.16 \approx 3.7$\,ms, i.e. three to four noise periods:
+the output should switch three to four times instead of once.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))
+.model DZ5V1 D(BV=5.1 IBV=5m)
+.tran 0 50m 0 5u
+.meas TRAN Vr FIND V(vr) AT=1m
+.meas TRAN time_first WHEN V(out)=6 RISE=1
+.meas TRAN time_last WHEN V(out)=6 RISE=LAST
+.meas TRAN Temp_first FIND V(temp) WHEN V(out)=6 RISE=1
 \end{spice}
-\simfig{ex02_sim}{Simulation result of Exercise 6.2}
+\simfig{ex02_sim}{Temperature, sensor voltage and chattering comparator output (Exercise 6.2)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.2}
-\cmprow{$I_1$}{mA}{}{}{}
-\cmprow{$I_2$}{mA}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.2}
+\cmprow{Threshold $V_R$}{V}{3.506}{\todo{LTspice}}{}
+\cmprow{Switching temperature}{$^\circ$C}{43.9}{\todo{LTspice}}{}
+\cmprow{Number of rising edges}{--}{3--4}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
-\begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
-\end{solution}

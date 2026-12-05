@@ -1,33 +1,64 @@
-% Lab 6 -- Exercise 8  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Original: Ch.7 Ex.8  |  Status: Keep
-\exercise{BJT with Zener Reference}{Keep}{Ch.7 Ex.8}
-\statusreason{Only the tool changes (PSpice for TI $\rightarrow$ LTspice); circuit and values unchanged.}
+% Lab 6 -- Exercise 8  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project B, block 3  |  Status: Replace (new)
+% Netlist (Lab6/Ex08.asc): VIN in 0 1 ; VCCA v12 0 12 ; R1 in n1 100k ; BPD1 n1 0 I=Ipd(I(VLED)) ; C1 n1 o1 1n
+%   U1 LT1013 (+0, -n1, v12, 0, out o1) ; R3 v12 la 1k ; DLED la lc LEDIR ; VLED lc o1 0
+% ngspice cross-check: at Vin = 2.18 V: IF = 4.956 mA, V(n1) = -5 uV, V(o1) = 5.45 V ; at Vin = 1 V: IF = 2.124 mA
+\exercise{Servo Loop on the Input Side}{Replace}{New -- Mini Project B, block 3}
+\statusreason{New exercise of Mini Project~B: the op-amp feedback loop that linearises the optocoupler.}
 
-\task{\todo{Problem statement: what is given and what must be found (see Ch.7 Ex.8).}}
+\task{U1 drives the LED (through $R_3$, from its output) so that the photodiode PD1 removes from node \texttt{n1} exactly the
+current that flows in through $R_1$. Sweep $V_{IN}$ from 0 to 2.2\,V. Calculate $I_{PD1}$ and the LED current $I_F$ needed
+at $V_{IN} = 1$\,V and 2.182\,V (full scale), and the output voltage of U1. Show that $I_{PD1}$ is a straight line of $V_{IN}$
+although $I_F$ is not.}
+
+\begin{knowledge}{Linearising a non-linear element with feedback}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item With negative feedback an op-amp makes its two inputs equal. Here $V_+ = 0$, so node \texttt{n1} is a virtual
+        ground and KCL at \texttt{n1} gives
+        \[ \frac{V_{IN}}{R_1} = I_{PD1}\qquad\Longrightarrow\qquad I_{PD1} = \frac{V_{IN}}{R_1}, \]
+        whatever the CTR is. The op-amp automatically finds the LED current $I_F$ that produces this photocurrent.
+  \item The non-linear element (LED + optical path) is \emph{inside} the loop; only the feedback element (PD1) and $R_1$
+        set the result. The same idea makes the op-amp circuits of Lab~4 independent of the op-amp's gain.
+  \item Loop direction: if \texttt{n1} rises, the output falls, the LED current $(V_{CC}-V_F-V_{O1})/R_3$ rises and PD1 pulls
+        \texttt{n1} down again (negative feedback). $C_1$ between output and \texttt{n1} turns U1 into an integrator and keeps the loop stable.
+\end{itemize}
+\further{\href{https://docs.broadcom.com/doc/AV00-0291EN}{Broadcom: Analog isolation using linearity optocouplers HCNR201/200}}
+\end{knowledge}
 
 \subsubsection*{Circuit}
-\circuitfig{ex08}{Circuit of Exercise 6.8}
-\components{\todo{List every component value and model, e.g. R1 = 1\,k$\Omega$, D1: 1N4148.}}
+\circuitfig{ex08}{Circuit of Exercise 6.8: servo amplifier, LED and feedback photodiode PD1}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $R_1 = 100$\,k$\Omega$, $C_1 = 1$\,nF, $R_3 = 1$\,k$\Omega$, U1: \texttt{LT1013}, $V_{CCA} = 12$\,V.
+  \item LED, \texttt{VLED} and PD1 (\texttt{BPD1}) as in Exercise~6.7.
+\end{itemize}}
 
 \subsubsection*{Theoretical Calculation}
-\answerspace{8}
+\answerspace{9}
 \begin{solution}
-\todo{Worked solution with formulas and steps.}
+Full scale: $I_{PD1} = 2.182/100\,\text{k} = 21.8\,\mu$A. From $I_{PD} = 5\,\mu\text{A}\cdot(I_F/1\,\text{mA})^{0.92}$:
+$(I_F/1\,\text{mA})^{0.92} = 4.36$ $\Rightarrow$ $I_F = 4.96$\,mA. At 1\,V: $I_{PD1} = 10\,\mu$A, $I_F = 2^{1/0.92} = 2.12$\,mA.
+The LED current is not proportional to $V_{IN}$ (2.12\,mA $\times$ 2.18 $\ne$ 4.96\,mA), but the photocurrent is.
+Output of U1 at full scale: $V_{O1} = 12 - V_F - I_F R_3 \approx 12-1.6-4.96 = 5.4$\,V; \texttt{n1} stays at about 0\,V.
 \end{solution}
 
 \subsubsection*{Simulation}
-\todo{Describe the LTspice setup: sources, analysis, what to plot or measure.}
 \begin{spice}
-; TODO: replace with the directives of this exercise
-.op
+.model LEDIR D(Is=1e-20 N=1.5 Rs=2 Cjo=20p)
+.param K1=0.005 TCK=-0.003 TA=25 AG=1 K3=1
+.func Ipd(i)=K1*AG*(1+TCK*(TA-25))*i*pwr((abs(i)+1u)/1m,-0.08)
+.dc VIN 0 2.2 0.01
+.meas DC Ipd_FS FIND I(BPD1) AT=2.182
+.meas DC IF_FS FIND I(VLED) AT=2.182
+.meas DC Ipd_1V FIND I(BPD1) AT=1
+.meas DC IF_1V FIND I(VLED) AT=1
+.meas DC Vn1 FIND V(n1) AT=2.182
 \end{spice}
-\simfig{ex08_sim}{Simulation result of Exercise 6.8}
+\simfig{ex08_sim}{Photocurrent $I_{PD1}$ (linear) and LED current $I_F$ (non-linear) versus $V_{IN}$ (Exercise 6.8)}
 
 \subsubsection*{Theory vs. Simulation}
-\begin{comparison}{Theory vs. simulation, Exercise 6.8}
-\cmprow{$V_o$}{V}{}{}{}
-\cmprow{$I_L$}{mA}{}{}{}
+\begin{comparison}[3]{Theory vs. simulation, Exercise 6.8}
+\cmprow{$I_{PD1}$ at full scale}{$\mu$A}{21.8}{\todo{LTspice}}{}
+\cmprow{$I_F$ at full scale}{mA}{4.96}{\todo{LTspice}}{}
+\cmprow{$I_F$ at $V_{IN} = 1$\,V}{mA}{2.12}{\todo{LTspice}}{}
+\cmprow{$V(n1)$ at full scale}{mV}{$\approx 0$}{\todo{LTspice}}{}
 \end{comparison}
-\answerspace{3}
-\begin{solution}
-\todo{Explain the deviations (device model, assumptions such as $V_D = 0.7$\,V, $\beta$, ...).}
-\end{solution}

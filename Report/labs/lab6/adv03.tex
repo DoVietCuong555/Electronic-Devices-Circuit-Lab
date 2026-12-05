@@ -1,0 +1,95 @@
+% Lab 6 -- Advanced Exercise 3  |  Nguyễn Huỳnh Hữu Đức – 2510290  |  Mini Project A
+% Netlist (Lab6/Adv03.asc): Ex03 circuit (VTEMP = 30) with BNTC I=V(vref,vs)/if(MODE==1,1G,if(MODE==2,1,Rntc(V(temp))))
+%   RW1 vref vhi 3k ; RW2 vhi vlo 43k ; RW3 vlo 0 5.1k ; U2 LT1013 (+vlo, -vs -> flo) ; U3 LT1013 (+vs, -vhi -> fhi)
+%   DF1 flo fault ; DF2 fhi fault ; RF fault 0 10k ; DG1 out gor ; DG2 fault gor ; RGP gor 0 100k ; RG gor g 100 ; M1 + fan + DFLY
+%   RBA fault ba 47k ; QA al_k ba 0 ; DALM al_a al_k QTLP690C ; RALM v12 al_a 1k
+% ngspice cross-check: MODE 0: Vs = 2.82 V, fault = 0, fan off; MODE 1: Vs = 0, fault = 10.2 V, gate 9.8 V, fan on;
+%   MODE 2: Vs = 5.10 V, fault = 10.2 V, fan on
+\advexercise{Fail-Safe Fan: Detecting an Open or Shorted Sensor}{Window comparator, \texttt{.step param}, \texttt{if()}, \texttt{.op}}
+
+\subsubsection*{Objective}
+What does the fan of Project~A do if the NTC wire breaks? $V_S$ drops to 0\,V, the controller ``sees'' a very cold
+temperature and the fan never starts: the power supply overheats. Safety-related products must be \emph{fail-safe}: every
+detectable fault must lead to the safe state. Here a window comparator watches $V_S$; outside the plausible range it
+forces the fan ON and lights an alarm LED.
+
+\begin{knowledge}{Window comparator and fail-safe design}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item A \textbf{window comparator} uses two comparators: one output goes high when the signal is below $V_{LO}$, the other
+        when it is above $V_{HI}$. Two diodes combine them into one FAULT signal (diode OR, Lab~2).
+  \item The window is chosen so that every \emph{physically possible} temperature lies inside it, while the two typical
+        faults lie outside: NTC open $\Rightarrow V_S \approx 0$; NTC shorted $\Rightarrow V_S \approx V_{REF}$.
+  \item The safe state of a cooling fan is ON. A second diode OR adds FAULT to the gate drive, so either the Schmitt
+        trigger \emph{or} a fault switches the MOSFET on.
+  \item In LTspice the fault is injected with \texttt{if()}: \texttt{MODE = 1} replaces the NTC by 1\,G$\Omega$ (open),
+        \texttt{MODE = 2} by 1\,$\Omega$ (short).
+\end{itemize}
+\further{\href{https://en.wikipedia.org/wiki/Fail-safe}{Fail-safe} \textbullet\ \href{https://en.wikipedia.org/wiki/Comparator}{Comparator (window comparator)}}
+\end{knowledge}
+
+\subsubsection*{Task}
+\task{The resistor chain $R_{W1} = 3$\,k$\Omega$, $R_{W2} = 43$\,k$\Omega$, $R_{W3} = 5.1$\,k$\Omega$ from $V_{REF}$ sets $V_{HI}$ and $V_{LO}$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+  \item Calculate $V_{HI}$, $V_{LO}$ and the temperature range that is accepted as valid.
+  \item For the three cases normal (30\,$^\circ$C), NTC open and NTC shorted, predict $V_S$, FAULT, the gate voltage and whether the fan and the alarm LED are on.
+  \item Simulate the three cases with \texttt{.step param MODE 0 2 1}.
+\end{enumerate}}
+\circuitfig{adv03}{Circuit of Advanced Exercise 6.A3: fail-safe fan with window comparator}
+\components{
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Project~A blocks as in Exercises~6.1, 6.3, 6.4; U2, U3: \texttt{LT1013}; DF1, DF2, DG1, DG2: \texttt{1N4148}; $R_F = 10$\,k$\Omega$, $R_{GP} = 100$\,k$\Omega$.
+  \item Alarm: $R_{BA} = 47$\,k$\Omega$, QA \texttt{QLAB}, LED \texttt{QTLP690C}, $R_{ALM} = 1$\,k$\Omega$.
+  \item NTC: \texttt{I=V(vref,vs)/if(MODE==1,1G,if(MODE==2,1,Rntc(V(temp))))}.
+\end{itemize}}
+
+\subsubsection*{Theoretical Calculation}
+\answerspace{9}
+\begin{solution}
+(a) $V_{HI} = 5.1\cdot48.1/51.1 = 4.80$\,V, $V_{LO} = 5.1\cdot5.1/51.1 = 0.509$\,V.
+$V_S = 4.80$\,V $\Rightarrow R_{NTC} = 625\,\Omega \Rightarrow T = 104\,^\circ$C; $V_S = 0.509$\,V $\Rightarrow R_{NTC} = 90.2$\,k$\Omega \Rightarrow T = -17\,^\circ$C.
+Valid range $-17$ to $104\,^\circ$C, which covers every real operating condition.
+
+(b) Normal, 30\,$^\circ$C: $R_{NTC} = 8.04$\,k$\Omega$, $V_S = 2.83$\,V, inside the window and below $V_L$: FAULT = 0, fan off, alarm off.
+Open: $V_S \approx 0 < V_{LO}$: U2 high ($\approx 10.8$\,V), FAULT $\approx 10.8 - 0.6 = 10.2$\,V, gate $\approx 9.6$\,V: fan ON, alarm ON.
+Short: $V_S \approx 5.1\,\text{V} > V_{HI}$: U3 high, FAULT $\approx 10.2$\,V; the Schmitt trigger is also high: fan ON, alarm ON.
+\end{solution}
+
+\subsubsection*{Simulation}
+\begin{spice}
+.func Rntc(t)=10k*exp(3950*(1/(t+273.15)-1/298.15))
+.model DZ5V1 D(BV=5.1 IBV=5m)
+.model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)
+.model QLAB NPN(IS=1e-16 BF=100 BR=1)
+.param MODE=0
+.step param MODE 0 2 1
+.op
+.meas OP Vs FIND V(vs)
+.meas OP Vfault FIND V(fault)
+.meas OP Vgate FIND V(g)
+.meas OP Ifan FIND I(RFAN)
+.meas OP Ialarm FIND I(RALM)
+\end{spice}
+\simfig{adv03_sim}{Sensor voltage, FAULT and fan current for the normal, open and shorted NTC (Advanced Exercise 6.A3)}
+
+\subsubsection*{Theory vs. Simulation}
+\begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 6.A3}
+\cmprow{$V_S$ normal / open / short}{V}{2.83 / 0 / 5.1}{\todo{LTspice}}{}
+\cmprow{FAULT normal / open / short}{V}{0 / 10.2 / 10.2}{\todo{LTspice}}{}
+\cmprow{Fan current normal / open / short}{A}{0 / 0.5 / 0.5}{\todo{LTspice}}{}
+\cmprow{Alarm LED normal / open / short}{mA}{0 / 10 / 10}{\todo{LTspice}}{}
+\end{comparison}
+
+\subsubsection*{Questions}
+\begin{enumerate}[itemsep=2pt]
+  \item Which fault of the protection circuit itself would still leave the fan off? How could it be detected?
+  \item Why is the MOSFET gate pulled down by $R_{GP}$? What would happen without it if both diodes are reverse-biased?
+\end{enumerate}
+\answerspace{5}
+\begin{solution}
+\begin{enumerate}[itemsep=2pt]
+  \item An open MOSFET, an open fan winding or a broken fan connector: the controller sets the gate high but no current
+        flows. Measuring the fan current (a small shunt resistor and a comparator) or the fan's tacho signal detects it.
+  \item When both diodes block, the gate would float and its charge (and leakage) would decide the state: the MOSFET could stay
+        half-on and overheat. $R_{GP}$ discharges the gate to 0\,V, the defined OFF state.
+\end{enumerate}
+\end{solution}
