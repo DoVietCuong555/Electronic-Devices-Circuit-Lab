@@ -29,7 +29,8 @@ with the small-$V_{DS}$ approximation $R_{DS(\mathrm{on})} \approx 1/[K_P(V_{GS}
 .meas OP Pcond FIND V(d)*Id(M1)
 \end{spice}
 Run, press \texttt{A} and plot \texttt{V(d)/Id(M1)} ($R_{DS(\mathrm{on})}$) and \texttt{V(d)*Id(M1)} (loss) versus $V_G$; use the cursors to read the values. The \texttt{.meas} lines report only the first step ($V_G=3$\,V): $R_{DS(\mathrm{on})}=2.314\,\Omega$, $P=31.83$\,mW.
-\simfig{adv01_sim}{$R_{DS(\mathrm{on})}$ (bottom) and conduction loss (top) versus $V_G$; cursors at $V_G=4$\,V (14.55\,mW) and $5$\,V (9.60\,mW)}
+\simfig{adv01_sim_1}{$R_{DS(\mathrm{on})}$ (top) and conduction loss (bottom) versus $V_G$; cursors at $V_G=4$\,V (14.55\,mW) and $5$\,V (9.60\,mW)}
+\simfig{adv01_sim_2}{SPICE output log with the \texttt{.meas} results for the first step, $V_G=3$\,V}
 
 \subsubsection*{Questions}
 \begin{enumerate}[itemsep=2pt]

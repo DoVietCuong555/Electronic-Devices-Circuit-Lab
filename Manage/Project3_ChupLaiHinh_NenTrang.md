@@ -1,4 +1,4 @@
-# CO2103 – Dự án 3 · Chụp lại hình LTspice (nền trắng, có lưới) và nối đất chung Lab 3, Lab 4
+# CO2103 – Dự án 3 · Chụp lại hình LTspice (nền trắng, không lưới) và nối đất chung Lab 3, Lab 4
 
 > **Phụ trách:** TV1 (Cường) Lab 1–2 · TV2 (Đạt) Lab 3–4 · TV3 (Đức) Lab 5–6
 > **Kiểm thử chéo:** Đạt soát Lab 1–2 · Đức soát Lab 3–4 · Cường soát Lab 5–6
@@ -29,15 +29,16 @@ Ghi chú:
 
 ## 1. Quy ước chụp hình (áp dụng cho mọi ảnh LTspice từ nay)
 
-> **Nền trắng `#FFFFFF`, hiện lưới (grid), PNG, giữ nguyên tên file cũ để ghi đè.**
+> **Nền trắng `#FFFFFF`, KHÔNG hiện lưới/chấm (grid tắt), PNG, cắt sát mạch (lề khoảng 16 px), giữ nguyên tên file cũ để ghi đè.**
+> Chốt 05/12: nhóm thống nhất bỏ lưới. Riêng `circuit/adv03.png` của Lab 1–5 là hình circuitikz, không cần nối đất chung kiểu LTspice.
 
 ### 1.1. Cài đặt một lần trong LTspice
 
 - [ ] **Nền schematic trắng:** `Tools` → `Color Preferences` → tab **Schematic** → chọn mục *Background* → kéo Red = 255, Green = 255, Blue = 255 → `OK`.
 - [ ] **Nền waveform trắng:** cùng hộp thoại, tab **WaveForm** → *Background* = 255, 255, 255. Đổi luôn *Grid* sang xám nhạt (khoảng 200, 200, 200) và *Axis/Text* sang đen để đọc được trên nền trắng.
 - [ ] **Màu nét đồ thị:** trong tab WaveForm, nét nào màu vàng hoặc xanh nhạt (khó thấy trên nền trắng) thì đổi sang màu đậm (đỏ, xanh dương, xanh lá đậm, tím).
-- [ ] **Hiện lưới schematic:** mở cửa sổ schematic → `View` → `Show Grid` (hoặc `Ctrl+G`).
-- [ ] **Hiện lưới waveform:** click vào cửa sổ waveform → `Plot Settings` → `Grid` (hoặc `Ctrl+G` khi cửa sổ waveform đang được chọn).
+- [ ] **Tắt lưới schematic:** `View` → bỏ chọn `Show Grid` (`Ctrl+G`).
+- [ ] **Tắt lưới waveform:** chuột phải vào cửa sổ đồ thị → `Plot Settings` → bỏ chọn `Grid` (hoặc để lưới đồ thị nếu cần đọc giá trị; schematic thì không).
 - [ ] Cả nhóm dùng cùng một bộ màu: người làm xong trước chụp màn hình hộp thoại Color Preferences gửi vào nhóm để hai người còn lại chỉnh giống hệt.
 
 ### 1.2. Khi chụp
@@ -198,9 +199,11 @@ Lưu ý với mạch op-amp: nguồn đôi ±V cấp qua nhãn `vp`/`vn` thì gi
 
 ### 6.1. Ảnh mạch nền xám (12)
 
-- [ ] `circuit/ex01.png` … `circuit/ex10.png` (10 ảnh)
-- [ ] `circuit/adv01.png`
-- [ ] `circuit/adv02.png`
+> 05/12: **XONG**. Đã chụp lại cả 12 ảnh nền trắng, không lưới, đã cắt sát lề, đổi tên và thay vào `circuit/`.
+
+- [x] `circuit/ex01.png` … `circuit/ex10.png` (10 ảnh)
+- [x] `circuit/adv01.png`
+- [x] `circuit/adv02.png`
 
 ### 6.2. Ảnh mô phỏng nền xám (3) – kết quả `.op` hiện trên schematic
 

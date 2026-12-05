@@ -69,7 +69,7 @@ ML pulls \texttt{sda\_l} low from 5 to 15\,$\mu$s, MH pulls \texttt{sda\_h} low 
 
 (c) Expected: both low levels are a few tens of millivolts at most, far below $0.3V_{DD}$. The 5\,V side follows the
 formula. The 3.3\,V side rises \emph{faster} than calculated: while $V_S < 3.3 - V_{th} = 1.8$\,V the MOSFET is still ON and
-both pull-ups charge both capacitances in parallel. \todo{insert LTspice values of VOL\_H, VOL\_L, tr\_H, tr\_L for every Rp}
+both pull-ups charge both capacitances in parallel. Simulated ($R_p = 2.2$, 4.7, 10\,k$\Omega$): low level on the 5\,V side 27.8, 13.0, 6.1\,mV; on the 3.3\,V side 19.2, 9.0, 4.2\,mV; rise time of the 5\,V side 191, 409, 872\,ns; rise time of the 3.3\,V side (0.99 to 2.31\,V) 162, 343, 725\,ns.
 \end{solution}
 
 \subsubsection*{Simulation}
@@ -84,15 +84,16 @@ both pull-ups charge both capacitances in parallel. \todo{insert LTspice values 
 .meas TRAN tr_H TRIG V(sda_h)=1.5 RISE=1 TARG V(sda_h)=3.5 RISE=1
 .meas TRAN tr_L TRIG V(sda_l)=0.99 RISE=1 TARG V(sda_l)=2.31 RISE=1
 \end{spice}
-\simfig{adv03_sim}{SDA on the 3.3\,V and 5\,V sides while each device pulls the bus low (Advanced Exercise 5.A3)}
+\simfig{adv03_sim_1}{SDA on the 5\,V side (top) and the 3.3\,V side (bottom) for $R_p = 2.2$, 4.7 and 10\,k$\Omega$ (Advanced Exercise 5.A3)}
+\simfig{adv03_sim_2}{SPICE output log: low levels and rise times for each $R_p$}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}[3]{Theory vs. simulation, Advanced Exercise 5.A3}
-\cmprow{$t_r$ (5\,V side), $R_p = 2.2$\,k$\Omega$}{ns}{186}{\todo{LTspice}}{}
-\cmprow{$t_r$ (5\,V side), $R_p = 4.7$\,k$\Omega$}{ns}{398}{\todo{LTspice}}{}
-\cmprow{$t_r$ (5\,V side), $R_p = 10$\,k$\Omega$}{ns}{847}{\todo{LTspice}}{}
-\cmprow{Low level passed 3.3\,V $\rightarrow$ 5\,V}{mV}{$\approx 0$}{\todo{LTspice}}{}
-\cmprow{Low level passed 5\,V $\rightarrow$ 3.3\,V}{mV}{$\approx 0$}{\todo{LTspice}}{}
+\cmprow{$t_r$ (5\,V side), $R_p = 2.2$\,k$\Omega$}{ns}{186}{191}{2.7}
+\cmprow{$t_r$ (5\,V side), $R_p = 4.7$\,k$\Omega$}{ns}{398}{409}{2.8}
+\cmprow{$t_r$ (5\,V side), $R_p = 10$\,k$\Omega$}{ns}{847}{872}{3.0}
+\cmprow{Low level passed 3.3\,V $\rightarrow$ 5\,V ($R_p = 4.7$\,k$\Omega$)}{mV}{$\approx 0$}{13.0}{}
+\cmprow{Low level passed 5\,V $\rightarrow$ 3.3\,V ($R_p = 4.7$\,k$\Omega$)}{mV}{$\approx 0$}{9.0}{}
 \end{comparison}
 
 \subsubsection*{Questions}

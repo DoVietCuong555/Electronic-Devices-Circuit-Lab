@@ -62,7 +62,8 @@ Without D1 the current can only charge $C_{DS}$:
 .model SW NMOS(Level=1 Vto=2 Kp=0.5 Lambda=0)
 .tran 0 4m 0 0.2u
 \end{spice}
-\simfig{ex09_sim}{Load current and drain voltage of Exercise 5.9 with and without the flyback diode}
+\simfig{ex09_sim_1}{Load current and drain voltage of Exercise 5.9 with the flyback diode D1}
+\simfig{ex09_sim_2}{Load current and drain voltage of Exercise 5.9 without D1, with $C_{DS}=1$\,nF}
 
 \subsubsection*{Theory vs. Simulation}
 \begin{comparison}[4]{Theory vs. simulation, Exercise 5.9 (with D1)}
